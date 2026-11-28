@@ -3,7 +3,6 @@
 //This event is responsible for handling some enemy behavior.
 
 get_damage(oDamageEnemy);//Receive damage.
-
 //var waveCompletionMessageShown = false;//Set wave completion to false.
 //var waveEndShown = false;
 
@@ -36,7 +35,6 @@ if(hp <= 0){//If hp is 0 or less.
 		audio_play_sound(sndRoundEnd1, 10, false);//Play round end sound.
 		instance_create_depth(x, y, -8000, oWaveEndScreen);//Show round end notification.
         //waveCompletionMessageShown = true;//Set the complete message shown flag to true.
-#region
 		/*if waveCompletionMessageShown == true{//If the wave complete message has been shown.
 			var _create_end = function(){//Encapsulate the following two lines in a function and store it in a variable.
 				audio_play_sound(sndRoundStart1, 10, false);//Play wave start sound.
@@ -44,7 +42,6 @@ if(hp <= 0){//If hp is 0 or less.
 			}
 			call_later(10, time_source_units_seconds, _create_end);//Play wave start message after 15 seconds.
 		}*/
-#endregion
 	}
 
 	//Determine how many drop attempts to make
@@ -256,7 +253,7 @@ if(instance_exists(oAreaMarker)){
 	}
 
 	//If zombie is in a different area than the player
-	if(areaID != global.playerAreaID){
+	/*if(areaID != global.playerAreaID){
 		var spawnList = [];
 
 		//Collect all spawn points in the player's area
@@ -273,6 +270,53 @@ if(instance_exists(oAreaMarker)){
 			//Warp to the new location
 			x = randomSpawn.x;
 			y = randomSpawn.y;
+			areaID = global.playerAreaID;
+			create_animated_vfx(sPoof, x, y, depth - 50);
+		}
+	}*/
+	
+	if(areaID != global.playerAreaID){
+		//1. Closest warp point in my current area (the stairs I'd walk to)
+		var _source = noone;
+		var _bestDist = 999999;
+		with(oAreaSpawner){
+			if(areaID == other.areaID){
+				var _d = point_distance(x, y, other.x, other.y);
+					if(_d < _bestDist){
+						_bestDist = _d;
+						_source = id;
+					}
+			}
+		}
+
+		//2. Its partner in the player's area
+		var _dest = noone;
+		if(_source != noone && _source.linkID != -1){
+			var _link = _source.linkID;
+			with(oAreaSpawner){
+				if(areaID == global.playerAreaID && linkID == _link){
+					_dest = id;
+				}
+			}
+		}
+
+		//3. No partner found: fall back to a random warp point in the player's area
+		if(_dest == noone){
+			var spawnList = [];
+			with(oAreaSpawner){
+				if(areaID == global.playerAreaID){
+					array_push(spawnList, id);
+				}
+			}
+			if(array_length(spawnList) > 0){
+				_dest = spawnList[irandom(array_length(spawnList) - 1)];
+			}
+		}
+
+		//4. Warp
+		if(_dest != noone){
+			x = _dest.x;
+			y = _dest.y;
 			areaID = global.playerAreaID;
 			create_animated_vfx(sPoof, x, y, depth - 50);
 		}
