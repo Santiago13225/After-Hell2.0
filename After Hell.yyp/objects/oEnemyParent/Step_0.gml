@@ -274,8 +274,8 @@ if(instance_exists(oAreaMarker)){
 			create_animated_vfx(sPoof, x, y, depth - 50);
 		}
 	}*/
-	
-	if(areaID != global.playerAreaID){
+
+/*if(areaID != global.playerAreaID){
 		//1. Closest warp point in my current area (the stairs I'd walk to)
 		var _source = noone;
 		var _bestDist = 999999;
@@ -288,7 +288,6 @@ if(instance_exists(oAreaMarker)){
 					}
 			}
 		}
-
 		//2. Its partner in the player's area
 		var _dest = noone;
 		if(_source != noone && _source.linkID != -1){
@@ -296,6 +295,51 @@ if(instance_exists(oAreaMarker)){
 			with(oAreaSpawner){
 				if(areaID == global.playerAreaID && linkID == _link){
 					_dest = id;
+				}
+			}
+		}
+		//3. No partner found: fall back to a random warp point in the player's area
+		if(_dest == noone){
+			var spawnList = [];
+			with(oAreaSpawner){
+				if(areaID == global.playerAreaID){
+					array_push(spawnList, id);
+				}
+			}
+			if(array_length(spawnList) > 0){
+				_dest = spawnList[irandom(array_length(spawnList) - 1)];
+			}
+		}
+		//4. Warp
+		if(_dest != noone){
+			x = _dest.x;
+			y = _dest.y;
+			areaID = global.playerAreaID;
+			create_animated_vfx(sPoof, x, y, depth - 50);
+		}
+	}*/
+	
+	/*if(areaID != global.playerAreaID){
+		//1+2. Of the warp points that connect to the player's area, find the one closest to me
+		var _enemy = id;
+		var _dest = noone;
+		var _bestDist = 999999;
+		
+		with(oAreaSpawner){
+			//Candidate destinations: linked warp points in the player's area
+			if(areaID == global.playerAreaID && linkID != -1){
+				var _destInst = id;
+				var _link = linkID;
+
+				//Look for this destination's partner in the enemy's area
+				with(oAreaSpawner){
+					if(areaID == _enemy.areaID && linkID == _link){
+						var _d = point_distance(x, y, _enemy.x, _enemy.y);
+						if(_d < _bestDist){
+							_bestDist = _d;
+							_dest = _destInst;
+						}
+					}
 				}
 			}
 		}
@@ -308,6 +352,62 @@ if(instance_exists(oAreaMarker)){
 					array_push(spawnList, id);
 				}
 			}
+			if(array_length(spawnList) > 0){
+				_dest = spawnList[irandom(array_length(spawnList) - 1)];
+			}
+		}
+		//4. Warp
+		if(_dest != noone){
+			x = _dest.x;
+			y = _dest.y;
+			areaID = global.playerAreaID;
+			create_animated_vfx(sPoof, x, y, depth - 50);
+		}
+	}*/
+	
+	if(areaID != global.playerAreaID){
+		//1+2. Of the warp points that connect to the player's area, find the one closest to me
+		var _enemy = id;
+		var _dest = noone;
+		var _bestDist = 999999;
+		
+		with(oAreaSpawner){
+			//Candidate destinations: linked warp points in the player's area
+			if(areaID == global.playerAreaID && linkID != -1){
+				var _destInst = id;
+				var _link = linkID;
+
+				//Look for this destination's partner in the enemy's area
+				with(oAreaSpawner){
+					if(areaID == _enemy.areaID && linkID == _link){
+						var _d = point_distance(x, y, _enemy.x, _enemy.y);
+						if(_d < _bestDist){
+							_bestDist = _d;
+							_dest = _destInst;
+						}
+					}
+				}
+			}
+		}
+		
+		//3. No linked route between these areas: use a random unlinked warp point in the player's area
+		if(_dest == noone){
+			var spawnList = [];
+			with(oAreaSpawner){
+				if(areaID == global.playerAreaID && linkID == -1){
+					array_push(spawnList, id);
+				}
+			}
+
+			//If the player's area has no unlinked warp points, use any warp point there (the old behavior)
+			if(array_length(spawnList) == 0){
+				with(oAreaSpawner){
+					if(areaID == global.playerAreaID){
+						array_push(spawnList, id);
+					}
+				}
+			}
+
 			if(array_length(spawnList) > 0){
 				_dest = spawnList[irandom(array_length(spawnList) - 1)];
 			}

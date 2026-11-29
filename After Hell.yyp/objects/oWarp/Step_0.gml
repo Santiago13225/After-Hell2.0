@@ -8,9 +8,9 @@
 //if room == targetRoom{//oPlayer has to be persistent for this to work!
 
 //New coordinates based on targetObj.
-	oPlayer.x = targetObj.x;//Get player to the right x-coordinate.
-	oPlayer.y = targetObj.y;//Get player to the right y-coordinate.
-	oPlayer.face = targetObj.image_index;//Set correct facing direction.
+//oPlayer.x = targetObj.x;//Get player to the right x-coordinate.
+//oPlayer.y = targetObj.y;//Get player to the right y-coordinate.
+//oPlayer.face = targetObj.image_index;//Set the correct facing direction.
 	
 //Make player face the right direction AND update centerY since the player's code is currently frozen by this object (oWarp is a child of oScreenPause).
 //NOTE: this can be done in the player object by checking if an oWarp exists and running this coe of it does (this code would have to be above the screen freeze check).
@@ -23,6 +23,6 @@
 //}
 
 //Destroy self when done with reverse animating
-if image_speed == -1 && image_index < 1{
+if(image_speed == -1 && image_index < 1){
 	instance_destroy();
 }

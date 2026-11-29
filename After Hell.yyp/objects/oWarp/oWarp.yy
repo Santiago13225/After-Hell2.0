@@ -37,8 +37,8 @@
   "resourceVersion":"2.0",
   "solid":false,
   "spriteId":{
-    "name":"sWarp2",
-    "path":"sprites/sWarp2/sWarp2.yy",
+    "name":"sWarp",
+    "path":"sprites/sWarp/sWarp.yy",
   },
   "spriteMaskId":null,
   "visible":true,

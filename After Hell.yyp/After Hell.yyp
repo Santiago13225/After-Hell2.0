@@ -912,7 +912,6 @@
     {"id":{"name":"sTitle2","path":"sprites/sTitle2/sTitle2.yy",},},
     {"id":{"name":"sTitle3","path":"sprites/sTitle3/sTitle3.yy",},},
     {"id":{"name":"sTitleA","path":"sprites/sTitleA/sTitleA.yy",},},
-    {"id":{"name":"sTitleBackground_1","path":"sprites/sTitleBackground_1/sTitleBackground_1.yy",},},
     {"id":{"name":"sTitleBackground","path":"sprites/sTitleBackground/sTitleBackground.yy",},},
     {"id":{"name":"sTMFont","path":"sprites/sTMFont/sTMFont.yy",},},
     {"id":{"name":"sToilet","path":"sprites/sToilet/sToilet.yy",},},
