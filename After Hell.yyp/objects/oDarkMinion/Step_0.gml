@@ -1,6 +1,6 @@
 ///oDarkMinion Step Event
 /*This object represents a Dark Minion.*/
-//This event is resposible for handling dark minion behavior.
+//This event is responsible for handling dark minion behavior.
 
 var _paused = instance_exists(oScreenPause);
 
@@ -10,7 +10,7 @@ if(wasPaused && !_paused){//Detect unpause
 
 wasPaused = _paused;//Store state
 
-if(_paused){//Pause self. New!
+if(_paused){//Pause self.
 	image_speed = 0;
 	exit;
 }else{
@@ -66,7 +66,6 @@ switch(state){
 				}else{
 					//Teleport when indicator is done
 					if(!instance_exists(teleportIndicator)){
-						//if(instance_exists(oPlayer)){
 						//Poof at current position
 						oSFX.smokePuffSnd = true;
 						create_animated_vfx(sPoof, x, y, depth);
@@ -82,7 +81,6 @@ switch(state){
 						dumbChaseTimer = 0;
 						//Force pathfinding retry
 						alarm_set(0, 1);
-						//}
 					}
 				}
 			}
@@ -100,7 +98,7 @@ switch(state){
 if(!usingPathfinding){//Dumb chase: walk straight at the player
 	xspd = lengthdir_x(spd, dir);
 	yspd = lengthdir_y(spd, dir);
-}else{//Pathfinding: the path moves the skeleton, so no extra movement
+}else{//Pathfinding: the path moves the dark minion, so no extra movement
 	xspd = 0;
 	yspd = 0;
 }
@@ -115,16 +113,16 @@ if(dir > 90 && dir < 270){
 image_xscale = face;
 //Collisions
 //Wall collisions
-/*if _wallCollisions == true{//If dark minion can collide with walls
-	if place_meeting(x + xspd, y, oWall){//If dark minion meets with wall horizontally.
-		//xspd = 0;//Set horizontal speed to 0.
+if(_wallCollisions == true){//If dark minion can collide with walls
+	if(place_meeting(x + xspd, y, oWall)){//If dark minion meets with wall horizontally.
+		xspd = 0;//Set horizontal speed to 0.
 	}
-	if place_meeting(x, y + yspd, oWall){//If dark minion meets with wall vertically.
-		//yspd = 0;//Set vertical speed to 0.
+	if(place_meeting(x, y + yspd, oWall)){//If dark minion meets with wall vertically.
+		yspd = 0;//Set vertical speed to 0.
 	}
 }
 //Enemy Collisions
-if place_meeting(x + xspd, y, oEnemyParent){//If dark minion meets with other enemies horizontally.
+/*if place_meeting(x + xspd, y, oEnemyParent){//If dark minion meets with other enemies horizontally.
 	//xspd = 0;//Set horizontal speed to 0.
 }
 if place_meeting(x, y + yspd, oEnemyParent){//If dark minion meets with other enemies vertically.
@@ -143,13 +141,13 @@ if(_getDamage == true){//If dark minion can get damaged.
 }
 
 //Lightning strike attack - works from anywhere on map
-if(!instance_exists(oScreenPause)){
-	if(instance_exists(oPlayer)){
-		shootTimer++;
-		if(shootTimer >= cooldownTime){
-			shootTimer = 0;
-			cooldownTime = irandom_range(180, 420);//randomize next cooldown
-			instance_create_depth(oPlayer.x, oPlayer.y, -oPlayer.bbox_top, oEffectDelayedShot);
-		}
+//if(!instance_exists(oScreenPause)){
+if(instance_exists(oPlayer)){
+	shootTimer++;
+	if(shootTimer >= cooldownTime){
+		shootTimer = 0;
+		cooldownTime = irandom_range(3 * 60, 7 * 60);//randomize next cooldown
+		instance_create_depth(oPlayer.x, oPlayer.y, -oPlayer.bbox_top, oEffectDelayedShot);
 	}
 }
+//}

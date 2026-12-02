@@ -20,7 +20,7 @@ if(hp <= 0){//If hp is 0 or less.
 		var _scoreInst = instance_create_depth(x, y, -3000, oScoreEffect);//Create a score effect and store it in a variable.
 
 		//if(_scoreInst){//If score instance exists...
-		_scoreInst.scoreValue = zombieScoreValue;//Assign the zombie's score value.
+		_scoreInst.scoreValue = zombieScoreValue;//Assign the enemy's score value.
 		_scoreInst.ShowEffect(zombieScoreValue, x, y);//Call the ShowEffect function.
 		//}
 		//}
@@ -200,171 +200,17 @@ if(hp <= 0){//If hp is 0 or less.
 	//instance_create_depth(x, y, depth, oAnimatedVFX);
 	create_animated_vfx(sPoof, x, y, depth);//Create visual effect.
 	instance_destroy();//Destroy Self.
+	exit;//The enemy is gone, so skip the area tracking below (*it would warp a dead enemy and read from a destroyed instance).
 }
 
-#region
-//Track zombie’s current area
-/*if(instance_exists(oAreaMarker)){
-	if(place_meeting(x, y, oAreaMarker)) {
-	    var inst = instance_place(x, y, oAreaMarker);
-	    if(instance_exists(inst)) {
-	        areaID = inst.areaID;
-	    }
-	}
-
-	if(areaID != global.playerAreaID) {
-	    var closestSpawn = noone;
-	    var shortestDist = 999999;
-
-	    //Loop through all spawn points
-	    with(oAreaSpawner) {
-	        if(areaID == global.playerAreaID) {
-	            var distToPlayer = point_distance(x, y, oPlayer.x, oPlayer.y);
-	            if(distToPlayer < shortestDist) {
-	                closestSpawn = id;
-	                shortestDist = distToPlayer;
-	            }
-	        }
-	    }
-
-	    //Warp zombie to the closest spawn
-	    if(instance_exists(closestSpawn)) {
-	        x = closestSpawn.x;
-	        y = closestSpawn.y;
-	        areaID = global.playerAreaID;
-	    }
-	}
-}*/
-#endregion
-
-//Track zombie’s current area
+//Track enemy's current area
 if(instance_exists(oAreaMarker)){
-	/*if(place_meeting(x, y, oAreaMarker)){
-		var inst = instance_place(x, y, oAreaMarker);
-		if(instance_exists(inst)){
-			areaID = inst.areaID;
-		}
-	}*/
-	
-	//Which area marker is the zombie standing on? (noone if it isn't touching one)
+	//Which area marker is the enemy standing on? (*noone if it isn't touching one)
 	var _marker = instance_place(x, y, oAreaMarker);
 	if(_marker != noone){
 		areaID = _marker.areaID;
 	}
 
-	//If zombie is in a different area than the player
-	/*if(areaID != global.playerAreaID){
-		var spawnList = [];
-
-		//Collect all spawn points in the player's area
-		with(oAreaSpawner){
-			if(areaID == global.playerAreaID){
-				array_push(spawnList, id);
-			}
-		}
-
-		//Pick a random one and teleport the zombie
-		if(array_length(spawnList) > 0){
-			var randomSpawn = spawnList[irandom(array_length(spawnList) - 1)];
-
-			//Warp to the new location
-			x = randomSpawn.x;
-			y = randomSpawn.y;
-			areaID = global.playerAreaID;
-			create_animated_vfx(sPoof, x, y, depth - 50);
-		}
-	}*/
-
-/*if(areaID != global.playerAreaID){
-		//1. Closest warp point in my current area (the stairs I'd walk to)
-		var _source = noone;
-		var _bestDist = 999999;
-		with(oAreaSpawner){
-			if(areaID == other.areaID){
-				var _d = point_distance(x, y, other.x, other.y);
-					if(_d < _bestDist){
-						_bestDist = _d;
-						_source = id;
-					}
-			}
-		}
-		//2. Its partner in the player's area
-		var _dest = noone;
-		if(_source != noone && _source.linkID != -1){
-			var _link = _source.linkID;
-			with(oAreaSpawner){
-				if(areaID == global.playerAreaID && linkID == _link){
-					_dest = id;
-				}
-			}
-		}
-		//3. No partner found: fall back to a random warp point in the player's area
-		if(_dest == noone){
-			var spawnList = [];
-			with(oAreaSpawner){
-				if(areaID == global.playerAreaID){
-					array_push(spawnList, id);
-				}
-			}
-			if(array_length(spawnList) > 0){
-				_dest = spawnList[irandom(array_length(spawnList) - 1)];
-			}
-		}
-		//4. Warp
-		if(_dest != noone){
-			x = _dest.x;
-			y = _dest.y;
-			areaID = global.playerAreaID;
-			create_animated_vfx(sPoof, x, y, depth - 50);
-		}
-	}*/
-	
-	/*if(areaID != global.playerAreaID){
-		//1+2. Of the warp points that connect to the player's area, find the one closest to me
-		var _enemy = id;
-		var _dest = noone;
-		var _bestDist = 999999;
-		
-		with(oAreaSpawner){
-			//Candidate destinations: linked warp points in the player's area
-			if(areaID == global.playerAreaID && linkID != -1){
-				var _destInst = id;
-				var _link = linkID;
-
-				//Look for this destination's partner in the enemy's area
-				with(oAreaSpawner){
-					if(areaID == _enemy.areaID && linkID == _link){
-						var _d = point_distance(x, y, _enemy.x, _enemy.y);
-						if(_d < _bestDist){
-							_bestDist = _d;
-							_dest = _destInst;
-						}
-					}
-				}
-			}
-		}
-
-		//3. No partner found: fall back to a random warp point in the player's area
-		if(_dest == noone){
-			var spawnList = [];
-			with(oAreaSpawner){
-				if(areaID == global.playerAreaID){
-					array_push(spawnList, id);
-				}
-			}
-			if(array_length(spawnList) > 0){
-				_dest = spawnList[irandom(array_length(spawnList) - 1)];
-			}
-		}
-		//4. Warp
-		if(_dest != noone){
-			x = _dest.x;
-			y = _dest.y;
-			areaID = global.playerAreaID;
-			create_animated_vfx(sPoof, x, y, depth - 50);
-		}
-	}*/
-	
 	if(areaID != global.playerAreaID){
 		//1+2. Of the warp points that connect to the player's area, find the one closest to me
 		var _enemy = id;

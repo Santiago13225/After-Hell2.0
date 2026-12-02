@@ -19,7 +19,6 @@ face = 1;//Default facing direction (1 for right).
 
 //State Machine
 state = 0;//Demon's current state.
-//^Spawn from mausoleum state(*might be deprecated).
 //Note: State values represent different states like spawning or shooting.
 fadeSpd = 1/15;//Speed at which the demon fades in.
 emergeSpd = .25;//Speed at which the demon emerges.

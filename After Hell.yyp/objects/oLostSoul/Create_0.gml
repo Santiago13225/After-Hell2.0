@@ -10,13 +10,14 @@ sprite[0] = sLostSoulRight;
 sprite[1] = sLostSoulUp;
 sprite[2] = sLostSoulLeft;
 sprite[3] = sLostSoulDown;
-face = 3;
+face = 3;//Default facing direction (3 for down).
+mask_index = sprite[3];
 
-attackFrame = 11;
-holdFrame = 12;
-holdTime = 60;
-holdTimer = holdTime;
-attackTriggered = false;
+attackFrame = 11;//Animation frame where the vines spawn
+holdFrame = 12;//Animation frame where the attack pauses
+holdTime = 60;//Steps to hold that frame
+holdTimer = holdTime;//Counts down during the hold
+attackTriggered = false;//Makes sure the vines spawn once per attack
 
 //Movement Variables
 spd = 0;//Lost Soul's initial speed.
@@ -27,8 +28,6 @@ yspd = 0;//Vertical speed.
 
 pathspeed = 0.5;
 
-face = 1;//Default facing direction (1 for right).
-
 //State Machine
 state = 0;//Lost soul's current state.
 //^Spawn from mausoleum state(*might be deprecated).
@@ -37,14 +36,13 @@ fadeSpd = 1/15;//Speed at which the lost soul fades in.
 emergeSpd = .25;//Speed at which the lost soul emerges.
 
 //Shooting State
-cooldownTime = 4*60;//Cooldown time between shots (*in frames).
+cooldownTime = 4 * 60;//Cooldown time between shots (*in frames).
 shootTimer = irandom(cooldownTime);//Initial shoot timer.
-windupTime = 60;//Time taken for weapon windup.
-recoverTime = 45;//Time taken to recover after shooting.
-bulletInst = noone;//Reference to the bullet instance.
-
-bulletXoff = 5;//Bullet's horizontal offset from the lost soul.
-bulletYoff = -8;//Bullet's vertical offset from the lost soul.
+//windupTime = 60;//Time taken for weapon windup.
+//recoverTime = 45;//Time taken to recover after shooting.
+//bulletInst = noone;//Reference to the bullet instance.
+//bulletXoff = 5;//Bullet's horizontal offset from the lost soul.
+//bulletYoff = -8;//Bullet's vertical offset from the lost soul.
 
 path = path_add();//Initialize a path for the lost soul.
 

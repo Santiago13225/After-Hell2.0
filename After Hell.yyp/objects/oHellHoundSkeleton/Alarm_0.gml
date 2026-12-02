@@ -1,6 +1,6 @@
 ///oHellHound Alarm 0 Event
-/*This object represents  Hell Hound.*/
-//This event is responsible for creating some variables for the zombie specified.
+/*This object represents a Hell Hound.*/
+//This event is responsible for recalculating the path to the player on a timer.
 
 if(instance_exists(oPauseMenu)){
 	exit;

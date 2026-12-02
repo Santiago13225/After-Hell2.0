@@ -66,7 +66,6 @@ switch(state){
 				}else{
 					//Teleport when indicator is done
 					if(!instance_exists(teleportIndicator)){
-						//if(instance_exists(oPlayer)){
 						//Poof at current position
 						oSFX.smokePuffSnd = true;
 						create_animated_vfx(sPoof, x, y, depth);
@@ -82,7 +81,6 @@ switch(state){
 						dumbChaseTimer = 0;
 						//Force pathfinding retry
 						alarm_set(0, 1);
-						//}
 					}
 				}
 			}
@@ -137,7 +135,7 @@ y += yspd;//Move by vertical speed.
 
 depth = -y;//Set the depth.
 
-//Inherit the parent event
+//Inherit the parent event. This is at the bottom on purpose: it only runs if _getDamage is true (set by the state machine above), and not while paused.
 if(_getDamage == true){//If demon can get damaged.
 	event_inherited();//Inherit getting damaged and dying behavior.
 }

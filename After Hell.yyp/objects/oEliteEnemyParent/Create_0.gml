@@ -4,5 +4,3 @@
 event_inherited();//Inherit the parent event.
 get_damage_create(50);//Set health to 50.
 damage = 20;//Set damage to 20.
-
-//global.totalEnemiesSpawned++;//Increment the total enemies spawned count.

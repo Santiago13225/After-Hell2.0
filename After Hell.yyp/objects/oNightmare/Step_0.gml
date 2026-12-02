@@ -1,6 +1,6 @@
 ///oNightmare Step Event
 /*This object represents a Nightmare.*/
-//This event is resposible for handling nightmare behavior.
+//This event is responsible for handling nightmare behavior.
 
 var _paused = instance_exists(oScreenPause);
 
@@ -10,7 +10,7 @@ if(wasPaused && !_paused){//Detect unpause
 
 wasPaused = _paused;//Store state
 
-if(_paused){//Pause self. New!
+if(_paused){//Pause self.
 	image_speed = 0;
 	exit;
 }else{
@@ -66,7 +66,6 @@ switch(state){
 				}else{
 					//Teleport when indicator is done
 					if(!instance_exists(teleportIndicator)){
-						//if(instance_exists(oPlayer)){
 						//Poof at current position
 						oSFX.smokePuffSnd = true;
 						create_animated_vfx(sPoof, x, y, depth);
@@ -82,7 +81,6 @@ switch(state){
 						dumbChaseTimer = 0;
 						//Force pathfinding retry
 						alarm_set(0, 1);
-						//}
 					}
 				}
 			}
@@ -100,11 +98,10 @@ switch(state){
 		var _camRight = _camLeft + camera_get_view_width(view_camera[0]);//Right of camera variable.
 		var _camTop = camera_get_view_y(view_camera[0]);//Top of camera variable.
 		var _camBottom = _camTop + camera_get_view_height(view_camera[0]);//Bottom of camera variable.
-	
+
 		if(bbox_right > _camLeft && bbox_left < _camRight && bbox_bottom > _camTop && bbox_top < _camBottom){//If on screen...
 			shootTimer++;//Add to timer.
 		}
-	
 		if(shootTimer > cooldownTime){//If shoot timer is greater than the cooldown time...
 			state = 1;//Go to the shoot state.
 			shootTimer = 0;//Reset the timer so the shooting state can use it too.
@@ -116,16 +113,14 @@ switch(state){
 			dir = point_direction(x, y, oPlayer.x, oPlayer.y);//Get the player's direction.
 		}
 
-		spd = 0;//Set the correct speed.
-	
+		//spd = 0;//Set the correct speed.
 		image_index = 0;//Stop animating / manually set the image index.
-	
-		shootTimer++;//Shoot a bullet.
-	
+		shootTimer++;//Advance the shoot timer(*windup, then recovery).
+
 		if(shootTimer == 1){//Create the bullet.
-			bulletInst = instance_create_depth(x + bulletXoff*face, y + bulletYoff, depth, oApexEnemyBullet);
+			bulletInst = instance_create_depth(x + bulletXoff * face, y + bulletYoff, depth, oApexEnemyBullet);
 		}
-	
+
 		if(shootTimer <= windupTime && instance_exists(bulletInst)){//Keep the bullet in the nightmare's hands.
 			bulletInst.x = x + bulletXoff * face;
 			bulletInst.y = y + bulletYoff;
@@ -134,25 +129,23 @@ switch(state){
 		if(shootTimer == windupTime && instance_exists(bulletInst)){//Shoot bullet after the windup time is over.
 			//audio_play_sound(sndThrow, 8, false);//Play a sound effect.
 			//bulletInst.state = 1;//Set our bullet's state to the movement state.
-	
 			var base_x = x + bulletXoff * face;
 	        var base_y = y + bulletYoff;
 	        var count = 20;
 	        var step  = 360 / count;
-	        for (var i = 0; i < count; i++) {
+	        for(var i = 0; i < count; i++){
 	            var b = instance_create_depth(base_x, base_y, depth, oApexEnemyBullet);
 	            b.dir   = i * step;
 	            b.state = 1;
 	        }
 	        //audio_play_sound(sndThrow, 8, false);
 			oSFX.throwSnd = true;
-			bulletInst.state = 1;//Set our bullet's state to the movement state.
+			//bulletInst.state = 1;//Set our bullet's state to the movement state.
 	        if (instance_exists(bulletInst)) instance_destroy(bulletInst);
 		}
 	
 		if(shootTimer > windupTime + recoverTime){//Recover and return to chasing the player.
 			state = 0;//Go back to chasing the player.
-		
 			shootTimer = 0;//Reset the timer so that we can use it again.
 		}
 	break;

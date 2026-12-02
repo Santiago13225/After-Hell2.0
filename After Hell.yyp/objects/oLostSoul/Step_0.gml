@@ -1,6 +1,6 @@
 ///oLostSoul Step Event
 /*This object represents a Lost Soul.*/
-//This event is resposible for handling lost soul behavior.
+//This event is responsible for handling lost soul behavior.
 
 var _paused = instance_exists(oScreenPause);
 
@@ -10,7 +10,7 @@ if(wasPaused && !_paused){//Detect unpause
 
 wasPaused = _paused;//Store state
 
-if(_paused){//Pause self. New!
+if(_paused){//Pause self.
 	image_speed = 0;
 	exit;
 }else{
@@ -20,7 +20,7 @@ if(_paused){//Pause self. New!
 //Code Commands
 var _wallCollisions = true;//Set wall collisions to true.
 var _getDamage = true;//Set get damage to true.
-var _autoSprites = true;
+var _autoSprites = true;//Set to false while attacking so the walking sprite doesn't replace the attack sprite.
 
 //State Machine
 switch(state){
@@ -67,7 +67,6 @@ switch(state){
 				}else{
 					//Teleport when indicator is done
 					if(!instance_exists(teleportIndicator)){
-						//if(instance_exists(oPlayer)){
 						//Poof at current position
 						oSFX.smokePuffSnd = true;
 						create_animated_vfx(sPoof, x, y, depth);
@@ -83,7 +82,6 @@ switch(state){
 						dumbChaseTimer = 0;
 						//Force pathfinding retry
 						alarm_set(0, 1);
-						//}
 					}
 				}
 			}
@@ -121,7 +119,7 @@ switch(state){
 			dir = point_direction(x, y, oPlayer.x, oPlayer.y);
 		}
 		//set the correct speed
-		spd = 0;
+		//spd = 0;
 	
 		//start the attack animation
 		_autoSprites = false;
@@ -132,35 +130,32 @@ switch(state){
 	
 		if(sprite_index == sLostSoulAttack && floor(image_index) == attackFrame && !attackTriggered){
 			attackTriggered = true;
-		
-			//audio_play_sound(sndEarthquake, 8, false);//Play explosion sound effect.
+			//audio_play_sound(sndEarthquake, 8, false);//Play sound effect.
 			oSFX.earthquakeSnd = true;
 			if(global.screenShake){
 				screen_shake(8);//Screen shake.
 			}
 
-			var _attackDist = 400;
-			var _attackSep = 20;
-			var _attackNum = round(_attackDist/_attackSep);
-			var _attackDirSep = 10;
+			var _attackDist = 400;//How far the vines reach.
+			var _attackSep = 20;//Distance between vines along a line.
+			var _attackNum = round(_attackDist / _attackSep);//Vines per line.
+			var _attackDirSep = 10;//Angle between the three lines (-10, 0 and +10 degrees from the player's direction).
 		
 			for(var ds = 0; ds < 3; ds++){
 				var _dir = dir - _attackDirSep + _attackDirSep * ds;
 				for(var i = 1; i < _attackNum; i++){
-
 					var _xx = x + lengthdir_x(_attackSep * i, _dir);
 					var _yy = y + lengthdir_y(_attackSep * i, _dir);
-			
 					if(!position_meeting(_xx, _yy, oWall)){
 						var _inst = instance_create_depth(_xx, _yy, depth, oVine);
 						_inst.delay = i * 4;
 					}else{
-						i += 99;
+						//i += 99;
+						break;//???. Stop this line at the first wall.
 					}
 				}
 			}
 		}
-	
 		//holding the animation
 		if(sprite_index == sLostSoulAttack && floor(image_index) == holdFrame){
 			holdTimer--;
@@ -172,7 +167,10 @@ switch(state){
 }
 
 //reset the attack variables
-if sprite_index != sLostSoulAttack { attackTriggered = false; holdTimer = holdTime; };
+if(sprite_index != sLostSoulAttack){//Not attacking: reset the attack variables
+	attackTriggered = false;
+	holdTimer = holdTime;
+}
 
 if(!usingPathfinding){//Dumb chase: walk straight at the player
 	xspd = lengthdir_x(spd, dir);
@@ -187,7 +185,7 @@ if(_autoSprites){
 	face = round(dir / 90);
 	if(face == 4){face = 0;};
 	sprite_index = sprite[face];
-	mask_index = sprite[3];
+	//mask_index = sprite[3];
 }
 
 //Collisions

@@ -2,12 +2,12 @@
 /*This object represents a Lost Soul.*/
 //This event is responsible for drawing the lost soul.
 
-draw_sprite_ext(sprite_index, image_index, x, y, image_xscale, image_yscale, image_angle, image_blend, image_alpha);//Draw zombie flipped the right way.
+draw_sprite_ext(sprite_index, image_index, x, y, image_xscale, image_yscale, image_angle, image_blend, image_alpha);//Draw lost soul flipped the right way.
 
 //Draw hp
 var _healthPercent = hp / maxHp;//Grab percent of health as a variable.
 var _hpImage = _healthPercent * (sprite_get_number(sEnemyHealth) - 1);//Grab health as an integer.
-draw_sprite_ext(sEnemyHealth, _hpImage, x, y - sprite_height - 1, 1, image_yscale, image_angle, image_blend, image_alpha);//Draw health bar based on zombie health.
+draw_sprite_ext(sEnemyHealth, _hpImage, x, y - sprite_height - 1, 1, image_yscale, image_angle, image_blend, image_alpha);//Draw health bar based on lost soul health.
 
 //draw_text(x, y, string(hp));//Draw lost soul HP as text.
 /*if(path_exists(path) && usingPathfinding){
@@ -29,5 +29,5 @@ if(!usingPathfinding){//Draw a red circle below the lost soul if it's not using 
 	draw_set_color(c_red);
     draw_circle(x, y + 6, 4, false);//small red circle under the feet
 	draw_set_color(c_white);
-	draw_circle(x, y + 6, 4, true);//small red circle under the feet
+	draw_circle(x, y + 6, 4, true);//small white circle outline under the feet
 }

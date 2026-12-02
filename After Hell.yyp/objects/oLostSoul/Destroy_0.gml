@@ -1,5 +1,5 @@
 ///oLostSoul Destroy Event
-/*This object represents a Lost Sou.*/
+/*This object represents a Lost Soul.*/
 //This event is responsible for destroying the lost soul.
 
 //lost soul bomb

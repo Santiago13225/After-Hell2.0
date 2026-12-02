@@ -29,5 +29,5 @@ if(!usingPathfinding){//Draw a red circle below the zombie if it's not using pat
 	draw_set_color(c_red);
     draw_circle(x, y + 6, 4, false);//small red circle under the feet
 	draw_set_color(c_white);
-	draw_circle(x, y + 6, 4, true);//small red circle under the feet
+	draw_circle(x, y + 6, 4, true);//small white circle outline under the feet
 }

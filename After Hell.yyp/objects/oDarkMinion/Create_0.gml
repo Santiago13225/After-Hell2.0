@@ -18,21 +18,19 @@ pathspeed = 0.9;
 face = 1;//Default facing direction (1 for right).
 
 //State Machine
-state = 0;//Dark minion's current state.
-//^Spawn from mausoleum state(*might be deprecated).
+state = 0;//Dark minion's current state. State: -1 = fading in, 0 = chasing.
 //Note: State values represent different states like spawning or shooting.
 fadeSpd = 1/15;//Speed at which the dark minion fades in.
 emergeSpd = .25;//Speed at which the dark minion emerges.
 
 //Shooting State
-//cooldownTime = 4*60;//Cooldown time between shots (*in frames).
+//cooldownTime = 4 * 60;//Cooldown time between shots (*in frames).
 //shootTimer = irandom(cooldownTime);//Initial shoot timer.
-windupTime = 60;//Time taken for weapon windup.
-recoverTime = 45;//Time taken to recover after shooting.
-bulletInst = noone;//Reference to the bullet instance.
-
-bulletXoff = 5;//Bullet's horizontal offset from the dark minion.
-bulletYoff = -8;//Bullet's vertical offset from the dark minion.
+//windupTime = 60;//Time taken for weapon windup.
+//recoverTime = 45;//Time taken to recover after shooting.
+//bulletInst = noone;//Reference to the bullet instance.
+//bulletXoff = 5;//Bullet's horizontal offset from the dark minion.
+//bulletYoff = -8;//Bullet's vertical offset from the dark minion.
 
 shootTimer = 0;
 cooldownTime = irandom_range(3 * 60, 7 * 60);//random between 3 and 7 seconds

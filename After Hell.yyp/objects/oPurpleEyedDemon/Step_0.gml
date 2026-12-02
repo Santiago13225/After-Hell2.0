@@ -1,203 +1,69 @@
 ///oPurpleEyedDemon Step Event
 /*This object represents an Purple Eyed Demon.*/
-//This event is resposible for handling demon behavior.
+//This event is responsible for adding shooting behavior on top of the regular demon's behavior.
 
-var _paused = instance_exists(oScreenPause);
+/*oDemon's Step handles pausing, the spawn fade-in (state -1), chasing/teleporting (state 0),
+movement, facing, and (through oEnemyParent) damage and death. It ignores state 1.*/
+event_inherited();
 
-if(wasPaused && !_paused){//Detect unpause
-	alarm[0] = irandom(60);//Re-randomize timing
-}
-
-wasPaused = _paused;//Store state
-
-if(_paused){//Pause self. New!
-	image_speed = 0;
+//oDemon's pause "exit" only exits its own event, so stop here too while the game is paused.
+if(instance_exists(oScreenPause)){
 	exit;
-}else{
-	image_speed = 1;
 }
 
-//Code Commands
-var _wallCollisions = true;//Set wall collisions to true.
-var _getDamage = true;//Set get damage to true.
-
-//State Machine
+/*NOTE: this is a second, separate switch. oDemon's switch (states -1 and 0) has already run by this point.
+Case 0 below only ADDS the shoot-timer logic; case 1 is a state oDemon doesn't know about.*/
 switch(state){
-	case -1://Spawn in from spawn object.
-		//Fade In
-		if(image_alpha < 1){
-			spd = 0;//don't move while fading in
-			image_alpha += fadeSpd;
-			_wallCollisions = false;
-			_getDamage = false;
-		}else{
-			//Fully visible, switch to chase state
-			state = 0;
-		}
-	break;
-	
-	//Chase State
+	//Chase State: count up to the next shot while on screen
 	case 0:
-		if(instance_exists(oPlayer)){//If the player exists.
-			dir = point_direction(x, y, oPlayer.x, oPlayer.y);//Get the player's direction.
-		}
-		spd = chaseSpd;//Set the chasing speed.
-		if(!usingPathfinding){
-			dumbChaseTimer++;
-			if(dumbChaseTimer >= maxDumbChaseTime){
-				dumbChaseTimer = 0;
-				alarm_set(0, 1);//force immediate pathfinding retry
-			}
-			//Only run teleport behavior outside of tutorial
-			if(room != rm_Tutorial_Level){
-				if(!teleportTriggered){//Teleport timer
-					teleportTimer++;
-					if(teleportTimer >= teleportThreshold){
-						teleportTriggered = true;
-						//Create indicator at player's position
-						if(instance_exists(oPlayer)){
-							//Record player's position at this moment
-							teleportTargetX = oPlayer.x;
-							teleportTargetY = oPlayer.y;
-							//Create indicator at that recorded position
-							teleportIndicator = instance_create_depth(teleportTargetX, teleportTargetY, -oPlayer.bbox_top, oEnemyTeleportIndicator);
-						}
-					}
-				}else{
-					//Teleport when indicator is done
-					if(!instance_exists(teleportIndicator)){
-						//if(instance_exists(oPlayer)){
-						//Poof at current position
-						oSFX.smokePuffSnd = true;
-						create_animated_vfx(sPoof, x, y, depth);
-						//Teleport to player's last position
-						x = teleportTargetX;
-						y = teleportTargetY;
-						//Poof at new position
-						create_animated_vfx(sPoof, x, y, depth);
-						//Reset everything
-						teleportTimer = 0;
-						teleportTriggered = false;
-						teleportIndicator = noone;
-						dumbChaseTimer = 0;
-						//Force pathfinding retry
-						alarm_set(0, 1);
-						//}
-					}
-				}
-			}
-		}else{
-			dumbChaseTimer = 0;
-			//Cancel teleport if pathfinding resumes before threshold
-			if(!teleportTriggered){
-				teleportTimer = 0;
-			}
-			//If teleport was triggered, let it complete regardless
-		}
-	
-		//Transition to Shooting State
 		var _camLeft = camera_get_view_x(view_camera[0]);//Left of camera variable.
 		var _camRight = _camLeft + camera_get_view_width(view_camera[0]);//Right of camera variable.
 		var _camTop = camera_get_view_y(view_camera[0]);//Top of camera variable.
 		var _camBottom = _camTop + camera_get_view_height(view_camera[0]);//Bottom of camera variable.
-	
+
 		if(bbox_right > _camLeft && bbox_left < _camRight && bbox_bottom > _camTop && bbox_top < _camBottom){//If on screen...
 			shootTimer++;//Add to timer.
 		}
-	
 		if(shootTimer > cooldownTime){//If shoot timer is greater than the cooldown time...
 			state = 1;//Go to the shoot state.
+			//spd = 0;//Stop chasing now, because oDemon's Step uses spd for movement and runs before this code.
 			shootTimer = 0;//Reset the timer so the shooting state can use it too.
 		}
 	break;
+
 	//Pause and Shoot State
 	case 1:
 		if(instance_exists(oPlayer)){//If the player exists...
-			dir = point_direction(x, y, oPlayer.x, oPlayer.y);//Get the player's direction.
+			dir = point_direction(x, y, oPlayer.x, oPlayer.y);//Aim at the player.
 		}
 
-		spd = 0;//Set the correct speed.
-	
-		image_index = 0;//Stop animating / manually set the image index.
-	
-		shootTimer++;//Shoot a bullet.
-	
+		image_index = 0;//Hold the first frame while winding up.
+		shootTimer++;//Advance the shoot timer (windup, then recovery).
+
 		if(shootTimer == 1){//Create the bullet.
-			bulletInst = instance_create_depth(x + bulletXoff*face, y + bulletYoff, depth, oApexEnemyBullet);
+			bulletInst = instance_create_depth(x + bulletXoff * face, y + bulletYoff, depth, oApexEnemyBullet);
 		}
-	
-		if(shootTimer <= windupTime && instance_exists(bulletInst)){//Keep the bullet in the zombie's hands.
-			bulletInst.x = x + bulletXoff*face;
+		if(shootTimer <= windupTime && instance_exists(bulletInst)){//Keep the bullet in the demon's hands.
+			bulletInst.x = x + bulletXoff * face;
 			bulletInst.y = y + bulletYoff;
 		}
-
 		if(shootTimer == windupTime && instance_exists(bulletInst)){//Shoot bullet after the windup time is over.
-			//audio_play_sound(sndThrow, 8, false);//Play a sound effect.
-			//bulletInst.state = 1;//Set our bullet's state to the movement state.
-		
-			//fire three bullets in a -15°, 0°, +15° arc
-	        var spread = 15;
-	        var base_x = x + bulletXoff*face;
-	        var base_y = y + bulletYoff;
-	        for (var i = -1; i <= 1; i++) {
-	            var b = instance_create_depth(base_x, base_y, depth, oApexEnemyBullet);
-	            b.dir   = dir + i * spread;
-	            b.state = 1;
-	        }
-			//audio_play_sound(sndThrow, 8, false);
+			//Fire three bullets in a -15°, 0°, +15° arc.
+			var _spread = 15;
+			var _baseX = x + bulletXoff * face;
+			var _baseY = y + bulletYoff;
+			for(var _i = -1; _i <= 1; _i++){
+				var _bullet = instance_create_depth(_baseX, _baseY, depth, oApexEnemyBullet);
+				_bullet.dir = dir + _i * _spread;
+				_bullet.state = 1;//Set the bullet's state to the movement state.
+			}
 			oSFX.throwSnd = true;
-			bulletInst.state = 1;//Set our bullet's state to the movement state.
-
-	        //destroy the “held” one if you spawned it earlier
-	        if (instance_exists(bulletInst)) instance_destroy(bulletInst);
+			instance_destroy(bulletInst);//Remove the held bullet; the three new ones replace it.
+			//bulletInst.state = 1;//Set our bullet's state to the movement state.
 		}
-	
 		if(shootTimer > windupTime + recoverTime){//Recover and return to chasing the player.
 			state = 0;//Go back to chasing the player.
 			shootTimer = 0;//Reset the timer so that we can use it again.
 		}
 	break;
-}
-
-if(!usingPathfinding){//Dumb chase: walk straight at the player
-	xspd = lengthdir_x(spd, dir);
-	yspd = lengthdir_y(spd, dir);
-}else{//Pathfinding: the path moves the demon, so no extra movement
-	xspd = 0;
-	yspd = 0;
-}
-
-if(dir > 90 && dir < 270){//Get the correct face.
-	face = -1;
-}else{
-	face = 1;
-}
-
-//Collisions
-//Wall Collisions
-if(_wallCollisions == true){//If zombie can collide with walls
-	if(place_meeting(x + xspd, y, oWall)){//If demon meets with wall horizontally.
-		xspd = 0;//Set horizontal speed to 0.
-	}
-	if(place_meeting(x, y + yspd, oWall)){//If demon meets with wall vertically.
-		yspd = 0;//Set vertical speed to 0.
-	}
-}
-//Enemy Collisions
-/*if place_meeting(x + xspd, y, oEnemyParent){//If demon meets with other enemies horizontally.
-	xspd = 0;//Set horizontal speed to 0.
-}
-if place_meeting(x, y + yspd, oEnemyParent){//If demon meets with other enemies vertically.
-	yspd = 0;//Set vertical speed to 0.
-}*/
-
-//Movement
-x += xspd;//Move by horizontal speed.
-y += yspd;//Move by vertical speed.
-
-depth = -y;//Set the depth.
-
-//Inherit the parent event
-if(_getDamage == true){//If demon can get damaged...
-	event_inherited();//Inherit getting damaged and dying behavior.
 }

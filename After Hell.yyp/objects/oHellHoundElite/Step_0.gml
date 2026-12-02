@@ -18,24 +18,24 @@ if(_paused){//Pause self. New!
 }
 
 //Trap Dropping — only when not paused
-if(!instance_exists(oScreenPause)){
-	//Trap Dropping — only when on screen
-	var _camLeft = camera_get_view_x(view_camera[0]);
-	var _camRight = _camLeft + camera_get_view_width(view_camera[0]);
-	var _camTop = camera_get_view_y(view_camera[0]);
-	var _camBottom = _camTop + camera_get_view_height(view_camera[0]);
+//if(!instance_exists(oScreenPause)){//????????????????????
+//Trap Dropping — only when on screen
+var _camLeft = camera_get_view_x(view_camera[0]);
+var _camRight = _camLeft + camera_get_view_width(view_camera[0]);
+var _camTop = camera_get_view_y(view_camera[0]);
+var _camBottom = _camTop + camera_get_view_height(view_camera[0]);
 
-	if(bbox_right > _camLeft && bbox_left < _camRight && bbox_bottom > _camTop && bbox_top < _camBottom){
-		trapTimer++;
-		if(trapTimer >= cooldownTime){
-			instance_create_depth(x, y, depth, oApexFire);//Temporary trap object
-			trapTimer = 0;
-			//Optional sound effect
-			//audio_play_sound(sndFire, 8, false);
-			oSFX.fireSnd = true;
-		}
+if(bbox_right > _camLeft && bbox_left < _camRight && bbox_bottom > _camTop && bbox_top < _camBottom){
+	trapTimer++;
+	if(trapTimer >= cooldownTime){
+		instance_create_depth(x, y, depth, oApexFire);//Temporary trap object
+		trapTimer = 0;
+		//Optional sound effect
+		//audio_play_sound(sndFire, 8, false);
+		oSFX.fireSnd = true;
 	}
 }
+//}
 
 //Code Commands
 var _wallCollisions = true;//Set wall collisions to true.
@@ -86,7 +86,6 @@ switch(state){
 				}else{
 					//Teleport when indicator is done
 					if(!instance_exists(teleportIndicator)){
-						//if(instance_exists(oPlayer)){
 						//Poof at current position
 						oSFX.smokePuffSnd = true;
 						create_animated_vfx(sPoof, x, y, depth);
@@ -102,7 +101,6 @@ switch(state){
 						dumbChaseTimer = 0;
 						//Force pathfinding retry
 						alarm_set(0, 1);
-						//}
 					}
 				}
 			}

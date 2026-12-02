@@ -12,6 +12,7 @@ if(timer >= lifetime){
 	create_animated_vfx(sPoof, x, y, depth - 50);//Shoot burst.
 	//destroy = true;
 	instance_destroy();
+	//exit;//Nothing below needs to run on a destroyed bullet.
 }
 
 //State Machine
@@ -39,15 +40,9 @@ if(bbox_right < -_pad || bbox_left > room_width + _pad || bbox_bottom < -_pad ||
 	destroy = true;//Destroy the bullet.
 }
 
+//Hit the player
 if(hitConfirm == true && playerDestroy == true){//Clean Up
 	destroy = true;
-}
-
-if(destroy == true){//Actually destroy self.
-	create_animated_vfx(sShootBurst, x, y, depth - 50);//Shoot burst.
-	//audio_play_sound(snd8BitExplosion2, 8, false);//Play a sound effect.
-	oSFX.enemybulletimpactSnd = true;
-	instance_destroy();//Destroy.
 }
 
 //Wall Collision
@@ -55,12 +50,18 @@ if(place_meeting(x, y, oSolidWall)){//If it touches a wall.
 	destroy = true;//Destroy the bullet.
 }
 
-//Train Collision
-if(place_meeting(x, y, oEnvironmentDamage)){//If it touches a wall.
+//Environment Collision
+if(place_meeting(x, y, oEnvironmentDamage)){//If it touches a train, etc.
 	destroy = true;//Destroy the bullet.
 }
 
-/*
-if place_meeting(x, y, oPlayer) && playerDestroy == true{
+/*if(place_meeting(x, y, oPlayer) && playerDestroy == true){
 	destroy = true;
 }*/
+
+if(destroy == true){//Actually destroy self.
+	create_animated_vfx(sShootBurst, x, y, depth - 50);//Shoot burst.
+	//audio_play_sound(snd8BitExplosion2, 8, false);//Play a sound effect.
+	oSFX.enemybulletimpactSnd = true;
+	instance_destroy();//Destroy.
+}

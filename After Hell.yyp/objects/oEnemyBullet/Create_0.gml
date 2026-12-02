@@ -17,9 +17,9 @@ state = 0;//State variable.
 //1 = shoot towards the player.
 
 //Cleanup
-destroy = false;
-playerDestroy = true;
+destroy = false;//Set to true to destroy the bullet at the end of the Step event (plays the burst and sound)
+playerDestroy = true;//If true, the bullet is destroyed when it hits the player (hitConfirm is set by the damage system).
 
-//New: Lifetime control
+//Lifetime control
 lifetime = 60 * 15;//15 seconds
-timer = 0;
+timer = 0;//Counts steps since the bullet was created.

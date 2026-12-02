@@ -1,4 +1,4 @@
-///oLost Soul Alarm 0 Event
+///oLostSoul Alarm 0 Event
 /*This object represents a Lost Soul.*/
 //This event is responsible for creating a path for the lost soul to track the player.
 

@@ -18,8 +18,7 @@ pathspeed = 2.0;
 face = 1;//Default facing direction (1 for right).
 
 //State Machine
-state = 0;//Hellhound's current state.
-//^Spawn from mausoleum state(*might be deprecated).
+state = 0;//Hellhound's current state. State: -1 = fading in, 0 = chasing.
 //Note: State values represent different states like spawning or shooting.
 fadeSpd = 1/15;//Speed at which the hellhound fades in.
 emergeSpd = .25;//Speed at which the hellhound emerges.
@@ -31,11 +30,11 @@ if(instance_exists(oPlayer)){//If the player exists.
 	target_y = oPlayer.y;//Set the target y-coordinate to the player's y-coordinate.
 }
 
-trapTimer = 0;
+trapTimer = 0;//Counts steps while on screen until the next fire trap.
 cooldownTime = 60 * 5;//Adjust as needed for how frequently traps are dropped
 
-calc_path_delay = 30;
-alarm[0] = irandom(60);
+calc_path_delay = 30;//Steps between path recalculations.
+alarm[0] = irandom(60);//Stagger the first path calculation so enemies don't all create a path on the same step.
 usingPathfinding = false;
 
 dumbChaseTimer = 0;

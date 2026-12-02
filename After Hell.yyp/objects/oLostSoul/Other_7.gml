@@ -1,1 +1,1 @@
-if state == 1 { state = 0; };
+if state == 1 { state = 0; };//The attack animation finished, so go back to chasing.

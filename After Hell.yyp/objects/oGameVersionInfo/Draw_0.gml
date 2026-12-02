@@ -5,4 +5,4 @@ draw_set_halign(fa_left);
 draw_set_valign(fa_top);
 
 //draw the text
-draw_text(5, 330, "Alpha\nVersion 1.7.2");
+draw_text(5, 330, "Alpha\nVersion 1.7.3");
