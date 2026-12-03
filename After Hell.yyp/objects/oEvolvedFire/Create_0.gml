@@ -4,8 +4,8 @@
 event_inherited();//Inherit the parent event.
 
 damage = 12;//How much damage it deals
-lifetime = 60 * 5;//5 seconds at 60 FPS
-timer = 0;
 
-destroy = false;
-playerDestroy = true;//If the trap should disappear on player contact
+//lifetime = 60 * 5;//5 seconds at 60 FPS
+//timer = 0;
+//destroy = false;
+//playerDestroy = true;//If the trap should disappear on player contact

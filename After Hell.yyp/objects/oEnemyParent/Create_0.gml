@@ -4,6 +4,9 @@
 event_inherited();//Inherit the parent event.
 get_damage_create();//Set health to default of 10.
 
+//maxHp = 10;//Enemies have 10 health by default.
+//hp = 10;
+
 global.totalEnemiesSpawned++;//Increment the total enemies spawned count.
 
 areaID = -1;

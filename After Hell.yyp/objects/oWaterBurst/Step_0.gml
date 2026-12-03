@@ -50,7 +50,8 @@ if(waiting){
 		//Create damage instance
 		damageInst = instance_create_depth(x, y, depth - 1, oDamagePlayer);
 		with(damageInst){
-			damage = 250;
+			//damage = 250;
+			damage = infinity;
 			sprite_index = sDamageRect;
 
 			//Only vertical now

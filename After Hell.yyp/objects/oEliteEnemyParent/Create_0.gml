@@ -2,5 +2,7 @@
 /*This object represents an Elite enemy parent.*/
 //This event is responsible for creating the enemy parent.
 event_inherited();//Inherit the parent event.
-get_damage_create(50);//Set health to 50.
+//get_damage_create(50);//Set health to 50.
+maxHp = 50;//Used instead of get_damage_create() to fix data structure leak.
+hp = 50;//Only the player and enemy parent should call get_damage_create().
 damage = 20;//Set damage to 20.

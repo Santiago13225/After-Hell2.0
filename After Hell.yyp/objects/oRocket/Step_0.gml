@@ -19,13 +19,13 @@ depth = -y;
 
 //Cleanup
 //Hit confirm destroy
-if hitConfirm == true && enemyDestroy == true{
+if(hitConfirm == true && enemyDestroy == true){
 	destroy = true;
 }
 
 //Destroy
-if destroy == true{
-	if place_meeting(x, y, oSolidWall){
+if(destroy == true){
+	if(place_meeting(x, y, oSolidWall)){
 		var _boomInst = instance_create_depth(x + 8, y + 8, -3000, oExplosion);
 		with(_boomInst){
 			image_xscale = 1;

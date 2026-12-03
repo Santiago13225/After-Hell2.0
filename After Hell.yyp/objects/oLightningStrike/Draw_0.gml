@@ -1,3 +1,7 @@
+///oLightningStrike Draw Event
+/*This object represents the lightning strike created by oEffectDelayedShot.*/
+//This event is responsible for drawing the strike's ground end and the lightning strike.
+
 /*draw_self();
 draw_sprite_ext(sLightningStrike, image_index, x, y - 8, 1, 1, 0, c_white, 1);//we use image index as beam and beam end are synced
 */

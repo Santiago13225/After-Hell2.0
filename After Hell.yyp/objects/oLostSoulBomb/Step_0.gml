@@ -1,12 +1,18 @@
-if screen_pause() exit;
+///oLostSoulBomb Step Event
+/*This object represents the bomb a Lost Soul drops when it dies.*/
+//This event is responsible for moving the bomb up and down and making it explode when it lands.
+
+if(screen_pause()){//Pause self.
+	exit;
+}
 
 //float and gravity
-z += zspd;
-zspd -= grav;
+z += zspd;//Move up (or down, once zspd goes negative).
+zspd -= grav;//Gravity slows the rise, then speeds the fall.
 
-depth = -y;
+depth = -y;//Set the depth.
 
-//explode
+//explode when it lands
 if(z <= 0){
 	//Create Explosion
 	//Code to set explosion size within crate

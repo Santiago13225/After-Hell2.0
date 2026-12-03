@@ -59,7 +59,8 @@ if(waiting){
 		if(!instance_exists(damageInst)){
 			damageInst = instance_create_depth(trainX, trackY, depth - 1, oEnvironmentDamage);
 			with(damageInst){
-				damage = 250;
+				//damage = 250;
+				damage = infinity;
 				sprite_index = sDamageRect;
 				image_xscale = other.trainW;
 				image_yscale = other.trackH;

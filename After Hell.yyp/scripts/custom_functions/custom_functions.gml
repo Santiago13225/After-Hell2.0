@@ -24,7 +24,7 @@ function draw_my_weapon(){
 
 	//Flip the weapon upright
 	var _weaponYscl = 1;
-	if aimDir > 90 && aimDir < 270{
+	if(aimDir > 90 && aimDir < 270){
 		_weaponYscl = -1;	
 	}
 	//draw_sprite_ext(weapon.sprite, 0, x + _xOffset, centerY + _yOffset, 1, _weaponYscl, aimDir, c_white, 1);
@@ -103,13 +103,13 @@ function get_damage_create(_hp = 10, _iframes = false){
 	hp = _hp;
 
 	//Get the iframes
-	if _iframes == true{
+	if(_iframes == true){
 		iframeTimer = 0;
 		iframeNumber = 90;
 	}
 
 	//Create the Damage List
-	if _iframes == false{
+	if(_iframes == false){
 		damageList = ds_list_create();
 	}
 	
@@ -121,7 +121,7 @@ function get_damage_create(_hp = 10, _iframes = false){
 		shieldRegenTimer = 0;
 	}*/
 	
-	if object_index == oPlayer && global.energyshield {
+	if(object_index == oPlayer && global.energyshield){
 		shield = 100;
 		maxShield = 100;
 		shieldRegenRate = 1;
@@ -132,19 +132,20 @@ function get_damage_create(_hp = 10, _iframes = false){
 }
 	
 //Damage Clean Up Event
-function get_damage_cleanup(){
-	//Do not need if we're using iframes!
+function get_damage_cleanup(){//Do not need if we're using iframes!
+	//Only call this for objects created with get_damage_create(_hp, false). Objects using iframes (the player) have no damageList.
 	ds_list_destroy(damageList);//Delete our damage list data structure to free memory!
 }
 	
 //Damage Step Event
+//Returns true if this instance took damage from a damage object this step.
 function get_damage(_damageObj, _iframes = false){
 	//Special exit for iframe timer
-	if _iframes == true && iframeTimer > 0{
+	if(_iframes == true && iframeTimer > 0){
 		iframeTimer--;
-		
-		if iframeTimer mod 5 == 0{
-			if image_alpha == 1{
+
+		if(iframeTimer mod 5 == 0){
+			if(image_alpha == 1){
 				image_alpha = 0;
 			}else{
 				image_alpha = 1;
@@ -155,18 +156,18 @@ function get_damage(_damageObj, _iframes = false){
 	}
 	
 	//Make sure the iframe blinking stops
-	if _iframes == true{		
+	if(_iframes == true){		
 		image_alpha = 1;
 	}
 	
 	//Receive Damage
 	var _hitConfirm = false;
-	if place_meeting(x, y, _damageObj) || (_damageObj != oDamageParent && place_meeting(x, y, oDamageAll)){
+	if(place_meeting(x, y, _damageObj) || (_damageObj != oDamageParent && place_meeting(x, y, oDamageAll))){
 		//Getting a list of the damage instances.
 		//Create ds list and copy instances to it.
 		var _instList = ds_list_create();
 		instance_place_list(x, y, _damageObj, _instList, false);
-		if _damageObj != oDamageParent{
+		if(_damageObj != oDamageParent){
 			instance_place_list(x, y, oDamageAll, _instList, false);
 		}
 
@@ -185,33 +186,33 @@ function get_damage(_damageObj, _iframes = false){
 			}
 
 			//Check if this instance is already in the damage list.
-			if _iframes == true || ds_list_find_index(damageList, _inst) == -1{
-				if _iframes == false{
+			if(_iframes == true || ds_list_find_index(damageList, _inst) == -1){
+				if(_iframes == false){
 					ds_list_add(damageList, _inst);//Add the new damage instance to the damage list.
 				}
 				//hp -= _inst.damage;//Take damage from specific instance.//Old code.
 
 				//Increment same-place pierce count
-				if variable_instance_exists(_inst, "pierce"){
+				if(variable_instance_exists(_inst, "pierce")){
 					_inst.pierceCount++;
 				}
 
-				if object_index == oPlayer && global.energyshield {
-					if(shield > 0) {
+				if(object_index == oPlayer && global.energyshield){
+					if(shield > 0){
 						var dmgLeft = _inst.damage;
 						//Subtract from shield first
 						shield -= dmgLeft;
-						if(shield < 0) {
+						if(shield < 0){
 							dmgLeft = -shield;//Remainder damage goes to HP
 							shield = 0;
 							hp -= dmgLeft;
 						}
 						//Reset regen timer on hit
 						shieldRegenTimer = shieldRegenDelay;
-					}else {
+					}else{
 						hp -= _inst.damage;
 					}
-				}else {
+				}else{
 					//Enemies or non-shield users take damage normally
 					hp -= _inst.damage;
 				}
@@ -220,14 +221,14 @@ function get_damage(_damageObj, _iframes = false){
 				_inst.hitConfirm = true;//Tell the damage instance it has impacted.
 				//_inst.destroy = true;
 				//Create an impact visual
-				if _inst.hitVFX == true{	
+				if(_inst.hitVFX == true){	
 					create_animated_vfx(sShootBurst, _inst.x, _inst.y, _inst.depth-50);
 				}
 			}
 		}
 
 		//Set iframes if we were hit
-		if _iframes == true && _hitConfirm{
+		if(_iframes == true && _hitConfirm){
 			iframeTimer = iframeNumber;
 		}
 
@@ -235,12 +236,12 @@ function get_damage(_damageObj, _iframes = false){
 	}
 	
 	//Clear the damage list of objects that don't exist anymore or aren't touchng anymore
-	if _iframes == false{
+	if(_iframes == false){
 		var _damageListSize = ds_list_size(damageList);
-		for (var i = 0; i < _damageListSize; i++){
+		for(var i = 0; i < _damageListSize; i++){
 			//If not touching the damage instance anymore, remove it form the list and set the loop back one position
 			var _inst = ds_list_find_value(damageList, i);
-			if !instance_exists(_inst) || !place_meeting(x,y, _inst){
+			if(!instance_exists(_inst) || !place_meeting(x,y, _inst)){
 				ds_list_delete(damageList, i);
 				i--;
 				_damageListSize--;
@@ -250,7 +251,7 @@ function get_damage(_damageObj, _iframes = false){
 
 	hp = clamp(hp, 0, maxHp);//Clamp HP.
 
-	if(object_index == oPlayer && global.energyshield) {
+	if(object_index == oPlayer && global.energyshield){
 		shield = clamp(shield, 0, maxShield);
 	}
 	
@@ -303,14 +304,14 @@ function clear_weapons(){
 		global.PlayerMag[0] = global.WeaponList.pistol.magSize;
 		global.PlayerReserve[0] = -1;//unlimited
 		
-	}else {
+	}else{
 		show_debug_message("No item manager exists?");
 	}
 }
 
 /// @function reset_wave_variables()
 /// @description Resets all global wave-related variables to starting values
-function reset_wave_variables() {
+function reset_wave_variables(){
     // --- Wave number ---
     global.currentWave = 1;
 

@@ -147,11 +147,11 @@ switch(state){
 					var _xx = x + lengthdir_x(_attackSep * i, _dir);
 					var _yy = y + lengthdir_y(_attackSep * i, _dir);
 					if(!position_meeting(_xx, _yy, oWall)){
-						var _inst = instance_create_depth(_xx, _yy, depth, oVine);
+						var _inst = instance_create_depth(_xx, _yy, depth, oSpike);
 						_inst.delay = i * 4;
 					}else{
-						//i += 99;
-						break;//???. Stop this line at the first wall.
+						//i += 99;//Old way of stopping attack if it hits a wall.
+						break;//Stop this line at the first wall.
 					}
 				}
 			}

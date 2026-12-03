@@ -1,3 +1,7 @@
+///oEffectDelayedShot Draw Event
+/*This object represents the delayed lightning strike warning used.*/
+//This event is responsible for drawing the ground indicator (before the strike) and the cloud.
+
 //Draw ground indicator (default sprite)
 //draw_self();
 
