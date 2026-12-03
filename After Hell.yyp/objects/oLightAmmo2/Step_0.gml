@@ -17,25 +17,6 @@ if(place_meeting(x, y, oEnvironmentDamage)){
 //y = ystart + lengthdir_y(2, floatDir);
 //y = ystart + dsin(floatDir)*2;//alternative to line above
 
-#region
-/*
-//get collected by the player
-if place_meeting(x, y, oPlayer)
-{
-	//heal the player
-	oPlayer.hp += heal;
-	instance_create_depth(x, y, -8000, oHealEffect);
-	instance_create_depth(x, y, -8000, oHealScreen);
-	//play a sound effect
-	//audio_play_sound(sndPickup, 8, false);
-	oSFX.pickupSnd = true;
-	
-	//destroy self
-	instance_destroy();
-}*/
-#endregion
-
-#region
 /*
 if place_meeting(x, y, oPlayer){//If it touches the player...
 	//1)Check inventory for assault rifle
@@ -56,7 +37,6 @@ if place_meeting(x, y, oPlayer){//If it touches the player...
 		instance_destroy();//Destroy the ammo box.
 	}
 }*/
-#endregion
 
 var _radius = 32;
 if(global.magnet){
@@ -72,14 +52,12 @@ if(instance_exists(oPlayer) && _hasWeapon){
 	var _dist = point_distance(x, y, oPlayer.x, oPlayer.y);
 
 	if(_dist < _radius){
-		//calculate direction to player
-		var _dir = point_direction(x, y, oPlayer.x, oPlayer.y);
-		//var _spd = 1;
-		//calculate speed (faster when closer)
-		var _spd = lerp(0.5, 3, 1 - (_dist / _radius));//Faster when closer
+		var _dir = point_direction(x, y, oPlayer.x, oPlayer.y);//calculate direction to player
+		var _spd = lerp(0.5, 3, 1 - (_dist / _radius));//calculate speed (*faster when closer)
 		//update x and y positions based on the direction and speed
 		x += lengthdir_x(_spd, _dir);
 		y += lengthdir_y(_spd, _dir);
+		depth = -y;//Keep the depth in step with the new position.
 	}
 }
 

@@ -1,6 +1,6 @@
 ///oRocketAmmo Create Event
 /*This object represents rocket ammo.*/
-//This event is responsible for initializing rocket ammo values.
+//This event is responsible for setting the ammo amount, depth and lifetime.
 
 depth = -y;//Set depth to its negative y position.
 
@@ -8,8 +8,9 @@ depth = -y;//Set depth to its negative y position.
 //floatDir = 0;
 //floatSpd = 6;
 
-ammoAdd = 1;
+ammoAdd = 1;//Amount of reserve ammo it gives.
 
-lifetime = 60 * 25;//25 seconds
-timer = 0;
-destroy = false;
+lifetime = 60 * 25;//25 seconds before it disappears.
+timer = 0;//Counts steps since the pickup was created.
+fade_start_time = 60 * 5;//The last 5 seconds are spent fading out.
+destroy = false;//Set to true when the lifetime ends.

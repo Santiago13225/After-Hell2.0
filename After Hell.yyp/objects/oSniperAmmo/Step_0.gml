@@ -1,8 +1,6 @@
 ///oSniperAmmo Step Event
 /*This object represents sniper ammo.*/
-//This event is responsible for handling sniper ammo behavior.
-
-fade_start_time = 60 * 5;//last 5 seconds
+//This event is responsible for the pickup's lifetime and fade, the magnet pull toward the player, and the pickup.
 
 if(screen_pause()){//Pause self
 	exit;
@@ -20,6 +18,7 @@ if(timer >= lifetime){
 	destroy = true;
 }
 
+//Fade out during the last seconds of its lifetime
 var time_left = lifetime - timer;
 
 if(time_left <= fade_start_time){
@@ -41,95 +40,43 @@ if(time_left <= fade_start_time){
 if(destroy){
 	create_animated_vfx(sPoof, x, y, depth);
 	instance_destroy();
+	exit;//Don't run the pull and pickup code on a destroyed instance.
 }
 
-#region
-/*
-//get collected by the player
-if place_meeting(x, y, oPlayer)
-{
-	//heal the player
-	oPlayer.hp += heal;
-	instance_create_depth(x, y, -8000, oHealEffect);
-	instance_create_depth(x, y, -8000, oHealScreen);
-	//play a sound effect
-	//audio_play_sound(sndPickup, 8, false);
-	oSFX.pickupSnd = true;
-	
-	//destroy self
-	instance_destroy();
-}*/
-#endregion
-
-#region
-/*
-if place_meeting(x, y, oPlayer){//If it touches the player...
-	//1)Check inventory for assault rifle
-    var hasAssault = false;
-    var pos = -1;
-    for(var i = 0; i < array_length(global.PlayerWeapons); i++){
-        if(global.PlayerWeapons[i] == global.WeaponList.assault){
-            hasAssault = true;
-            pos = i;
-            break;//exit loop early once found
-        }
-    }
-	
-	//2)If found, add ammo, play SFX, destroy
-    if(hasAssault){
-		oSFX.pickupSnd = true;//Play the pickup sound effect.
-		global.PlayerAmmo[pos] += ammoAdd;//add ammo to assault rifle
-		instance_destroy();//Destroy the ammo box.
+//Find the player's weapon this ammo fits: _pos is its slot, or -1 if the player has none
+var _pos = -1;
+for(var i = 0; i < array_length(global.PlayerWeapons); i++){
+	var _w = global.PlayerWeapons[i];
+	if(_w == global.WeaponList.sniper || _w == global.WeaponList.hsniper || _w == global.WeaponList.usniper){
+		_pos = i;
+		break;//Stop at the first match.
 	}
-}*/
-#endregion
+}
+var _hasWeapon = (_pos != -1);
 
+//Pull toward the player when close (a much larger radius with the magnet modifier), but only if the player has a matching weapon
 var _radius = 32;
 if(global.magnet){
 	_radius = 256;
 }
 
-//Only attract if player has a sniper variant
-var _hasWeapon = array_contains(global.PlayerWeapons, global.WeaponList.sniper) ||
-				array_contains(global.PlayerWeapons, global.WeaponList.hsniper) ||
-				array_contains(global.PlayerWeapons, global.WeaponList.usniper);
-
 if(instance_exists(oPlayer) && _hasWeapon){
 	var _dist = point_distance(x, y, oPlayer.x, oPlayer.y);
 
 	if(_dist < _radius){
-		//calculate direction to player
-		var _dir = point_direction(x, y, oPlayer.x, oPlayer.y);
-		//var _spd = 1;
-		//calculate speed (faster when closer)
-		var _spd = lerp(0.5, 3, 1 - (_dist / _radius));//Faster when closer
+		var _dir = point_direction(x, y, oPlayer.x, oPlayer.y);//calculate direction to player
+		var _spd = lerp(0.5, 3, 1 - (_dist / _radius));//calculate speed (*faster when closer)
 		//update x and y positions based on the direction and speed
 		x += lengthdir_x(_spd, _dir);
 		y += lengthdir_y(_spd, _dir);
+		depth = -y;//Keep the depth in step with the new position.
 	}
 }
 
-if(place_meeting(x, y, oPlayer)){
-	//1)Scan the inventory
-	var hasSniper = false;
-	var pos = -1;
-	var len = array_length(global.PlayerWeapons);//get array length :contentReference[oaicite:0]{index=0}
-	for(var i = 0; i < len; i++){
-		var w = global.PlayerWeapons[i];
-		//Check for normal, hardcore or ultra sniper
-		if(w == global.WeaponList.sniper || w == global.WeaponList.hsniper || w == global.WeaponList.usniper){
-			hasSniper = true;
-			pos = i;
-			break;//exit loop early :contentReference[oaicite:1]{index=1}
-		}
-	}
-
-	//2)If found, give ammo and destroy
-	if(hasSniper){
-		//audio_play_sound(sndAmmo, 8, false);//Play sound effect.
-		oSFX.ammoSnd = true;
-		//global.PlayerAmmo[pos] += ammoAdd;
-		global.PlayerReserve[pos] += ammoAdd;
-		instance_destroy();
-	}
+if(place_meeting(x, y, oPlayer) && _hasWeapon){
+	//audio_play_sound(sndAmmo, 8, false);//Play sound effect.
+	oSFX.ammoSnd = true;
+	//global.PlayerAmmo[_pos] += ammoAdd;
+	global.PlayerReserve[_pos] += ammoAdd;
+	instance_destroy();
 }
