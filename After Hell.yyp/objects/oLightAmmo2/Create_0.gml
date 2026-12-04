@@ -1,11 +1,7 @@
-///oLightAmmo Create Event
-/*This object represents light ammo.*/
-//This event is responsible for initializing light ammo values.
+///oLightAmmo2 Create Event
+/*This object represents light ammo that never expires. It is used in the tutorial.*/
+//This event is responsible for making the pickup permanent.
 
-depth = -y;//Set depth to its negative y position.
+event_inherited();//Inherit the parent event (ammo amount, weapons it fits, depth and lifetime variables).
 
-//Floating
-//floatDir = 0;
-//floatSpd = 6;
-
-ammoAdd = 30;
+lifetime = infinity;//Never expires: the lifetime timer in the inherited Step can never reach this, so there is no fade, flicker or poof.

@@ -23,6 +23,7 @@
     {"name":"oAimCursor","order":3,"path":"objects/oAimCursor/oAimCursor.yy",},
     {"name":"oAisleHorizontal","order":167,"path":"objects/oAisleHorizontal/oAisleHorizontal.yy",},
     {"name":"oAisleVertical","order":168,"path":"objects/oAisleVertical/oAisleVertical.yy",},
+    {"name":"oAmmoParent","order":183,"path":"objects/oAmmoParent/oAmmoParent.yy",},
     {"name":"oApexEnemyBullet","order":63,"path":"objects/oApexEnemyBullet/oApexEnemyBullet.yy",},
     {"name":"oApexEnemyParent","order":144,"path":"objects/oApexEnemyParent/oApexEnemyParent.yy",},
     {"name":"oApexFire","order":108,"path":"objects/oApexFire/oApexFire.yy",},

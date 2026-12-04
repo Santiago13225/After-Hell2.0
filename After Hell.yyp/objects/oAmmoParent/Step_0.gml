@@ -1,8 +1,8 @@
-///oShellAmmo Step Event
-/*This object represents shell ammo.*/
+///oAmmoParent Step Event
+/*This object represents the parent of all ammo pickups.*/
 //This event is responsible for the pickup's lifetime and fade, the magnet pull toward the player, and the pickup.
 
-if(screen_pause()){//Pause self
+if(screen_pause()){//Pause self.
 	exit;
 }
 
@@ -24,8 +24,8 @@ var time_left = lifetime - timer;
 if(time_left <= fade_start_time){
 	image_alpha = time_left / fade_start_time;
 
-	//Optional flicker
-	if(time_left < 60 * 2){//last 2 seconds
+	//Flicker during the last 2 seconds
+	if(time_left < 60 * 2){
 		image_alpha *= 0.5 + random(0.5);
 	}
 }else{
@@ -43,11 +43,10 @@ if(destroy){
 	exit;//Don't run the pull and pickup code on a destroyed instance.
 }
 
-//Find the player's weapon this ammo fits: _pos is its slot, or -1 if the player has none
+//Find the slot of the player's weapon that this ammo fits: _pos is its slot, or -1 if the player has none
 var _pos = -1;
 for(var i = 0; i < array_length(global.PlayerWeapons); i++){
-	var _w = global.PlayerWeapons[i];
-	if(_w == global.WeaponList.shotgun || _w == global.WeaponList.hshotgun || _w == global.WeaponList.ushotgun){
+	if(array_contains(ammoWeapons, global.PlayerWeapons[i])){
 		_pos = i;
 		break;//Stop at the first match.
 	}
@@ -64,9 +63,8 @@ if(instance_exists(oPlayer) && _hasWeapon){
 	var _dist = point_distance(x, y, oPlayer.x, oPlayer.y);
 
 	if(_dist < _radius){
-		var _dir = point_direction(x, y, oPlayer.x, oPlayer.y);//calculate direction to player
-		var _spd = lerp(0.5, 3, 1 - (_dist / _radius));//calculate speed (*faster when closer)
-		//update x and y positions based on the direction and speed
+		var _dir = point_direction(x, y, oPlayer.x, oPlayer.y);//Direction to the player.
+		var _spd = lerp(0.5, 3, 1 - (_dist / _radius));//Faster when closer.
 		x += lengthdir_x(_spd, _dir);
 		y += lengthdir_y(_spd, _dir);
 		depth = -y;//Keep the depth in step with the new position.
@@ -76,8 +74,8 @@ if(instance_exists(oPlayer) && _hasWeapon){
 //Pickup: only if the player has a matching weapon (otherwise the ammo is left alone)
 if(place_meeting(x, y, oPlayer) && _hasWeapon){
 	//audio_play_sound(sndAmmo, 8, false);//Play sound effect.
-	oSFX.ammoSnd = true;
-	//global.PlayerAmmo[_pos] += ammoAdd;//old ammo system code
-	global.PlayerReserve[_pos] += ammoAdd;//changed from PlayerAmmo to PlayerReserve
+	oSFX.ammoSnd = true;//Tell the sound object to play the ammo sound.
+	//global.PlayerAmmo[_pos] += ammoAdd;
+	global.PlayerReserve[_pos] += ammoAdd;//Add to that weapon's reserve ammo.
 	instance_destroy();
 }

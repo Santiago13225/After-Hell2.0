@@ -53,6 +53,7 @@
     {"id":{"name":"oAimCursor","path":"objects/oAimCursor/oAimCursor.yy",},},
     {"id":{"name":"oAisleHorizontal","path":"objects/oAisleHorizontal/oAisleHorizontal.yy",},},
     {"id":{"name":"oAisleVertical","path":"objects/oAisleVertical/oAisleVertical.yy",},},
+    {"id":{"name":"oAmmoParent","path":"objects/oAmmoParent/oAmmoParent.yy",},},
     {"id":{"name":"oAnimatedVFX","path":"objects/oAnimatedVFX/oAnimatedVFX.yy",},},
     {"id":{"name":"oApexEnemyBullet","path":"objects/oApexEnemyBullet/oApexEnemyBullet.yy",},},
     {"id":{"name":"oApexEnemyParent","path":"objects/oApexEnemyParent/oApexEnemyParent.yy",},},
