@@ -3,7 +3,7 @@
 //This event is responsible for handling rocket object behavior.
 
 //Pause Self
-if screen_pause(){
+if(screen_pause()){
 	exit;	
 }
 

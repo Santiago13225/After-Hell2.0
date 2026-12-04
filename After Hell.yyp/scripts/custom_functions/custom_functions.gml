@@ -1,26 +1,19 @@
-//Drawing the player's weapon
+/// @function draw_my_weapon()
+/// @description Draws the player's weapon next to the player, rotated to the aim direction and flipped upright.
+/// Call it from the player's Draw event: it uses the player's variables (weapon, weaponOffsetDist, aimDir, centerY).
 function draw_my_weapon(){
-	/*
-	//player aiming
+	/*//player aiming
 	centerY = y + centerYOffset;//set in step event
 	//aim
 	//keyboard and mouse
-	if global.controllerMode == 0
-	{
+	if(global.controllerMode == 0){
 		aimDir = point_direction(x, centerY, mouse_x, mouse_y);
-	}
-	*/
+	}*/
 	
 	//Draw the Weapon
 	//Get the weapon off the player's body
 	var _xOffset = lengthdir_x(weaponOffsetDist, aimDir);
 	var _yOffset = lengthdir_y(weaponOffsetDist, aimDir);
-	
-	var endX = x + lengthdir_x(600, aimDir);
-	var endY = y + lengthdir_y(600, aimDir);
-	
-    //Draw the laser line
-	//draw_line_width_color(x + _xOffset, centerY + _yOffset, endX, endY, 1, c_red, c_blue);
 
 	//Flip the weapon upright
 	var _weaponYscl = 1;
@@ -31,21 +24,20 @@ function draw_my_weapon(){
 	draw_sprite_ext(weapon.sprite, 0, x + _xOffset, centerY + _yOffset, 1, _weaponYscl, aimDir, c_white, image_alpha);
 }
 
-//Drawing the player's weapon
+/// @function draw_my_laser()
+/// @description Draws the laser line from the tip of the player's weapon along the aim direction.
+/// It is green on the Inferno map, since red/blue gets lost against the orange. Call it from the player's Draw event.
 function draw_my_laser(){
-	//Draw the Weapon
-	//Get the weapon off the player's body
-	//var _xOffset = lengthdir_x(weaponOffsetDist, aimDir);
-	//var _yOffset = lengthdir_y(weaponOffsetDist, aimDir);
+	//Draw the laser, starting from the tip of the weapon
 	var _xOffset = lengthdir_x(weapon.length + weaponOffsetDist, aimDir);
 	var _yOffset = lengthdir_y(weapon.length + weaponOffsetDist, aimDir);
 
 	var startX = x + _xOffset;
 	var startY = centerY + _yOffset;
 
+	//End the laser 600 pixels further along the aim direction (parallel to aimDir)
 	var endX = startX + lengthdir_x(600, aimDir);
 	var endY = startY + lengthdir_y(600, aimDir);
-
 	//var endX = x + lengthdir_x(600, aimDir);
 	//var endY = y + lengthdir_y(600, aimDir);
 
@@ -59,13 +51,15 @@ function draw_my_laser(){
 
 	//draw_line_width_color(x + _xOffset, centerY + _yOffset, endX, endY, 1, _col1, _col2);
 	draw_line_width_color(startX, startY, endX, endY, 1, _col1, _col2);
-	//Draw the laser line
 	//draw_line_width_color(x + _xOffset, centerY + _yOffset, endX, endY, 1, c_red, c_blue);
 }
 
 //VFX
-function screen_pause(){
-	//Pause Self
+/// @function screen_pause()
+/// @description Returns true while a screen pause exists (oScreenPause or any child, like the pause menu and oWarp).
+/// SIDE EFFECT: it also sets the calling instance's image_speed to 0 while paused and to 1 otherwise, so animations freeze.
+/// Use instance_exists(oScreenPause) when you don't want that side effect.
+function screen_pause(){//Pause Self
 	if(instance_exists(oScreenPause)){
 		image_speed = 0;
 		return true;
@@ -74,21 +68,27 @@ function screen_pause(){
 		return false;
 	}
 }
-	
-function create_screen_pause(_time = 3){
+
+/// @function create_screen_pause(_time)
+/// @description Creates a short timed screen pause (a hit-stop effect). _time is how long it lasts.
+function create_screen_pause(_time = 3){//Not used, it would seem.
 	//Screen Pause
-	with(instance_create_depth(0, 0, 0, oScreenPauseTimed)){
+	with(instance_create_depth(0, 0, 0, oScreenPauseTimed)){//oScreenPauseTimed is not used. 
 		timer = _time;
 	}
 }
-	
+
+/// @function screen_shake(_amount)
+/// @description Shakes the camera. _amount is the shake strength in pixels.
 function screen_shake(_amount = 4){
 	with(oCamera){
 		xShakeAmount = _amount;
 		yShakeAmount = _amount;
 	}
 }
-	
+
+/// @function create_animated_vfx(_sprite, _x, _y, _depth, _rot)
+/// @description Creates a one-shot animated effect (it destroys itself when the animation ends).
 function create_animated_vfx(_sprite, _x, _y, _depth, _rot = 0){
 	with(instance_create_depth(_x, _y, _depth, oAnimatedVFX)){
 		sprite_index = _sprite;
@@ -235,11 +235,11 @@ function get_damage(_damageObj, _iframes = false){
 		ds_list_destroy(_instList);//Free memory by destroying the ds list.
 	}
 	
-	//Clear the damage list of objects that don't exist anymore or aren't touchng anymore
+	//Clear the damage list of objects that don't exist anymore or aren't touching anymore
 	if(_iframes == false){
 		var _damageListSize = ds_list_size(damageList);
 		for(var i = 0; i < _damageListSize; i++){
-			//If not touching the damage instance anymore, remove it form the list and set the loop back one position
+			//If not touching the damage instance anymore, remove it from the list and set the loop back one position
 			var _inst = ds_list_find_value(damageList, i);
 			if(!instance_exists(_inst) || !place_meeting(x,y, _inst)){
 				ds_list_delete(damageList, i);
@@ -258,6 +258,9 @@ function get_damage(_damageObj, _iframes = false){
 	return _hitConfirm;//Return hit control variable value.
 }
 
+/// @function clear_weapons()
+/// @description Removes every weapon except the pistol, resets the pistol's ammo, and resets the score to 500.
+/// Needs oItemManager3 and oHUD to exist.
 function clear_weapons(){
 	if(instance_exists(oItemManager3)){
 		var weaponsToRemove = [global.WeaponList.shotgun, 
@@ -271,6 +274,7 @@ function clear_weapons(){
 		var arrayLength = array_length(weaponsToRemove);
 		var playerWeaponsLength = array_length(global.PlayerWeapons);
 
+		//Remove every weapon in the list from the player's weapons
 		for(var i = 0; i < arrayLength; i++){
 			for(var j = 0; j < playerWeaponsLength; j++){
 				if(global.PlayerWeapons[j] == weaponsToRemove[i]){
@@ -312,19 +316,19 @@ function clear_weapons(){
 /// @function reset_wave_variables()
 /// @description Resets all global wave-related variables to starting values
 function reset_wave_variables(){
-    // --- Wave number ---
+    //Wave number
     global.currentWave = 1;
 
-    // --- Enemy limits (set this to your intended starting value) ---
+    //Enemy limit for the first wave
     global.activeEnemyMax = 7;      // <-- change if your wave 1 starts at a different number
     //global.maxActiveEnemyMax = 100; // <-- only if you use this cap
 
-    // --- Wave tracking ---
+    //Wave tracking
     global.zombiesKilledThisWave = 0;
     global.zombiesSpawnedThisWave = 0;
-    global.totalEnemiesSpawned = 0; // remove if you are not using this
+    global.totalEnemiesSpawned = 0; //Incremented in oEnemyParent's Create event.
 
-    // --- Wave state ---
+    //Wave state
     global.waveInProgress = false;
     global.timeSinceLastWave = 0;
 }

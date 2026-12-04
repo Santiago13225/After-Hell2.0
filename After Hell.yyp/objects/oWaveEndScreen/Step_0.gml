@@ -1,6 +1,6 @@
 ///oWaveEndScreen Step Event
-/*This object represents a wave end screen object.*/
-//This event is responsible for handling the wave end screen object behavior.
+/*This object represents the wave end message shown when all enemies in a wave are dead.*/
+//This event is responsible for fading the message out and removing it.
 
 //Screen Pause
 if(screen_pause()){

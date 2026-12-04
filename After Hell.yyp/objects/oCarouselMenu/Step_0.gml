@@ -153,7 +153,7 @@ if(accept_key){
 	switch(global.selectedMapSprite){
 		case 0:
 			//global.screenShake = true;
-			oHUD.playerTotalScore = 500;
+			oHUD.playerTotalScore = 500;//Sets player score in scoreboard, not their money. May not be needed as it is already set in the oHUD object.
 			TransitionStart(rm_TM1, sqFadeOut, sqFadeIn);
 			break;
 		case 1:
