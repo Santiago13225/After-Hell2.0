@@ -1182,12 +1182,12 @@ if(instance_exists(oMusicBlockTestLevel)){
 
 if(instance_exists(oArmoryAugmentor)){
 	with(oArmoryAugmentor){
-		if((distance_to_object(oPlayer) < 32) && instance_exists(oTextbox)) {
+		if((distance_to_object(oPlayer) < 32) && instance_exists(oTextbox)){
 			//if(keyboard_check_pressed(ord("G")) xor ((global.controllerMode == 1) && gamepad_button_check_pressed(0, gp_face3))){
 			if(keyboard_check_pressed(vk_space) xor ((global.controllerMode == 1) && gamepad_button_check_pressed(0, gp_face3))){
 				wallbuyCost = 5000;
 				//Check if the player has enough points to buy the weapon
-			    if(oHUD.playerScore >= wallbuyCost) {
+			    if(oHUD.playerScore >= wallbuyCost){
 			        //Deduct the cost from the player's score
 			        oHUD.playerScore -= wallbuyCost;
 					//audio_play_sound(sndBuy, 8, false);
@@ -1214,7 +1214,6 @@ if(instance_exists(oArmoryAugmentor)){
 						//audio_play_sound(sndBuy, 8, false);
 						oSFX.buySnd = true;
 						array_set(global.PlayerWeapons, 0, global.WeaponList.hpistol);
-						array_set(oItemManager3.inv, 0, global.item_list2.hpistol);
 						//instance_create_depth(oPlayer.x, oPlayer.y, -y, oHardcorePistol);
 						//Fill mag to new weapon's mag size if not reloading
 						if(!oPlayer.isReloading){
@@ -1224,7 +1223,6 @@ if(instance_exists(oArmoryAugmentor)){
 						//audio_play_sound(sndBuy, 8, false);
 						oSFX.buySnd = true;
 						array_set(global.PlayerWeapons, 0, global.WeaponList.upistol);
-						array_set(oItemManager3.inv, 0, global.item_list2.upistol);
 						//instance_create_depth(oPlayer.x, oPlayer.y, -y, oHardcorePistol);
 						//Fill mag to new weapon's mag size if not reloading
 						if(!oPlayer.isReloading){
@@ -1246,15 +1244,8 @@ if(instance_exists(oArmoryAugmentor)){
 						if(!oPlayer.isReloading){
 							global.PlayerMag[_ar_id1] = global.WeaponList.hraygun.magSize;
 						}
-
-						var _array2 = oItemManager3.inv;
-						var _predicate2 = function(_val, _index){
-						    return _val == global.item_list2.raygun;
-						}
-						var _ar_id2 = array_find_index(_array2, _predicate2);
-						array_set(oItemManager3.inv, _ar_id2, global.item_list2.hraygun);
 						//instance_create_depth(oPlayer.x, oPlayer.y, -y, oHardcoreRaygun);
-					}else if(oPlayer.weapon == global.WeaponList.sniper) {
+					}else if(oPlayer.weapon == global.WeaponList.sniper){
 						//audio_play_sound(sndBuy, 8, false);
 						oSFX.buySnd = true;
 						var _array1 = global.PlayerWeapons;
@@ -1270,15 +1261,8 @@ if(instance_exists(oArmoryAugmentor)){
 						if(!oPlayer.isReloading){
 							global.PlayerMag[_ar_id1] = global.WeaponList.hsniper.magSize;
 						}
-						
-						var _array2 = oItemManager3.inv;
-						var _predicate2 = function(_val, _index){
-						    return _val == global.item_list2.sniper;
-						}
-						var _ar_id2 = array_find_index(_array2, _predicate2);
-						array_set(oItemManager3.inv, _ar_id2, global.item_list2.hsniper);
 						//instance_create_depth(oPlayer.x, oPlayer.y, -y, oHardcoreSniper);
-					}else if(oPlayer.weapon == global.WeaponList.shotgun) {
+					}else if(oPlayer.weapon == global.WeaponList.shotgun){
 						//audio_play_sound(sndBuy, 8, false);
 						oSFX.buySnd = true;
 						var _array1 = global.PlayerWeapons;
@@ -1294,15 +1278,8 @@ if(instance_exists(oArmoryAugmentor)){
 						if(!oPlayer.isReloading){
 							global.PlayerMag[_ar_id1] = global.WeaponList.hshotgun.magSize;
 						}
-						
-						var _array2 = oItemManager3.inv;
-						var _predicate2 = function(_val, _index){
-						    return _val == global.item_list2.shotgun;
-						}
-						var _ar_id2 = array_find_index(_array2, _predicate2);
-						array_set(oItemManager3.inv, _ar_id2, global.item_list2.hshotgun);
 						//instance_create_depth(oPlayer.x, oPlayer.y, -y, oHardcoreShotgun);
-					}else if(oPlayer.weapon == global.WeaponList.assault) {
+					}else if(oPlayer.weapon == global.WeaponList.assault){
 						//audio_play_sound(sndBuy, 8, false);
 						oSFX.buySnd = true;
 						var _array1 = global.PlayerWeapons;
@@ -1318,15 +1295,8 @@ if(instance_exists(oArmoryAugmentor)){
 						if(!oPlayer.isReloading){
 							global.PlayerMag[_ar_id1] = global.WeaponList.hassault.magSize;
 						}
-						
-						var _array2 = oItemManager3.inv;
-						var _predicate2 = function(_val, _index){
-						    return _val == global.item_list2.assault;
-						}
-						var _ar_id2 = array_find_index(_array2, _predicate2);
-						array_set(oItemManager3.inv, _ar_id2, global.item_list2.hassault);
 						//instance_create_depth(oPlayer.x, oPlayer.y, -y, oHardcoreAssault);
-					}else if(oPlayer.weapon == global.WeaponList.smg) {
+					}else if(oPlayer.weapon == global.WeaponList.smg){
 						//audio_play_sound(sndBuy, 8, false);
 						oSFX.buySnd = true;
 						var _array1 = global.PlayerWeapons;
@@ -1342,15 +1312,8 @@ if(instance_exists(oArmoryAugmentor)){
 						if(!oPlayer.isReloading){
 							global.PlayerMag[_ar_id1] = global.WeaponList.hsmg.magSize;
 						}
-						
-						var _array2 = oItemManager3.inv;
-						var _predicate2 = function(_val, _index){
-						    return _val == global.item_list2.smg;
-						}
-						var _ar_id2 = array_find_index(_array2, _predicate2);
-						array_set(oItemManager3.inv, _ar_id2, global.item_list2.hsmg);
 						//instance_create_depth(oPlayer.x, oPlayer.y, -y, oHardcoreSMG);
-					}else if(oPlayer.weapon == global.WeaponList.lmg) {
+					}else if(oPlayer.weapon == global.WeaponList.lmg){
 						//audio_play_sound(sndBuy, 8, false);
 						oSFX.buySnd = true;
 						var _array1 = global.PlayerWeapons;
@@ -1366,15 +1329,8 @@ if(instance_exists(oArmoryAugmentor)){
 						if(!oPlayer.isReloading){
 							global.PlayerMag[_ar_id1] = global.WeaponList.hlmg.magSize;
 						}
-						
-						var _array2 = oItemManager3.inv;
-						var _predicate2 = function(_val, _index){
-						    return _val == global.item_list2.lmg;
-						}
-						var _ar_id2 = array_find_index(_array2, _predicate2);
-						array_set(oItemManager3.inv, _ar_id2, global.item_list2.hlmg);
 						//instance_create_depth(oPlayer.x, oPlayer.y, -y, oHardcoreLMG);
-					}else if(oPlayer.weapon == global.WeaponList.bazooka) {
+					}else if(oPlayer.weapon == global.WeaponList.bazooka){
 						//audio_play_sound(sndBuy, 8, false);
 						oSFX.buySnd = true;
 						var _array1 = global.PlayerWeapons;
@@ -1390,15 +1346,8 @@ if(instance_exists(oArmoryAugmentor)){
 						if(!oPlayer.isReloading){
 							global.PlayerMag[_ar_id1] = global.WeaponList.hbazooka.magSize;
 						}
-						
-						var _array2 = oItemManager3.inv;
-						var _predicate2 = function(_val, _index){
-						    return _val == global.item_list2.bazooka;
-						}
-						var _ar_id2 = array_find_index(_array2, _predicate2);
-						array_set(oItemManager3.inv, _ar_id2, global.item_list2.hbazooka);
 						//instance_create_depth(oPlayer.x, oPlayer.y, -y, oHardcoreBazooka);
-					}else if(oPlayer.weapon == global.WeaponList.hraygun) {
+					}else if(oPlayer.weapon == global.WeaponList.hraygun){
 						//audio_play_sound(sndBuy, 8, false);
 						oSFX.buySnd = true;
 						var _array1 = global.PlayerWeapons;
@@ -1414,15 +1363,8 @@ if(instance_exists(oArmoryAugmentor)){
 						if(!oPlayer.isReloading){
 							global.PlayerMag[_ar_id1] = global.WeaponList.uraygun.magSize;
 						}
-						
-						var _array2 = oItemManager3.inv;
-						var _predicate2 = function(_val, _index){
-						    return _val == global.item_list2.hraygun;
-						}
-						var _ar_id2 = array_find_index(_array2, _predicate2);
-						array_set(oItemManager3.inv, _ar_id2, global.item_list2.uraygun);
 						//instance_create_depth(oPlayer.x, oPlayer.y, -y, oHardcoreRaygun);
-					}else if(oPlayer.weapon == global.WeaponList.hsniper) {
+					}else if(oPlayer.weapon == global.WeaponList.hsniper){
 						//audio_play_sound(sndBuy, 8, false);
 						oSFX.buySnd = true;
 						var _array1 = global.PlayerWeapons;
@@ -1438,15 +1380,8 @@ if(instance_exists(oArmoryAugmentor)){
 						if(!oPlayer.isReloading){
 							global.PlayerMag[_ar_id1] = global.WeaponList.usniper.magSize;
 						}
-						
-						var _array2 = oItemManager3.inv;
-						var _predicate2 = function(_val, _index){
-						    return _val == global.item_list2.hsniper;
-						}
-						var _ar_id2 = array_find_index(_array2, _predicate2);
-						array_set(oItemManager3.inv, _ar_id2, global.item_list2.usniper);
 						//instance_create_depth(oPlayer.x, oPlayer.y, -y, oHardcoreSniper);
-					}else if(oPlayer.weapon == global.WeaponList.hshotgun) {
+					}else if(oPlayer.weapon == global.WeaponList.hshotgun){
 						//audio_play_sound(sndBuy, 8, false);
 						oSFX.buySnd = true;
 						var _array1 = global.PlayerWeapons;
@@ -1462,15 +1397,8 @@ if(instance_exists(oArmoryAugmentor)){
 						if(!oPlayer.isReloading){
 							global.PlayerMag[_ar_id1] = global.WeaponList.ushotgun.magSize;
 						}
-						
-						var _array2 = oItemManager3.inv;
-						var _predicate2 = function(_val, _index){
-						    return _val == global.item_list2.hshotgun;
-						}
-						var _ar_id2 = array_find_index(_array2, _predicate2);
-						array_set(oItemManager3.inv, _ar_id2, global.item_list2.ushotgun);
 						//instance_create_depth(oPlayer.x, oPlayer.y, -y, oHardcoreShotgun);
-					}else if(oPlayer.weapon == global.WeaponList.hassault) {
+					}else if(oPlayer.weapon == global.WeaponList.hassault){
 						//audio_play_sound(sndBuy, 8, false);
 						oSFX.buySnd = true;
 						var _array1 = global.PlayerWeapons;
@@ -1486,15 +1414,8 @@ if(instance_exists(oArmoryAugmentor)){
 						if(!oPlayer.isReloading){
 							global.PlayerMag[_ar_id1] = global.WeaponList.uassault.magSize;
 						}
-						
-						var _array2 = oItemManager3.inv;
-						var _predicate2 = function(_val, _index){
-						    return _val == global.item_list2.hassault;
-						}
-						var _ar_id2 = array_find_index(_array2, _predicate2);
-						array_set(oItemManager3.inv, _ar_id2, global.item_list2.uassault);
 						//instance_create_depth(oPlayer.x, oPlayer.y, -y, oHardcoreAssault);
-					}else if(oPlayer.weapon == global.WeaponList.hsmg) {
+					}else if(oPlayer.weapon == global.WeaponList.hsmg){
 						//audio_play_sound(sndBuy, 8, false);
 						oSFX.buySnd = true;
 						var _array1 = global.PlayerWeapons;
@@ -1510,15 +1431,8 @@ if(instance_exists(oArmoryAugmentor)){
 						if(!oPlayer.isReloading){
 							global.PlayerMag[_ar_id1] = global.WeaponList.usmg.magSize;
 						}
-						
-						var _array2 = oItemManager3.inv;
-						var _predicate2 = function(_val, _index){
-						    return _val == global.item_list2.hsmg;
-						}
-						var _ar_id2 = array_find_index(_array2, _predicate2);
-						array_set(oItemManager3.inv, _ar_id2, global.item_list2.usmg);
 						//instance_create_depth(oPlayer.x, oPlayer.y, -y, oHardcoreSMG);
-					}else if(oPlayer.weapon == global.WeaponList.hlmg) {
+					}else if(oPlayer.weapon == global.WeaponList.hlmg){
 						//audio_play_sound(sndBuy, 8, false);
 						oSFX.buySnd = true;
 						var _array1 = global.PlayerWeapons;
@@ -1534,15 +1448,8 @@ if(instance_exists(oArmoryAugmentor)){
 						if(!oPlayer.isReloading){
 							global.PlayerMag[_ar_id1] = global.WeaponList.ulmg.magSize;
 						}
-						
-						var _array2 = oItemManager3.inv;
-						var _predicate2 = function(_val, _index){
-						    return _val == global.item_list2.hlmg;
-						}
-						var _ar_id2 = array_find_index(_array2, _predicate2);
-						array_set(oItemManager3.inv, _ar_id2, global.item_list2.ulmg);
 						//instance_create_depth(oPlayer.x, oPlayer.y, -y, oHardcoreLMG);
-					}else if(oPlayer.weapon == global.WeaponList.hbazooka) {
+					}else if(oPlayer.weapon == global.WeaponList.hbazooka){
 						//audio_play_sound(sndBuy, 8, false);
 						oSFX.buySnd = true;
 						var _array1 = global.PlayerWeapons;
@@ -1558,21 +1465,14 @@ if(instance_exists(oArmoryAugmentor)){
 						if(!oPlayer.isReloading){
 							global.PlayerMag[_ar_id1] = global.WeaponList.ubazooka.magSize;
 						}
-						
-						var _array2 = oItemManager3.inv;
-						var _predicate2 = function(_val, _index){
-						    return _val == global.item_list2.hbazooka;
-						}
-						var _ar_id2 = array_find_index(_array2, _predicate2);
-						array_set(oItemManager3.inv, _ar_id2, global.item_list2.ubazooka);
 						//instance_create_depth(oPlayer.x, oPlayer.y, -y, oHardcoreBazooka);
-					}else {
+					}else{
 						oHUD.playerScore += wallbuyCost;
 						if(!audio_is_playing(sndMax)){
 							audio_play_sound(sndMax, 10, false);
 						}
 					}
-			    }else {
+			    }else{
 			        //Play a sound or show a message indicating insufficient points
 			        //Add your insufficient points logic here
 					//audio_play_sound(sndNoMoney, 8, false);

@@ -3,7 +3,7 @@
 //This event is responsible for setting some variables for the lmg object.
 depth = -y;
 
-item = global.item_list2.lmg
+sprite_index = global.WeaponList.lmg.pickupSprite;
 
 //Floating
 //floatDir = 0;

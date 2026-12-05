@@ -3,7 +3,7 @@
 //This event is responsible for setting some variables for the smg object.
 depth = -y;
 
-item = global.item_list2.smg
+sprite_index = global.WeaponList.smg.pickupSprite;
 
 //Floating
 //floatDir = 0;

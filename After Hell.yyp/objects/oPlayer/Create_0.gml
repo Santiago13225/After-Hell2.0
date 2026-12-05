@@ -11,8 +11,6 @@ if(room == rm_Mission0){
 	oHUD.playerScore = 10000000;
 }
 
-item = global.item_list2.pistol;
-
 //Damage setup
 //get_damage_create(10, true);//Sets player to 10 hp.
 if(global.juggernaut){
@@ -78,24 +76,15 @@ sprite[3] = sPlayerDown;
 shootTimer = 0;
 //shootCooldown = 9;
 
-/*
-//Add weapons to player inventory
-if !array_contains(global.PlayerWeapons, global.WeaponList.pistol){
-	array_push(global.PlayerWeapons,  global.WeaponList.pistol);
-}*/
-
 //Add weapons to player inventory
 if(!array_contains(global.PlayerWeapons, global.WeaponList.pistol)){
-	if(item_add(item) == true){
-		//Add the weapon to global.PlayerWeapons
-		array_push(global.PlayerWeapons, global.WeaponList.pistol);
-		//array_push(global.PlayerAmmo, 999);
-		array_push(global.PlayerMag, global.WeaponList.pistol.magSize);//full mag
-		array_push(global.PlayerReserve, -1);//-1 means unlimited reserve
-	}
+	//Add the weapon to global.PlayerWeapons
+	array_push(global.PlayerWeapons, global.WeaponList.pistol);
+	//array_push(global.PlayerAmmo, 999);
+	array_push(global.PlayerMag, global.WeaponList.pistol.magSize);//full mag
+	array_push(global.PlayerReserve, -1);//-1 means unlimited reserve
 }
 
-//array_push(global.PlayerWeapons,  global.WeaponList.pistol);
 _playerWeapons = global.PlayerWeapons;
 selectedWeapon = 0;
 weapon = global.PlayerWeapons[selectedWeapon];

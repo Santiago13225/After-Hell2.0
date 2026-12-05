@@ -3,7 +3,7 @@
 //This event is responsible for setting some variables for the raygun object.
 depth = -y;
 
-item = global.item_list2.raygun;
+sprite_index = global.WeaponList.raygun.pickupSprite;
 
 //Floating
 //floatDir = 0;

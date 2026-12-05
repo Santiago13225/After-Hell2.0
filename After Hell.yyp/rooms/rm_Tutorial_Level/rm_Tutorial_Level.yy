@@ -170,7 +170,6 @@
     {"name":"inst_5F988895","path":"rooms/rm_Tutorial_Level/rm_Tutorial_Level.yy",},
     {"name":"inst_574CE56D","path":"rooms/rm_Tutorial_Level/rm_Tutorial_Level.yy",},
     {"name":"inst_69520348","path":"rooms/rm_Tutorial_Level/rm_Tutorial_Level.yy",},
-    {"name":"inst_4953A923","path":"rooms/rm_Tutorial_Level/rm_Tutorial_Level.yy",},
   ],
   "isDnd":false,
   "layers":[
@@ -389,7 +388,6 @@
         {"$GMRInstance":"v4","%Name":"inst_5F988895","colour":4294967295,"frozen":false,"hasCreationCode":false,"ignore":false,"imageIndex":18,"imageSpeed":1.0,"inheritCode":false,"inheritedItemId":null,"inheritItemSettings":false,"isDnd":false,"name":"inst_5F988895","objectId":{"name":"oInfoSign","path":"objects/oInfoSign/oInfoSign.yy",},"properties":[],"resourceType":"GMRInstance","resourceVersion":"2.0","rotation":0.0,"scaleX":1.0,"scaleY":1.0,"x":1256.0,"y":912.0,},
         {"$GMRInstance":"v4","%Name":"inst_574CE56D","colour":4294967295,"frozen":false,"hasCreationCode":false,"ignore":false,"imageIndex":19,"imageSpeed":1.0,"inheritCode":false,"inheritedItemId":null,"inheritItemSettings":false,"isDnd":false,"name":"inst_574CE56D","objectId":{"name":"oInfoSign","path":"objects/oInfoSign/oInfoSign.yy",},"properties":[],"resourceType":"GMRInstance","resourceVersion":"2.0","rotation":0.0,"scaleX":1.0,"scaleY":1.0,"x":1680.0,"y":912.0,},
         {"$GMRInstance":"v4","%Name":"inst_69520348","colour":4294967295,"frozen":false,"hasCreationCode":false,"ignore":false,"imageIndex":0,"imageSpeed":1.0,"inheritCode":false,"inheritedItemId":null,"inheritItemSettings":false,"isDnd":false,"name":"inst_69520348","objectId":{"name":"oSpawner","path":"objects/oSpawner/oSpawner.yy",},"properties":[],"resourceType":"GMRInstance","resourceVersion":"2.0","rotation":0.0,"scaleX":1.0,"scaleY":1.0,"x":2256.0,"y":864.0,},
-        {"$GMRInstance":"v4","%Name":"inst_4953A923","colour":4294967295,"frozen":false,"hasCreationCode":false,"ignore":false,"imageIndex":0,"imageSpeed":1.0,"inheritCode":false,"inheritedItemId":null,"inheritItemSettings":false,"isDnd":false,"name":"inst_4953A923","objectId":{"name":"oLightAmmo","path":"objects/oLightAmmo/oLightAmmo.yy",},"properties":[],"resourceType":"GMRInstance","resourceVersion":"2.0","rotation":0.0,"scaleX":1.0,"scaleY":1.0,"x":848.0,"y":416.0,},
       ],"layers":[],"name":"Instances","properties":[],"resourceType":"GMRInstanceLayer","resourceVersion":"2.0","userdefinedDepth":true,"visible":true,},
     {"$GMRTileLayer":"","%Name":"background_tiles","depth":400,"effectEnabled":true,"effectType":null,"gridX":32,"gridY":32,"hierarchyFrozen":false,"inheritLayerDepth":false,"inheritLayerSettings":false,"inheritSubLayers":true,"inheritVisibility":true,"layers":[],"name":"background_tiles","properties":[],"resourceType":"GMRTileLayer","resourceVersion":"2.0","tiles":{"SerialiseHeight":78,"SerialiseWidth":168,"TileCompressedData":[
           -3049,0,1,27,-36,28,4,29,0,0,30,-36,31,4,32,0,0,96,-36,97,1,98,-50,0,1,39,-3,40,1,26,-14,1,1,26,-17,

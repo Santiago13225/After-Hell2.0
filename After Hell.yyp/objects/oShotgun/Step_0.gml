@@ -2,8 +2,7 @@
 /*This object represents the shotgun.*/
 //This event is responsible for handling shotgun object behavior.
 
-//Pause Self
-if(screen_pause()){
+if(screen_pause()){//Pause Self
 	exit;
 }
 
@@ -14,8 +13,6 @@ if(screen_pause()){
 
 var _playerHas = false;
 var _weaponPos = 0;
-
-sprite_index = item.sprite;
 
 var _size = array_length(global.PlayerWeapons);
 for(var i = 0; i < _size; i++){
@@ -37,39 +34,32 @@ if(instance_exists(oPlayer)){
 	var _dist = point_distance(x, y, oPlayer.x, oPlayer.y);
 
 	if(_dist < _radius){
-		//calculate direction to player
-		var _dir = point_direction(x, y, oPlayer.x, oPlayer.y);
-		//var _spd = 1;
-		//calculate speed (faster when closer)
-		var _spd = lerp(0.5, 3, 1 - (_dist / _radius));//Faster when closer
+		var _dir = point_direction(x, y, oPlayer.x, oPlayer.y);//calculate direction to player
+		var _spd = lerp(0.5, 3, 1 - (_dist / _radius));//calculate speed (*faster when closer)
 		//update x and y positions based on the direction and speed
 		x += lengthdir_x(_spd, _dir);
 		y += lengthdir_y(_spd, _dir);
+		depth = -y;//Keep the depth in step with the new position.
 	}
 }
 
-//Assign item to weapon
 //Add weapon to player's list
 if(place_meeting(x, y, oPlayer)){
-	//array_push(global.PlayerWeapons, weapon);
-    if(item_add(item) == true){
-        //Add the weapon to global.PlayerWeapons
-        //array_push(global.PlayerWeapons, weapon);
-		if(!_playerHas){
-			array_push(global.PlayerWeapons,  global.WeaponList.shotgun);
-			//array_push(global.PlayerAmmo, 0);
-			array_push(global.PlayerMag, global.WeaponList.shotgun.magSize);//start with full mag
-			array_push(global.PlayerReserve, 0);//start with no reserve
-		}
-		
-		//Add ammo to reserve instead of mag
-		global.PlayerReserve[array_length(global.PlayerReserve) - 1] += ammoAdd;
-		//global.PlayerAmmo[array_length(global.PlayerAmmo) - 1] += ammoAdd;
-		
-		//Set as the player's weapon
-		//audio_play_sound(sndReload, 8, false);
-		oSFX.reloadSnd = true;
-        oPlayer.selectedWeapon = array_length(global.PlayerWeapons) - 1;
-        instance_destroy();//Destroy the object.
-    }
+	if(!_playerHas){
+		array_push(global.PlayerWeapons,  global.WeaponList.shotgun);
+		//array_push(global.PlayerAmmo, 0);
+		array_push(global.PlayerMag, global.WeaponList.shotgun.magSize);//start with full mag
+		array_push(global.PlayerReserve, 0);//start with no reserve
+		_weaponPos = array_length(global.PlayerWeapons) - 1;//the new weapon is in the last slot
+		oPlayer.selectedWeapon = _weaponPos;//only switch to the weapon if it is new
+	}
+
+	//Add ammo to this weapon's own reserve
+	global.PlayerReserve[_weaponPos] += ammoAdd;
+	//global.PlayerReserve[array_length(global.PlayerReserve) - 1] += ammoAdd;
+	//global.PlayerAmmo[array_length(global.PlayerAmmo) - 1] += ammoAdd;
+
+	//audio_play_sound(sndReload, 8, false);
+	oSFX.reloadSnd = true;
+	instance_destroy();//Destroy the object.
 }

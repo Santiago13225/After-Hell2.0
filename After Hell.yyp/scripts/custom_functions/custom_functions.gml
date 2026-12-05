@@ -260,57 +260,48 @@ function get_damage(_damageObj, _iframes = false){
 
 /// @function clear_weapons()
 /// @description Removes every weapon except the pistol, resets the pistol's ammo, and resets the score to 500.
-/// Needs oItemManager3 and oHUD to exist.
+/// Needs oHUD to exist.
 function clear_weapons(){
-	if(instance_exists(oItemManager3)){
-		var weaponsToRemove = [global.WeaponList.shotgun, 
-		global.WeaponList.raygun, global.WeaponList.sniper, global.WeaponList.assault,
-	    global.WeaponList.smg, global.WeaponList.lmg, global.WeaponList.bazooka, 
-		global.WeaponList.hshotgun, global.WeaponList.hraygun, global.WeaponList.hsniper,
-		global.WeaponList.hassault, global.WeaponList.hsmg, global.WeaponList.hlmg, 
-		global.WeaponList.hbazooka, global.WeaponList.ushotgun, global.WeaponList.uraygun,
-		global.WeaponList.usniper, global.WeaponList.uassault,global.WeaponList.usmg,
-		global.WeaponList.ulmg,global.WeaponList.ubazooka];
-		var arrayLength = array_length(weaponsToRemove);
-		var playerWeaponsLength = array_length(global.PlayerWeapons);
+	var weaponsToRemove = [global.WeaponList.shotgun, 
+	global.WeaponList.raygun, global.WeaponList.sniper, global.WeaponList.assault,
+	global.WeaponList.smg, global.WeaponList.lmg, global.WeaponList.bazooka, 
+	global.WeaponList.hshotgun, global.WeaponList.hraygun, global.WeaponList.hsniper,
+	global.WeaponList.hassault, global.WeaponList.hsmg, global.WeaponList.hlmg, 
+	global.WeaponList.hbazooka, global.WeaponList.ushotgun, global.WeaponList.uraygun,
+	global.WeaponList.usniper, global.WeaponList.uassault,global.WeaponList.usmg,
+	global.WeaponList.ulmg,global.WeaponList.ubazooka];
+	var arrayLength = array_length(weaponsToRemove);
+	var playerWeaponsLength = array_length(global.PlayerWeapons);
 
-		//Remove every weapon in the list from the player's weapons
-		for(var i = 0; i < arrayLength; i++){
-			for(var j = 0; j < playerWeaponsLength; j++){
-				if(global.PlayerWeapons[j] == weaponsToRemove[i]){
-					array_delete(global.PlayerWeapons, j, 1);
-					j--;//Decrement j to account for the removed element.
-					playerWeaponsLength--;//Update the length of the array.
-				}
+	//Remove every weapon in the list from the player's weapons
+	for(var i = 0; i < arrayLength; i++){
+		for(var j = 0; j < playerWeaponsLength; j++){
+			if(global.PlayerWeapons[j] == weaponsToRemove[i]){
+				array_delete(global.PlayerWeapons, j, 1);
+				j--;//Decrement j to account for the removed element.
+				playerWeaponsLength--;//Update the length of the array.
+			}
 
-				if(global.PlayerWeapons[j] == global.WeaponList.hpistol){
-					array_set(global.PlayerWeapons, 0, global.WeaponList.pistol);
-					array_set(oItemManager3.inv, 0, global.item_list2.pistol);
-				}
+			if(global.PlayerWeapons[j] == global.WeaponList.hpistol){
+				array_set(global.PlayerWeapons, 0, global.WeaponList.pistol);
+			}
 
-				if(global.PlayerWeapons[j] == global.WeaponList.upistol){
-					array_set(global.PlayerWeapons, 0, global.WeaponList.pistol);
-					array_set(oItemManager3.inv, 0, global.item_list2.pistol);
-				}
-
+			if(global.PlayerWeapons[j] == global.WeaponList.upistol){
+				array_set(global.PlayerWeapons, 0, global.WeaponList.pistol);
 			}
 		}
-		oItemManager3.inv = [global.item_list2.pistol];
-		oHUD.playerScore = 500;
-		//oHUD2.playerTotalScore = 500;
-		
-		//Reset all ammo arrays
-		//array_resize(global.PlayerAmmo, 1);
-		array_resize(global.PlayerMag, 1);
-		array_resize(global.PlayerReserve, 1);
-
-		//Reset pistol mag and reserve
-		global.PlayerMag[0] = global.WeaponList.pistol.magSize;
-		global.PlayerReserve[0] = -1;//unlimited
-		
-	}else{
-		show_debug_message("No item manager exists?");
 	}
+	oHUD.playerScore = 500;
+	//oHUD2.playerTotalScore = 500;
+
+	//Reset all ammo arrays
+	//array_resize(global.PlayerAmmo, 1);
+	array_resize(global.PlayerMag, 1);
+	array_resize(global.PlayerReserve, 1);
+
+	//Reset pistol mag and reserve
+	global.PlayerMag[0] = global.WeaponList.pistol.magSize;
+	global.PlayerReserve[0] = -1;//unlimited
 }
 
 /// @function reset_wave_variables()

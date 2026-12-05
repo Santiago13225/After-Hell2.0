@@ -3,7 +3,7 @@
 //This event is responsible for setting some variables for the bazooka object.
 depth = -y;
 
-item = global.item_list2.bazooka
+sprite_index = global.WeaponList.bazooka.pickupSprite;
 
 //Floating
 //floatDir = 0;

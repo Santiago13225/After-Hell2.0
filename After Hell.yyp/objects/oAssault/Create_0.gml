@@ -3,7 +3,7 @@
 //This event is responsible for setting some variables for the assault object.
 depth = -y;
 
-item = global.item_list2.assault
+sprite_index = global.WeaponList.assault.pickupSprite;
 
 //Floating
 //floatDir = 0;

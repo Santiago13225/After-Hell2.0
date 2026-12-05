@@ -494,7 +494,7 @@ if(accept_key){
 					global.slowfirerate = false;
 					oHUD.playerTotalScore = 500;
 					//global.screenShake = true;
-					//TransitionStart(rm_Mission0_2, sqFadeOut, sqFadeIn);
+					//TransitionStart(rm_Mission0, sqFadeOut, sqFadeIn);
 					TransitionStart(rm_TM0, sqFadeOut, sqFadeIn);
 					//menu_level = 1;
 					break;

@@ -493,6 +493,7 @@ if(accept_key){
 					//audio_play_sound(sndBeep, 10, false);
 					oSFX.beepSnd = true;
 					reset_wave_variables();
+					oHUD.playerTotalScore = 500;//reset the total score for the new match
 					global.dialog_active = false;
 					//audio_play_sound(sndBeep, 10, false);
 					instance_destroy(oPauseMenu);

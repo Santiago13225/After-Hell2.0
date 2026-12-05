@@ -3,7 +3,7 @@
 //This event is responsible for setting some variables for the shotgun object.
 depth = -y;
 
-item = global.item_list2.shotgun
+sprite_index = global.WeaponList.shotgun.pickupSprite;
 
 //Floating
 //floatDir = 0;
