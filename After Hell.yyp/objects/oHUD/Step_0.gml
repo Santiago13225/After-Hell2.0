@@ -15,13 +15,13 @@ if room == rm_Mission0{
 if(instance_exists(oPlayer)){
     playerHp = oPlayer.hp;//Set player HP.
     playerMaxHp = oPlayer.maxHp;//Set max player HP.
-}else {//Otherwise...
+}else{//Otherwise...
     playerHp = 0;//Set player HP to 0.
 }
 
 //Victory Screen
 if(instance_exists(oSpawner)){//If spawner exists...
-	if(global.enemyKillCount == oSpawner.maxTotalEnemies && playerHp != 0){//If the player reaches the total number of enemies to kill.
+	if(global.enemyKillCount >= oSpawner.maxTotalEnemies && playerHp != 0){//If the player reaches the total number of enemies to kill or exceeds it.
 		//audio_pause_sound(global.MUSIC);//Pause the music.
 		audio_pause_all();
 

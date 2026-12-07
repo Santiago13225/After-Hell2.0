@@ -2,14 +2,6 @@
 /// @description Draws the player's weapon next to the player, rotated to the aim direction and flipped upright.
 /// Call it from the player's Draw event: it uses the player's variables (weapon, weaponOffsetDist, aimDir, centerY).
 function draw_my_weapon(){
-	/*//player aiming
-	centerY = y + centerYOffset;//set in step event
-	//aim
-	//keyboard and mouse
-	if(global.controllerMode == 0){
-		aimDir = point_direction(x, centerY, mouse_x, mouse_y);
-	}*/
-	
 	//Draw the Weapon
 	//Get the weapon off the player's body
 	var _xOffset = lengthdir_x(weaponOffsetDist, aimDir);
@@ -20,7 +12,6 @@ function draw_my_weapon(){
 	if(aimDir > 90 && aimDir < 270){
 		_weaponYscl = -1;	
 	}
-	//draw_sprite_ext(weapon.sprite, 0, x + _xOffset, centerY + _yOffset, 1, _weaponYscl, aimDir, c_white, 1);
 	draw_sprite_ext(weapon.sprite, 0, x + _xOffset, centerY + _yOffset, 1, _weaponYscl, aimDir, c_white, image_alpha);
 }
 
@@ -35,11 +26,9 @@ function draw_my_laser(){
 	var startX = x + _xOffset;
 	var startY = centerY + _yOffset;
 
-	//End the laser 600 pixels further along the aim direction (parallel to aimDir)
+	//End the laser 600 pixels further along the aim direction (*parallel to aimDir)
 	var endX = startX + lengthdir_x(600, aimDir);
 	var endY = startY + lengthdir_y(600, aimDir);
-	//var endX = x + lengthdir_x(600, aimDir);
-	//var endY = y + lengthdir_y(600, aimDir);
 
 	//Green laser on the Inferno map, since red/blue gets lost against the orange
 	var _col1 = c_red;
@@ -49,9 +38,7 @@ function draw_my_laser(){
 		_col2 = c_green;
 	}
 
-	//draw_line_width_color(x + _xOffset, centerY + _yOffset, endX, endY, 1, _col1, _col2);
 	draw_line_width_color(startX, startY, endX, endY, 1, _col1, _col2);
-	//draw_line_width_color(x + _xOffset, centerY + _yOffset, endX, endY, 1, c_red, c_blue);
 }
 
 //VFX
@@ -97,7 +84,11 @@ function create_animated_vfx(_sprite, _x, _y, _depth, _rot = 0){
 }
 	
 //Damage Calculation
-//Damage Create Event
+/// @function get_damage_create(_hp, _iframes)
+/// @description Call from the Create event of anything that can take damage. Sets maxHp and hp.
+/// _iframes = true (the player): gets brief invincibility after each hit (iframeTimer, 90 steps) and no damageList.
+/// _iframes = false (enemies): gets a damageList so each damage object only hurts it once while touching.
+/// Anything created with _iframes = false must call get_damage_cleanup() in its Clean Up event.
 function get_damage_create(_hp = 10, _iframes = false){
 	maxHp = _hp;
 	hp = _hp;
@@ -113,32 +104,30 @@ function get_damage_create(_hp = 10, _iframes = false){
 		damageList = ds_list_create();
 	}
 	
-	//Optional: If this instance is the player and the energy shield is active, set shield vars
-	/*if(object_index == oPlayer && global.energyshield) {
-		maxShield = 25;
-		shield = maxShield;
-		shieldRegenCooldown = 120;
-		shieldRegenTimer = 0;
-	}*/
-	
+	//Energy shield (*player only)
 	if(object_index == oPlayer && global.energyshield){
-		shield = 100;
-		maxShield = 100;
+		shield = 50;
+		maxShield = 50;
 		shieldRegenRate = 1;
 		shieldRegenDelay = 60 * 10;//10 seconds!
 		shieldRegenTimer = 0;
 	}
-	
 }
-	
-//Damage Clean Up Event
+
+/// @function get_damage_cleanup()
+/// @description Call from the Clean Up event of anything created with get_damage_create(_hp, false).
+/// Frees the damageList. Objects using iframes (the player) have no damageList and do not need it.
 function get_damage_cleanup(){//Do not need if we're using iframes!
-	//Only call this for objects created with get_damage_create(_hp, false). Objects using iframes (the player) have no damageList.
 	ds_list_destroy(damageList);//Delete our damage list data structure to free memory!
 }
 	
-//Damage Step Event
+
 //Returns true if this instance took damage from a damage object this step.
+/// @function get_damage(_damageObj, _iframes)
+/// @description Call every step from the Step event of anything that can take damage.
+/// Applies damage from every _damageObj (and oDamageAll) instance this one is touching, sets hitConfirm on
+/// the damage instance, and returns true if this instance took damage this step.
+/// _iframes must match what was passed to get_damage_create.
 function get_damage(_damageObj, _iframes = false){
 	//Special exit for iframe timer
 	if(_iframes == true && iframeTimer > 0){
@@ -163,7 +152,7 @@ function get_damage(_damageObj, _iframes = false){
 	//Receive Damage
 	var _hitConfirm = false;
 	if(place_meeting(x, y, _damageObj) || (_damageObj != oDamageParent && place_meeting(x, y, oDamageAll))){
-		//Getting a list of the damage instances.
+		//Getting a list of the damage instances we are touching.
 		//Create ds list and copy instances to it.
 		var _instList = ds_list_create();
 		instance_place_list(x, y, _damageObj, _instList, false);
@@ -190,7 +179,6 @@ function get_damage(_damageObj, _iframes = false){
 				if(_iframes == false){
 					ds_list_add(damageList, _inst);//Add the new damage instance to the damage list.
 				}
-				//hp -= _inst.damage;//Take damage from specific instance.//Old code.
 
 				//Increment same-place pierce count
 				if(variable_instance_exists(_inst, "pierce")){
@@ -208,10 +196,12 @@ function get_damage(_damageObj, _iframes = false){
 							hp -= dmgLeft;
 						}
 						//Reset regen timer on hit
-						shieldRegenTimer = shieldRegenDelay;
+						//shieldRegenTimer = shieldRegenDelay;
 					}else{
 						hp -= _inst.damage;
 					}
+					//Any hit restarts the shield regen delay, even if the shield is already empty
+					shieldRegenTimer = shieldRegenDelay;
 				}else{
 					//Enemies or non-shield users take damage normally
 					hp -= _inst.damage;
@@ -262,46 +252,14 @@ function get_damage(_damageObj, _iframes = false){
 /// @description Removes every weapon except the pistol, resets the pistol's ammo, and resets the score to 500.
 /// Needs oHUD to exist.
 function clear_weapons(){
-	var weaponsToRemove = [global.WeaponList.shotgun, 
-	global.WeaponList.raygun, global.WeaponList.sniper, global.WeaponList.assault,
-	global.WeaponList.smg, global.WeaponList.lmg, global.WeaponList.bazooka, 
-	global.WeaponList.hshotgun, global.WeaponList.hraygun, global.WeaponList.hsniper,
-	global.WeaponList.hassault, global.WeaponList.hsmg, global.WeaponList.hlmg, 
-	global.WeaponList.hbazooka, global.WeaponList.ushotgun, global.WeaponList.uraygun,
-	global.WeaponList.usniper, global.WeaponList.uassault,global.WeaponList.usmg,
-	global.WeaponList.ulmg,global.WeaponList.ubazooka];
-	var arrayLength = array_length(weaponsToRemove);
-	var playerWeaponsLength = array_length(global.PlayerWeapons);
-
-	//Remove every weapon in the list from the player's weapons
-	for(var i = 0; i < arrayLength; i++){
-		for(var j = 0; j < playerWeaponsLength; j++){
-			if(global.PlayerWeapons[j] == weaponsToRemove[i]){
-				array_delete(global.PlayerWeapons, j, 1);
-				j--;//Decrement j to account for the removed element.
-				playerWeaponsLength--;//Update the length of the array.
-			}
-
-			if(global.PlayerWeapons[j] == global.WeaponList.hpistol){
-				array_set(global.PlayerWeapons, 0, global.WeaponList.pistol);
-			}
-
-			if(global.PlayerWeapons[j] == global.WeaponList.upistol){
-				array_set(global.PlayerWeapons, 0, global.WeaponList.pistol);
-			}
-		}
-	}
-	oHUD.playerScore = 500;
-	//oHUD2.playerTotalScore = 500;
-
-	//Reset all ammo arrays
-	//array_resize(global.PlayerAmmo, 1);
+	//Slot 0 is always a pistol of some tier, so keep only that slot and make it the base pistol.
+	array_resize(global.PlayerWeapons, 1);
+	global.PlayerWeapons[0] = global.WeaponList.pistol;
 	array_resize(global.PlayerMag, 1);
 	array_resize(global.PlayerReserve, 1);
-
-	//Reset pistol mag and reserve
 	global.PlayerMag[0] = global.WeaponList.pistol.magSize;
 	global.PlayerReserve[0] = -1;//unlimited
+	oHUD.playerScore = 500;
 }
 
 /// @function reset_wave_variables()
@@ -317,7 +275,7 @@ function reset_wave_variables(){
     //Wave tracking
     global.zombiesKilledThisWave = 0;
     global.zombiesSpawnedThisWave = 0;
-    global.totalEnemiesSpawned = 0; //Incremented in oEnemyParent's Create event.
+    global.totalEnemiesSpawned = 0;//Incremented in oEnemyParent's Create event.
 
     //Wave state
     global.waveInProgress = false;

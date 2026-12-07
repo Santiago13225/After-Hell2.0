@@ -289,7 +289,6 @@
     {"name":"oSniperBuyPad","order":147,"path":"objects/oSniperBuyPad/oSniperBuyPad.yy",},
     {"name":"oSolidWall","order":69,"path":"objects/oSolidWall/oSolidWall.yy",},
     {"name":"oSpawner","order":29,"path":"objects/oSpawner/oSpawner.yy",},
-    {"name":"oSpawner2","order":157,"path":"objects/oSpawner2/oSpawner2.yy",},
     {"name":"oSpeakBlock","order":4,"path":"objects/oSpeakBlock/oSpeakBlock.yy",},
     {"name":"oSpike","order":99,"path":"objects/oSpike/oSpike.yy",},
     {"name":"oStorageContainer","order":108,"path":"objects/oStorageContainer/oStorageContainer.yy",},

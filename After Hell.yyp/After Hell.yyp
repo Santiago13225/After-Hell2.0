@@ -322,7 +322,6 @@
     {"id":{"name":"oSniperBuyPad","path":"objects/oSniperBuyPad/oSniperBuyPad.yy",},},
     {"id":{"name":"oSolidWall","path":"objects/oSolidWall/oSolidWall.yy",},},
     {"id":{"name":"oSpawner","path":"objects/oSpawner/oSpawner.yy",},},
-    {"id":{"name":"oSpawner2","path":"objects/oSpawner2/oSpawner2.yy",},},
     {"id":{"name":"oSpeakBlock","path":"objects/oSpeakBlock/oSpeakBlock.yy",},},
     {"id":{"name":"oSpike","path":"objects/oSpike/oSpike.yy",},},
     {"id":{"name":"oStorageContainer","path":"objects/oStorageContainer/oStorageContainer.yy",},},

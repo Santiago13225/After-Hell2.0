@@ -7,6 +7,10 @@ var _wy = display_get_gui_height();
 draw_set_font(global.fontHUD);
 //draw_set_font(fnt8Bit);//Should be 8-bit, see part 10 on the YouTube series?
 
+/*if(global.midTransition){//Add a small delay to the HUD appearing at the start of a match.
+	exit;
+}*/
+
 if(instance_exists(oVictoryScreen)){
 	exit;
 }
@@ -70,15 +74,13 @@ if(instance_exists(oPlayer)){
 	draw_text_transformed(0 + (8 * 3), _wy - (35 * 3) - (8 * 3), _scoreString, 3, 3, 0);//Draw string.
 
 	//Draw the current weapon's icon and name (bottom right)
-	if(!global.midTransition){
-		var _weapon = oPlayer.weapon;
-		var _weaponX = _wx - 136;
-		var _weaponY = _wy - 56;
-		draw_set_halign(fa_center);
-		draw_sprite_ext(_weapon.pickupSprite, 0, _weaponX, _weaponY, 3, 3, 0, c_white, 1);//Weapon icon (3x scale)
-		draw_text_transformed_color(_weaponX, _weaponY + 15, _weapon.name, 2.5, 2.5, 0, c_white, c_white, c_white, c_white, 1);//Weapon name
-		draw_set_halign(fa_left);
-	}
+	var _weapon = oPlayer.weapon;
+	var _weaponX = _wx - 136;
+	var _weaponY = _wy - 56;
+	draw_set_halign(fa_center);
+	draw_sprite_ext(_weapon.pickupSprite, 0, _weaponX, _weaponY, 3, 3, 0, c_white, 1);//Weapon icon (3x scale)
+	draw_text_transformed_color(_weaponX, _weaponY + 15, _weapon.name, 2.5, 2.5, 0, c_white, c_white, c_white, c_white, 1);//Weapon name
+	draw_set_halign(fa_left);
 }
 
 //Draw selected modifier and match setting icons
