@@ -1,6 +1,8 @@
 ///oGameOverScreen Draw Event
-/*This object represents a game over screen.*/
-//This event is responsible for handling game over screen object drawing.
+/*Draws the game over screen: the scoreboard background, match info (map, preset,
+modifiers, map features), run stats, the "match has ended" text and the menu.
+Everything is positioned relative to the camera view.*/
+
 draw_set_halign(fa_left);
 draw_set_valign(fa_top);
 draw_set_alpha(alpha);
@@ -12,19 +14,14 @@ var _cY = camera_get_view_y(view_camera[0]);
 var _wy = camera_get_view_height(view_camera[0]);
 draw_set_font(global.fontHUD);
 
-//Draw selected modifier and match setting icons
-var iconSize = 64;//Assuming 64x64 icons
-var iconScale = 1;//Scale
-var spacing = 8;//Padding between icons
-
-//Ensure the map sprite icon variable exists for tutorial and sandbox levels
-if(!variable_global_exists("selectedMapSprite")){
-    global.selectedMapSprite = 19;//20th frame
+//Tutorial and sandbox rooms (and a missing selection) use the Arcade icon (frame 19)
+if(!variable_global_exists("selectedMapSprite") || room == rm_Tutorial_Level || room == rm_Mission0){
+	global.selectedMapSprite = 19;
 }
 
 draw_sprite_ext(sScoreboardScreen, 0, _cX, _cY, 1, 1, 0, c_white, alpha);
 
-//Draw the selected modifier label below the map selection menu
+//Map name
 var mapText;
 switch(global.selectedMapSprite){
 	case 0: mapText = "House"; break;
@@ -50,7 +47,7 @@ switch(global.selectedMapSprite){
 	default: mapText = "???"; break;
 }
 
-//Draw match setting label below the modifiers menu
+//Match preset name (order must match the title menu preset list)
 var matchText;
 switch(global.matchPresetIndex){
     case 0: matchText = "Standard"; break;
@@ -131,38 +128,10 @@ switch(global.perkIndex2){
     default: modifierText2 = "???"; break;
 }
 
-//draw_text_transformed(_cX + 160, _cY + 90 + 10, "Modifier: " + modifierText, 1, 1, 0);
 draw_text_transformed(_cX + 160, _cY + 90 + 10, "Mod 1: " + modifierText + ", Mod 2: " + modifierText2, 1, 1, 0);
 
-//Ensure the map sprite icon variable exists for tutorial level
-if(room == rm_Tutorial_Level){
-	global.selectedMapSprite = 19;//20th frame
-}
-
-//Ensure the map sprite icon variable exists for sandbox level
-if(room == rm_Mission0){
-	global.selectedMapSprite = 19;//20th frame
-}
-
 //Draw the selected map icon
-if(global.selectedMapSprite != undefined){
-	draw_sprite_ext(sCarouselMenu, global.selectedMapSprite, _cX + 160 + 32 + 20, _cY + 90 + 32 + 26, 1, 1, 0, c_white, alpha);
-}
-
-//Draw the selected mode icon
-/*if(global.matchPresetIndex != undefined) {
-	draw_sprite_ext(sSettingsCarouselMenu, global.matchPresetIndex, _cX + 320, _cY + 90 + 32 + 26, 1, 1, 0, c_white, alpha);
-}*/
-
-//Draw the 1st selected modifier icon
-/*if(global.perkIndex != undefined){
-	draw_sprite_ext(sPerksCarouselMenu, global.perkIndex, _cX + 320, _cY + 90 + 32 + 26, 1, 1, 0, c_white, alpha);
-}
-
-//Draw the 2nd selected modifier icon
-if(global.perkIndex2 != undefined){
-	draw_sprite_ext(sPerksCarouselMenu, global.perkIndex2, _cX + 480 - 32 - 20, _cY + 90 + 32 + 26, 1, 1, 0, c_white, alpha);
-}*/
+draw_sprite_ext(sCarouselMenu, global.selectedMapSprite, _cX + 160 + 32 + 20, _cY + 90 + 32 + 26, 1, 1, 0, c_white, alpha);
 
 //Draw map features for the selected map
 var featureText;
@@ -213,28 +182,20 @@ draw_set_halign(fa_left);
 draw_set_valign(fa_top);
 
 //Draw stats for single player
-//draw_text_transformed(_cX + 160, _cY + _wy/2 + 1, "Waves Survived: " + string(oInvisibleSpawner2.currentWave), 1, 1, 0);
 if(room == rm_Mission0){
 	draw_text_transformed(_cX + 160, _cY + _wy/2 + 1, "Waves Survived: 0", 1, 1, 0);
 }else{
 	draw_text_transformed(_cX + 160, _cY + _wy/2 + 1, "Waves Survived: " + string(global.finalWave), 1, 1, 0);
 }
-//draw_text_transformed(_cX + 160, _cY + _wy/2 + 11, "Time Survived: 00:00:00", 1, 1, 0);
 
-//var _timeMS;
-
-//Time survived display
+//Time survived display (hh:mm:ss, capped at 99:59:59)
 var _secondsTotal;
 
 if(instance_exists(oPlayer)){
-    //_timeMS = current_time - oPlayer.spawnTime;
 	_secondsTotal = floor(oPlayer.survivalSteps / room_speed);
 }else{
-	//_timeMS = global.playerSurvivalTime;
 	_secondsTotal = global.playerSurvivalTime;//backup if player is gone
 }
-
-//var _secondsTotal = floor(_timeMS / 1000);
 
 //Cap at 99:59:59 (in seconds)
 var _maxSeconds = (99 * 3600) + (59 * 60) + 59;
@@ -265,6 +226,7 @@ if(_plus) _timeText += "+";
 
 draw_text_transformed(_cX + 160, _cY + _wy/2 + 11, "Time Survived: " + _timeText, 1, 1, 0);
 
+//Scoreboard: column headers, then player rows
 draw_text_transformed(_cX + 260, _cY + _wy/2 + 85/3, "Kills:", 1, 1, 0);
 draw_text_transformed(_cX + 340, _cY + _wy/2 + 85/3, "Score:", 1, 1, 0);
 
@@ -275,8 +237,8 @@ if(room == rm_Mission0){
 }else{
 	draw_text_transformed(_cX + 340, _cY + _wy/2 + 140/3, string(oHUD.playerTotalScore), 1, 1, 0);
 }
-//draw_text_transformed(_cX + 340, _cY + _wy/2 + 140/3, "500", 1, 1, 0);
 
+//Empty rows (placeholders for other players)
 draw_text_transformed(_cX + 160, _cY + _wy/2 + 170/3, "-", 1, 1, 0);
 draw_text_transformed(_cX + 260, _cY + _wy/2 + 170/3, "-", 1, 1, 0);
 draw_text_transformed(_cX + 340, _cY + _wy/2 + 170/3, "-", 1, 1, 0);
@@ -289,34 +251,18 @@ draw_text_transformed(_cX + 160, _cY + _wy/2 + 230/3, "-", 1, 1, 0);
 draw_text_transformed(_cX + 260, _cY + _wy/2 + 230/3, "-", 1, 1, 0);
 draw_text_transformed(_cX + 340, _cY + _wy/2 + 230/3, "-", 1, 1, 0);
 
-var _camX = camera_get_view_x(view_camera[0]);
-var _camW = camera_get_view_width(view_camera[0]);
-var _camY = camera_get_view_y(view_camera[0]);
-var _camH = camera_get_view_height(view_camera[0]);
-
-//draw a black rectangle over the screen
-//draw_set_alpha(alpha*alphaMax);
-//draw_rectangle_color(_camX, _camY, _camX + _camW, _camY + _camH, c_black, c_black, c_black, c_black, false);
-
-//draw the text
+//Game over text
 draw_set_halign(fa_center);
 draw_set_valign(fa_middle);
 draw_set_alpha(alpha);
 draw_set_font(global.font_main);
 
-//"game over"
 var _gameoverOffset = -16;
-draw_text_transformed(_camX +  _camW/2, _camY + _camH + _gameoverOffset * 20, "The match has ended.", 1, 1, 0);
-draw_text_transformed(_camX + _camW/2, _camY + _camH + _gameoverOffset * 19, "You were overwhelmed.", 1, 1, 0);
-//"press shoot to restart"
-var _restartOffset = 40;
-//draw_text_transformed(_camX + _camW/2, _camY + _camH + _gameoverOffset*8, "- Press Shoot to Restart -", 1, 1, 0);
-//reset draw settings
-//draw_set_halign(fa_left);
-//draw_set_valign(fa_top);
-draw_set_alpha(1);
+draw_text_transformed(_cX + _wx/2, _cY + _wy + _gameoverOffset * 20, "The match has ended.", 1, 1, 0);
+draw_text_transformed(_cX + _wx/2, _cY + _wy + _gameoverOffset * 19, "You were overwhelmed.", 1, 1, 0);
 
 //reset draw settings
+draw_set_alpha(1);
 draw_set_halign(fa_left);
 draw_set_valign(fa_top);
 
@@ -328,25 +274,18 @@ for(var i = 0; i < op_length; i++){
 	_new_w = max(_new_w, _op_w);
 }
 width = _new_w + (op_border * 2);
-//height = op_border * 2 + ((string_height(option[0,0]) + op_space) * op_length/2);
 height = (op_border * 2) + ((string_height(option[0,0]) + (op_space/4)) * (op_length));
-//height = op_border*2 + ((sprite_get_height(sMainFont)+op_space) * (op_length));
 
-//Center menu
-//x = camera_get_view_x(view_camera[0]) + (camera_get_view_width(view_camera[0])/2) - (width/2);
-x = _camX + _camW/2 - (width/2);
-//x = _camX + _camW/2 - (width/2) - 0.75;
-//x = x + oPlayer.x - camera_get_view_width(view_camera[0])/2;
-//y = camera_get_view_y(view_camera[0]) + (camera_get_view_height(view_camera[0])/2) - (height/2);
-y = _camY + _camH/2 - (height/2) + 130;
-//y = y;
+//Center the menu horizontally, place it below the text
+x = _cX + _wx/2 - (width/2);
+y = _cY + _wy/2 - (height/2) + 130;
 
 //Draw the menu background
 draw_sprite_ext(sprite_index, image_index, x, y, width/sprite_width, height/sprite_height, 0, c_white, alpha);
 
 draw_set_alpha(1);
 
-//Draw the options
+//Menu options (the selected one is highlighted)
 draw_set_font(global.font_main);
 draw_set_valign(fa_top);
 draw_set_halign(fa_left);
@@ -358,162 +297,4 @@ for(var i = 0; i < op_length; i++){
 		_c = c_yellow;
 	}
 	draw_text_color(x + op_border, y + op_border + op_space * i, option[menu_level, i], _c, _c, _c, _c, alpha);
-}
-//width = _new_w + (op_border * 2);
-//height = op_border * 2 + string_height(option[0,0]) + (op_length + 1) * op_space;
-//height = (op_border * 2) + sprite_get_height(sMainFont) + ((op_length + 1) * op_space);
-//settings and quitting the game and stuff
-//get inputs
-up_key = keyboard_check_pressed(vk_up) || keyboard_check_pressed(ord("W"));
-down_key = keyboard_check_pressed(vk_down) || keyboard_check_pressed(ord("S"));
-accept_key = keyboard_check_pressed(vk_space) || keyboard_check_pressed(vk_enter);
-
-//Hold to scroll for keyboard
-var _kb_up = keyboard_check(vk_up) || keyboard_check(ord("W"));
-var _kb_down = keyboard_check(vk_down) || keyboard_check(ord("S"));
-var _kb_moved = false;
-
-if(kb_delay > 0) kb_delay--;
-
-if(kb_delay <= 0){
-	if(_kb_up){ up_key = true; _kb_moved = true; }
-	else if(_kb_down){ down_key = true; _kb_moved = true; }
-	
-	if(_kb_moved){
-		if(!kb_held){
-			kb_delay = 30;
-			kb_held = true;
-		}else{
-			kb_delay = 6;
-		}
-	}else{
-		kb_held = false;
-	}
-}
-
-//store number of options in current menu
-op_length = array_length(option[menu_level]);
-
-//Input (controller)
-var _gamePad = 0;
-if(gamepad_is_connected(_gamePad)){
-	//D-pad
-	up_key |= gamepad_button_check_pressed(_gamePad, gp_padu);
-	down_key |= gamepad_button_check_pressed(_gamePad, gp_padd);
-	accept_key |= gamepad_button_check_pressed(_gamePad, gp_face1);//Confirm button (A on Xbox, Cross on PlayStation)
-
-	//Hold to scroll for D-pad
-	var _dp_up = gamepad_button_check(_gamePad, gp_padu);
-	var _dp_down = gamepad_button_check(_gamePad, gp_padd);
-	var _dp_moved = false;
-
-	if(dpad_delay > 0) dpad_delay--;
-
-	if(dpad_delay <= 0){
-		if(_dp_up){ up_key = true; _dp_moved = true; }
-		else if(_dp_down){ down_key = true; _dp_moved = true; }
-		
-		if(_dp_moved){
-			if(!dpad_held){
-				dpad_delay = 30;
-				dpad_held = true;
-			}else{
-				dpad_delay = 6;
-			}
-		}else{
-			dpad_held = false;
-		}
-	}
-
-	//Stick settings
-	var deadzone = 0.5;//threshold
-	var delay_initial = 15;//delay before repeat starts
-	var delay_repeat  = 6;//faster repeat after holding
-
-	if(!variable_instance_exists(id, "stick_delay")) stick_delay = 0;
-	if(!variable_instance_exists(id, "stick_held")) stick_held = false;
-
-	//Stick input
-	var ly = gamepad_axis_value(0, gp_axislv);
-	var moved = false;
-
-	//Countdown
-	if(stick_delay > 0) stick_delay--;
-
-	//Check input
-	if(stick_delay <= 0){
-		if(ly > deadzone){
-			down_key = true;
-			//audio_play_sound(sndClick, 10, false);
-			moved = true;
-		}else if(ly < -deadzone){
-			up_key = true;
-			//audio_play_sound(sndClick, 10, false);
-			moved = true;
-		}
-
-		if(moved){
-			if(!stick_held){
-				stick_delay = delay_initial;//first delay
-				stick_held = true;
-			}else{
-				stick_delay = delay_repeat;//repeat delay
-			}
-		}else{
-			stick_held = false;//reset if neutral
-		}
-	}
-}
-
-//move through the menu
-var old_pos = pos;
-pos += down_key - up_key;
-if(pos != old_pos){
-    //audio_play_sound(sndClick, 10, false);
-	oSFX.clickSnd = true;
-}
-if(pos >= op_length){
-	pos = 0;
-}
-if(pos < 0){
-	pos = op_length-1;
-}
-
-//using the options
-if(accept_key){
-	var _sml = menu_level;
-
-	switch(menu_level){
-		//pause menu
-		case 0:
-			switch(pos){
-				//restart
-				case 0:
-					room_restart();
-					//audio_play_sound(sndBeep, 10, false);
-					oSFX.beepSnd = true;
-					reset_wave_variables();
-					oHUD.playerTotalScore = 500;//reset the total score for the new match
-					global.dialog_active = false;
-					//audio_play_sound(sndBeep, 10, false);
-					instance_destroy(oPauseMenu);
-					break;
-				//quit game
-				case 1:
-					//audio_play_sound(sndBeep, 10, false);
-					oSFX.beepSnd = true;
-					global.dialog_active = false;
-					instance_deactivate_object(oPlayer);
-					reset_wave_variables();
-					TransitionStart(rm_Main_Menu, sqFadeOut, sqFadeIn);
-					break;
-			}
-			break;
-	}
-	//set position back
-	if(_sml != menu_level){
-		pos = 0;
-	}
-	//correct option length
-	op_length = array_length(option[menu_level]);
 }

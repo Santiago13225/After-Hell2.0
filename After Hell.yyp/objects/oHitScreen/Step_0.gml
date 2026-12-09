@@ -1,13 +1,13 @@
 ///oHitScreen Step Event
-/*This object represents a hit screen.*/
-//This event is responsible for handling hit screen behavior.
+/*This object represents the screen flash shown when the player is hit.*/
+//This event is responsible for fading the flash out and destroying it.
 
-//Screen Pause
-if screen_pause(){
+if(screen_pause()){//Screen Pause
 	exit;
 }
+
 //Fade out
 alpha -= alphaSpd;
-if alpha <= 0{
+if(alpha <= 0){
 	instance_destroy();
 }

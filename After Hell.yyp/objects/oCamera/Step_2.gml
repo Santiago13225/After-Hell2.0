@@ -1,6 +1,6 @@
 ///oCamera End Step Event
-/*This object represents a camera.*/
-//This event is responsible for handling camera behavior.
+/*This object represents the camera.*/
+//This event is responsible for following the player, shaking the screen, and keeping the camera inside the room.
 
 var _camW = camera_get_view_width(view_camera[0]);//Get the camera's width.
 var _camH = camera_get_view_height(view_camera[0]);//Get the camera's height.

@@ -1,11 +1,11 @@
 ///oHealEffect Step Event
-/*This object represents a heal effect.*/
-//This event is responsible for handling heal effect behavior.
+/*This object represents the screen flash shown when the player is healed.*/
+//This event is responsible for fading the flash out and destroying it.
 
-//Screen Pause
-if(screen_pause()){
+if(screen_pause()){//Screen Pause
 	exit;
 }
+
 //Fade out
 alpha -= alphaSpd;
 if(alpha <= 0){

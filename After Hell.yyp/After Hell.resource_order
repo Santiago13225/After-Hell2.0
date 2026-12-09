@@ -100,7 +100,6 @@
     {"name":"oEffectDelayedShot3","order":86,"path":"objects/oEffectDelayedShot3/oEffectDelayedShot3.yy",},
     {"name":"oEliteEnemyParent","order":86,"path":"objects/oEliteEnemyParent/oEliteEnemyParent.yy",},
     {"name":"oEnemyBullet","order":8,"path":"objects/oEnemyBullet/oEnemyBullet.yy",},
-    {"name":"oEnemyParent2","order":158,"path":"objects/oEnemyParent2/oEnemyParent2.yy",},
     {"name":"oEnemyPositionBomber","order":3,"path":"objects/oEnemyPositionBomber/oEnemyPositionBomber.yy",},
     {"name":"oEnemyTeleportIndicator","order":166,"path":"objects/oEnemyTeleportIndicator/oEnemyTeleportIndicator.yy",},
     {"name":"oEnvironmentDamage","order":34,"path":"objects/oEnvironmentDamage/oEnvironmentDamage.yy",},

@@ -1,15 +1,10 @@
 ///oHUD Step Event
-/*This object represents a HUD.*/
-//This event is responsible for handling HUD behavior.
+/*This object represents the HUD.*/
+//This event is responsible for tracking the player's HP and showing the victory screen.
 
-//Pause self
-if(screen_pause()){
+if(screen_pause()){//Pause self
     exit;
 }
-/*
-if room == rm_Mission0{
-	oHUD.playerScore = 1000000;
-}*/
 
 //Check if the player is still alive
 if(instance_exists(oPlayer)){
@@ -19,13 +14,10 @@ if(instance_exists(oPlayer)){
     playerHp = 0;//Set player HP to 0.
 }
 
-//Victory Screen
+//Victory screen: the player is alive and has reached the match's total enemy kills
 if(instance_exists(oSpawner)){//If spawner exists...
 	if(global.enemyKillCount >= oSpawner.maxTotalEnemies && playerHp != 0){//If the player reaches the total number of enemies to kill or exceeds it.
-		//audio_pause_sound(global.MUSIC);//Pause the music.
 		audio_pause_all();
-
-		//instance_deactivate_all(oHUD2);//Deactivates HUD.
 		
 		//Stop low health sound if playing
 		if(audio_is_playing(sndLowHealth)){
@@ -41,14 +33,13 @@ if(instance_exists(oSpawner)){//If spawner exists...
 		if(instance_exists(oMinimap)){
 			oMinimap.show_full_map = false;
 		}
-		
-		//Update dialog_active
-		//global.dialog_active = true;
 
+		//Create the victory screen
 	    if(!instance_exists(oVictoryScreen)){//If victory screen does not already exist...
 			instance_create_depth(0, 0, 0, oVictoryScreen);//Create a victory screen.
 	    }
 
+		//Play the victory sound
 	    if(!audio_is_playing(sndVictory)){//If audio is not playing...
 	        audio_play_sound(sndVictory, 8, false);//Play audio.
 	    }

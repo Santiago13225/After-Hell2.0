@@ -1,14 +1,12 @@
 ///oHUD Create Event
-/*This object represents a HUD.*/
+/*This object represents the HUD (wave and enemy counters, score, weapon readout, modifier icons)
+and checks for the victory condition.*/
 //This event is responsible for setting some variables for the HUD.
 
-//depth = -7500;//Used to make sure this shows up on top.
-//Keep track of the player's health
+//Player stats copied from oPlayer each step
 playerHp = 0;
 playerMaxHp = 0;
-playerScore = 500;
-//Total score for scoreboard (cumulative money earned)
-//playerTotalScore = 10000000
-playerTotalScore = 500;
 
-//global.run_once = true;
+//Score
+playerScore = 500;//The score pool shown on the HUD (the "$" amount)
+playerTotalScore = 500;//The total score shown on the game over screen

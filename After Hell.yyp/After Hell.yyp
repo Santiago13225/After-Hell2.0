@@ -132,7 +132,6 @@
     {"id":{"name":"oEliteEnemyParent","path":"objects/oEliteEnemyParent/oEliteEnemyParent.yy",},},
     {"id":{"name":"oEnemyBullet","path":"objects/oEnemyBullet/oEnemyBullet.yy",},},
     {"id":{"name":"oEnemyParent","path":"objects/oEnemyParent/oEnemyParent.yy",},},
-    {"id":{"name":"oEnemyParent2","path":"objects/oEnemyParent2/oEnemyParent2.yy",},},
     {"id":{"name":"oEnemyPositionBomber","path":"objects/oEnemyPositionBomber/oEnemyPositionBomber.yy",},},
     {"id":{"name":"oEnemyTeleportIndicator","path":"objects/oEnemyTeleportIndicator/oEnemyTeleportIndicator.yy",},},
     {"id":{"name":"oEnvironmentDamage","path":"objects/oEnvironmentDamage/oEnvironmentDamage.yy",},},

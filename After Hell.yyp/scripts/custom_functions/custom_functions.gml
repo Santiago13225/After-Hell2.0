@@ -67,10 +67,20 @@ function create_screen_pause(_time = 3){//Not used, it would seem.
 
 /// @function screen_shake(_amount)
 /// @description Shakes the camera. _amount is the shake strength in pixels.
-function screen_shake(_amount = 4){
+/*function screen_shake(_amount = 4){//Old function.
 	with(oCamera){
 		xShakeAmount = _amount;
 		yShakeAmount = _amount;
+	}
+}*/
+
+/// @function screen_shake(_amount)
+/// @description Shakes the camera. _amount is the shake strength in pixels.
+/// If a stronger shake is already running, it keeps the stronger one instead of being cut short.
+function screen_shake(_amount = 4){
+	with(oCamera){
+		xShakeAmount = max(xShakeAmount, _amount);
+		yShakeAmount = max(yShakeAmount, _amount);
 	}
 }
 
