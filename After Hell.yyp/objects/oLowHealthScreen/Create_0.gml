@@ -1,12 +1,10 @@
 ///oLowHealthScreen Create Event
-/*This object represents a low health screen.*/
-//This event is responsible for setting some variables for the low health screen.
-depth = -8000;
+/*This object represents the pulsing red overlay shown while the player's health is low.*/
+//This event is responsible for setting the overlay's depth and pulse variables.
+depth = -8000;//Draw over almost everything.
 
-//Fade out control
-//alpha = .65;
-//alphaSpd = alpha/20;
-alpha    = 0;            // starting transparency
-pulseSpd = 0.1;          // speed of pulsing
-pulseAmt = 0.5;          // max alpha variation (0–1)
-time     = 0;            // internal timer
+//Pulse control
+alpha = 0;//Current opacity (*set every step from the sine wave)
+pulseSpd = 0.1;//How fast the pulse cycles (*one full pulse is about 63 steps)
+pulseAmt = 0.5;//Maximum opacity of the pulse (*0-1)
+time = 0;//Position in the sine wave

@@ -1,31 +1,25 @@
-///oLowHealthScreen Create Event
-/*This object represents a low health screen.*/
-//This event is responsible for setting some variables for the low health screen.
+///oLowHealthScreen Step Event
+/*This object represents the pulsing red overlay shown while the player's health is low.*/
+//This event is responsible for pulsing the overlay and removing it when it's no longer needed.
 
-//If the player is gone, kill ourselves
-if(!instance_exists(oPlayer)) {
-    instance_destroy();//no player → no need for low‑health overlay :contentReference[oaicite:1]{index=1}
-    exit;
-}
-
-//Screen Pause
-if screen_pause(){
+//If the player is gone, destroy the overlay
+if(!instance_exists(oPlayer)){
+	instance_destroy();//no player means no need for low health overlay
 	exit;
 }
-//Fade out
-//alpha -= alphaSpd;
-//if alpha <= 0{
-//	instance_destroy();
-//}
 
-//If player recovered, remove effect
-if(!oPlayer.lowHealth) {
-    instance_destroy();
-    exit;
+if(screen_pause()){//Pause self
+	exit;
 }
 
-//Advance our timer
+//If the player recovered, remove the overlay
+if(!oPlayer.lowHealth){
+	instance_destroy();
+	exit;
+}
+
+//Advance our pulse
 time += pulseSpd;
 
-//Compute alpha = (sin wave + 1)/2 scaled by pulseAmt
+//Alpha swings between 0 and pulseAmt as the sine wave moves
 alpha = ((sin(time) + 1) / 2) * pulseAmt;

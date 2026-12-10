@@ -1,111 +1,53 @@
-///@description Play the correct music
-/*if(room == rm_Trademark_Screen){
-	set_song_ingame(sndAmbient, 2*60, 10*60, true);
-}*/
+///oMusicManager Room Start Event
+/*This object manages the background music.*/
+//This event is responsible for choosing the song for the room that just started.
 
-if(room == rm_Main_Menu){
-	set_song_ingame(sndMenuTheme, 2*60, 10*60, true);
+//Pick the song for this room (*rooms not listed keep whatever is playing)
+var _song = noone;
+var _ambient = false;
+
+switch(room){
+	case rm_Main_Menu: _song = sndMenuTheme; break;
+	case rm_Tutorial_Level: _song = sndTutorialTheme; break;
+	case rm_Mission0:
+	case rm_Level1:
+	case rm_Arcade_Level: _song = sndTestLevelTheme1; break;
+	case rm_House_Level: _song = sndHouseTheme1; break;
+	case rm_Facility_Level: _song = sndFacilityTheme1; break;
+	case rm_Temple_Level: _song = sndTempleTheme1; break;
+	case rm_Overlook_Level: _song = sndOverlookTheme1; break;
+	case rm_Island_Level: _song = sndIslandTheme; break;
+	case rm_Casino_Level: _song = sndCasinoTheme; break;
+	case rm_Labyrinth_Level: _song = sndLabyrinthTheme; break;
+	case rm_Graveyard_Level: _song = sndGraveyardTheme; break;
+	case rm_Museum_Level: _song = sndMuseumTheme; break;
+	case rm_Sewers_Level: _song = sndWaterStationTheme1; break;
+	case rm_CityBlock_Level: _song = sndCityBlockTheme; break;
+	case rm_Yard_Level: _song = sndYardTheme; break;
+	case rm_Supermarket_Level: _song = sndSupermarketTheme; break;
+	case rm_Subway_Station_Level: _song = sndSubwayStationTheme; break;
+	case rm_Gas_Station_Level: _song = sndGasStationTheme; break;
+	case rm_Cathedral_Level: _song = sndCathedralTheme; break;
+	case rm_Void_Level: _song = sndVoidTheme; break;
+	case rm_Cloudwalk_Level: _song = sndCloudwalkTheme; break;
+	case rm_Inferno_Level: _song = sndInfernoTheme; break;
+	
+	//Map transition rooms (ambient)
+	case rm_TM0:
+	case rm_TM1: case rm_TM2: case rm_TM3: case rm_TM4: case rm_TM5:
+	case rm_TM6: case rm_TM7: case rm_TM8: case rm_TM9: case rm_TM10:
+	case rm_TM11: case rm_TM12: case rm_TM13: case rm_TM14: case rm_TM15:
+	case rm_TM16: case rm_TM17: case rm_TM18: case rm_TM19: case rm_TM20:
+		_song = sndAmbient;
+		_ambient = true;
+		break;
 }
 
-if(room == rm_Tutorial_Level){
-	set_song_ingame(sndTutorialTheme, 2*60, 10*60, true);
+//Fade the old song out over 2 seconds and the new one in over 10 (*5 for the ambient rooms), overlapping
+if(_song != noone){
+	if(_ambient){
+		set_song_ingame(_song, 2*60, 5*60, true);
+	}else{
+		set_song_ingame(_song, 2*60, 10*60, true);
+	}
 }
-
-if(room == rm_Mission0 || room == rm_Level1 || room == rm_Arcade_Level){
-	set_song_ingame(sndTestLevelTheme1, 2*60, 10*60, true);
-}
-
-if(room == rm_House_Level){
-	set_song_ingame(sndHouseTheme1, 2*60, 10*60, true);
-}
-
-if(room == rm_Facility_Level){
-	set_song_ingame(sndFacilityTheme1, 2*60, 10*60, true);
-}
-
-if(room == rm_Temple_Level){
-	set_song_ingame(sndTempleTheme1, 2*60, 10*60, true);
-}
-
-if(room == rm_Overlook_Level){
-	set_song_ingame(sndOverlookTheme1, 2*60, 10*60, true);
-}
-
-if(room == rm_Island_Level){
-	set_song_ingame(sndIslandTheme, 2*60, 10*60, true);
-}
-
-if(room == rm_Casino_Level){
-	set_song_ingame(sndCasinoTheme, 2*60, 10*60, true);
-}
-
-if(room == rm_Labyrinth_Level){
-	set_song_ingame(sndLabyrinthTheme, 2*60, 10*60, true);
-}
-
-if(room == rm_Graveyard_Level){
-	set_song_ingame(sndGraveyardTheme, 2*60, 10*60, true);
-}
-
-if(room == rm_Museum_Level){
-	set_song_ingame(sndMuseumTheme, 2*60, 10*60, true);
-}
-
-if(room == rm_Sewers_Level){
-	set_song_ingame(sndWaterStationTheme1, 2*60, 10*60, true);
-}
-
-if(room == rm_CityBlock_Level){
-	set_song_ingame(sndCityBlockTheme, 2*60, 10*60, true);
-}
-
-if(room == rm_Yard_Level){
-	set_song_ingame(sndYardTheme, 2*60, 10*60, true);
-}
-
-if(room == rm_Supermarket_Level){//14
-	set_song_ingame(sndSupermarketTheme, 2*60, 10*60, true);
-}
-
-if(room == rm_Subway_Station_Level){//15
-	set_song_ingame(sndSubwayStationTheme, 2*60, 10*60, true);
-}
-
-if(room == rm_Gas_Station_Level){//16
-	set_song_ingame(sndGasStationTheme, 2*60, 10*60, true);
-}
-
-if(room == rm_Cathedral_Level){//17
-	set_song_ingame(sndCathedralTheme, 2*60, 10*60, true);
-}
-
-if(room == rm_Void_Level){//18
-	set_song_ingame(sndVoidTheme, 2*60, 10*60, true);
-}
-
-if(room == rm_Cloudwalk_Level){//19
-	set_song_ingame(sndCloudwalkTheme, 2*60, 10*60, true);
-}
-
-if(room == rm_Inferno_Level){//20
-	set_song_ingame(sndInfernoTheme, 2*60, 10*60, true);
-}
-
-if(room == rm_TM1 || room == rm_TM2
- || room == rm_TM3 || room == rm_TM4
- || room == rm_TM5 || room == rm_TM6
- || room == rm_TM7 || room == rm_TM8
- || room == rm_TM9 || room == rm_TM10
- || room == rm_TM11 || room == rm_TM12
- || room == rm_TM13 || room == rm_TM14
- || room == rm_TM15 || room == rm_TM16
- || room == rm_TM17 || room == rm_TM18
- || room == rm_TM19 || room == rm_TM20
- || room == rm_TM0
-){
-	set_song_ingame(sndAmbient, 2*60, 5*60, true);
-}
-
-/*if(room == rm_Trademark_Screen){
-	set_song_ingame(noone, 0, 0);
-}*/

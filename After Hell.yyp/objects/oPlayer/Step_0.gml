@@ -32,92 +32,11 @@ if(startKeyPressed){//if the start key is pressed
 //if(startKeyPressed && pause_lock_timer <= 0){//if the start key is pressed and pause lock timer is less than or equal to 0.
 	if(!instance_exists(oScoreboard) && !oMinimap.show_full_map && !instance_exists(oVictoryScreen)){//if not the case that the scoreboard object exists and not the case that the map has been expanded
 		if(!instance_exists(oPauseMenu)){//if not the case that the pause menu already exists
-			//global.dialog_active = true;//Disable silhouette drawing.
-			/*if audio_is_playing(sndTutorialTheme){
-				audio_pause_sound(sndTutorialTheme);
-			}
-			if audio_is_playing(sndTestLevelTheme){
-				audio_pause_sound(sndTestLevelTheme);
-			}
-			if audio_is_playing(sndHouseTheme1){
-				//oSFX.houseSndloop = false;
-				audio_pause_sound(sndHouseTheme1);
-			} 
-			if audio_is_playing(sndFacilityTheme1){
-				audio_pause_sound(sndFacilityTheme1);
-			}
-			if audio_is_playing(sndTempleTheme1){
-				audio_pause_sound(sndTempleTheme1);
-			}
-			if audio_is_playing(sndOverlookTheme1){
-				audio_pause_sound(sndOverlookTheme1);
-			}
-			if audio_is_playing(sndIslandTheme){
-				audio_pause_sound(sndIslandTheme);
-			}
-			if audio_is_playing(sndCasinoTheme){
-				audio_pause_sound(sndCasinoTheme);
-			}
-			if audio_is_playing(sndLabyrinthTheme){
-				audio_pause_sound(sndLabyrinthTheme);
-			}
-			if audio_is_playing(sndGraveyardTheme){
-				audio_pause_sound(sndGraveyardTheme);
-			}
-			if audio_is_playing(sndMuseumTheme){
-				audio_pause_sound(sndMuseumTheme);
-			}
-			if audio_is_playing(sndWaterStationTheme1){
-				audio_pause_sound(sndWaterStationTheme1);
-			}
-			if audio_is_playing(sndCityBlockTheme){
-				audio_pause_sound(sndCityBlockTheme);
-			}
-			if audio_is_playing(sndYardTheme){
-				audio_pause_sound(sndYardTheme);
-			}
-			if audio_is_playing(sndSupermarketTheme){
-				audio_pause_sound(sndSupermarketTheme);
-			}
-			if audio_is_playing(sndSubwayStationTheme){
-				audio_pause_sound(sndSubwayStationTheme);
-			}
-			if audio_is_playing(sndGasStationTheme){
-				audio_pause_sound(sndGasStationTheme);
-			}
-			if audio_is_playing(sndCathedralTheme){
-				audio_pause_sound(sndCathedralTheme);
-			}
-			if audio_is_playing(sndVoidTheme){
-				audio_pause_sound(sndVoidTheme);
-			}
-			if audio_is_playing(sndCloudwalkTheme){
-				audio_pause_sound(sndCloudwalkTheme);
-			}
-			if audio_is_playing(sndInfernoTheme){
-				audio_pause_sound(sndInfernoTheme);
-			}*/
-			//audio_pause_sound(sndTestLevelTheme);
-			//audio_pause_sound(global.MUSIC);
-			//audio_pause_sound(sndUniversal);
-			//audio_play_sound(sndBeep, 8, false);//beep
 			oSFX.beepSnd = true;
 			instance_create_depth(0, 0, 0, oPauseMenu);//create a pause menu
 			global.dialog_active = instance_exists(oPauseMenu) || instance_exists(oScoreboard) || oMinimap.show_full_map;
 		}else{
-			//audio_play_sound(sndBeep, 8, false);
 			oSFX.beepSnd = true;
-			if(audio_is_paused(sndTrainWarning)){
-				audio_resume_sound(sndTrainWarning);
-			}
-			if(audio_is_paused(sndTrain)){
-				audio_resume_sound(sndTrain);
-			}
-			if(lowHealth){
-				if(!audio_is_playing(sndLowHealth)){
-					audio_play_sound(sndLowHealth, 9, true);
-				}
-			}
 			instance_destroy(oPauseMenu);
 			global.dialog_active = instance_exists(oPauseMenu) || instance_exists(oScoreboard) || oMinimap.show_full_map;
 		}

@@ -1,7 +1,8 @@
 ///oPauseMenu Step Event
-/*This object represents a pause menu.*/
-//This event is responsible for handling pause menu behavior.
-if(!instance_exists(oPlayer)){
+/*This object represents the pause menu.*/
+//This event is responsible for handling pause menu input and behavior.
+
+if(!instance_exists(oPlayer)){//no player means no pause menu
 	instance_destroy();
 	exit;
 }
@@ -10,14 +11,13 @@ if(instance_exists(oTextbox)){
 	instance_destroy(oTextbox);
 }
 
-//Settings and quitting the game and stuff
-//Get inputs
+//Keyboard input
 up_key = keyboard_check_pressed(vk_up) || keyboard_check_pressed(ord("W"));
 down_key = keyboard_check_pressed(vk_down) || keyboard_check_pressed(ord("S"));
 accept_key = keyboard_check_pressed(vk_space) || keyboard_check_pressed(vk_enter);
 back_key = keyboard_check_pressed(vk_backspace);
 
-//Get inputs for volume control
+//Left and right (*volume control)
 left_key = keyboard_check_pressed(vk_left) || keyboard_check_pressed(ord("A"));
 right_key = keyboard_check_pressed(vk_right) || keyboard_check_pressed(ord("D"));
 
@@ -48,16 +48,15 @@ if(kb_stick_delay <= 0){
 	}
 }
 
-//Controller inputs
+//Controller input
 var _gamePad = 0;
-var is_controller_connected = gamepad_is_connected(_gamePad);
 
-if(is_controller_connected){
+if(gamepad_is_connected(_gamePad)){
 	up_key |= gamepad_button_check_pressed(_gamePad, gp_padu);
 	down_key |= gamepad_button_check_pressed(_gamePad, gp_padd);
 	left_key |= gamepad_button_check_pressed(_gamePad, gp_padl);
 	right_key |= gamepad_button_check_pressed(_gamePad, gp_padr);
-	accept_key |= gamepad_button_check_pressed(_gamePad, gp_face1);
+	accept_key |= gamepad_button_check_pressed(_gamePad, gp_face1);//A / X
 	back_key |= gamepad_button_check_pressed(_gamePad, gp_face2);// B / Circle
 	
 	//Hold to scroll for D-pad
@@ -87,13 +86,10 @@ if(is_controller_connected){
 		}
 	}
 	
-	//Stick settings
+	////Left stick with hold to scroll settings
 	var deadzone = 0.5;//threshold
 	var delay_initial = 15;//delay before repeat starts
 	var delay_repeat  = 6;//faster repeat after holding
-
-	if(!variable_instance_exists(id, "stick_delay")) stick_delay = 0;
-	if(!variable_instance_exists(id, "stick_held")) stick_held = false;
 
 	//Stick input
 	var lx = gamepad_axis_value(0, gp_axislh);
@@ -107,19 +103,15 @@ if(is_controller_connected){
 	if(stick_delay <= 0){
 		if(lx > deadzone){ 
 			right_key = true;
-			//audio_play_sound(sndClick, 10, false);
 			moved = true;
 		}else if(lx < -deadzone){
 			left_key = true;
-			//audio_play_sound(sndClick, 10, false);
 			moved = true;
 		}else if(ly > deadzone){
 			down_key = true;
-			//audio_play_sound(sndClick, 10, false);
 			moved = true;
 		}else if(ly < -deadzone){
 			up_key = true;
-			//audio_play_sound(sndClick, 10, false);
 			moved = true;
 		}
 
@@ -136,39 +128,32 @@ if(is_controller_connected){
 	}
 }
 
-//Adjust music volume
+//Adjust music volume (*Settings menu, first option)
 if(menu_level == 1 && pos == 0){//Check if in the Settings menu and the first option (music)
 	var old_volume = global.musicvolume;
 
 	if(left_key){
 		global.musicvolume = max(0, global.musicvolume - 0.1);//Reduce volume by 10%
-		//option[1, 0] = "Music Volume: " + string_format(global.musicvolume * 100, 2, 0) + "%";
-		option[1, 0] = "Music Volume: " + string_format(global.musicvolume * 100, 2, 0) + "%";
 	}else if(right_key){
 		global.musicvolume = min(1, global.musicvolume + 0.1);//Increase volume by 10%
-		//option[1, 0] = "Music Volume: " + string_format(global.musicvolume * 100, 2, 0) + "%";
-		option[1, 0] = "Music Volume: " + string_format(global.musicvolume * 100, 2, 0) + "%";
 	}
 	if(global.musicvolume != old_volume){
-		//audio_play_sound(sndClick, 10, false);
+		option[1, 0] = "Music Volume: " + string_format(global.musicvolume * 100, 2, 0) + "%";
 		oSFX.clickSnd = true;
 	}
 }
-//Adjust sound effects volume
+
+//Adjust sound effects volume (*Settings menu, second option)
 if(menu_level == 1 && pos == 1){//Check if in the Settings menu and the second option (sfx)
 	var old_sfx = global.sfxvolume;
 
 	if(left_key){
 		global.sfxvolume = max(0, global.sfxvolume - 0.1);//Reduce volume by 10%
-		//option[1, 1] = "Sfx Volume: " + string_format(global.sfxvolume * 100, 2, 0) + "%";
-		option[1, 1] = "Sfx Volume: " + string_format(global.sfxvolume * 100, 2, 0) + "%";
 	}else if(right_key){
 		global.sfxvolume = min(1, global.sfxvolume + 0.1);//Increase volume by 10%
-		//option[1, 1] = "Sfx Volume: " + string_format(global.sfxvolume * 100, 2, 0) + "%";
-		option[1, 1] = "Sfx Volume: " + string_format(global.sfxvolume * 100, 2, 0) + "%";
 	}
 	if(global.sfxvolume != old_sfx){
-		//audio_play_sound(sndClick, 10, false);
+		option[1, 1] = "Sfx Volume: " + string_format(global.sfxvolume * 100, 2, 0) + "%";
 		oSFX.clickSnd = true;
 	}
 }
@@ -176,52 +161,44 @@ if(menu_level == 1 && pos == 1){//Check if in the Settings menu and the second o
 //Store number of options in current menu
 op_length = array_length(option[menu_level]);
 
-//Move through the menu
+//Move through the menu (*wraps around)
 var old_pos = pos;
 pos += down_key - up_key;
 
 if(pos != old_pos){
-	//audio_play_sound(sndClick, 10, false);
 	oSFX.clickSnd = true;
 }
 if(pos >= op_length){
 	pos = 0;
 }
 if(pos < 0){
-	pos = op_length-1;
+	pos = op_length - 1;
 }
 
+//Input option: lock to keyboard when no controller is connected
 if(menu_level == 1){
-    if(oControllerIndicator.controller_count == 0){
-        //Lock to Keyboard
-        global.controllerMode = 0;
-        option[1, 2] = "Input: Keyboard and Mouse";
-    }else{
-        //Unlock - keep the toggleable text
-        if(global.controllerMode == 0){
-            option[1, 2] = "Input: Keyboard and Mouse";
-        }else{
-            option[1, 2] = "Input: Controller";
-        }
-    }
+	if(oControllerIndicator.controller_count == 0){
+		global.controllerMode = 0;//Lock to Keyboard
+		option[1, 2] = "Input: Keyboard and Mouse";
+	}else{
+		//Unlocked: keep the toggleable text
+		if(global.controllerMode == 0){
+			option[1, 2] = "Input: Keyboard and Mouse";
+		}else{
+			option[1, 2] = "Input: Controller";
+		}
+	}
 }
 
+//Back out of the Settings menu
 if(back_key && menu_level != 0){
-	var _prev = menu_level;//store previous menu
-
-	switch(menu_level){
-		case 1: menu_level = 0; break;
-		//case 2: menu_level = 0; break;
-	}
-	if(menu_level != _prev){//Only run if something actually changed
-		//audio_play_sound(sndBeep, 10, false);
-		oSFX.beepSnd = true;
-	}
+	menu_level = 0;//Settings is the only sub-menu
+	oSFX.beepSnd = true;
 	pos = 0;//reset cursor position
-	op_length = array_length(option[menu_level]);// <-- ADD THIS LINE
+	op_length = array_length(option[menu_level]);
 }
 
-//Using the options
+//Use the selected option
 if(accept_key){
 	var _sml = menu_level;
 	
@@ -231,132 +208,9 @@ if(accept_key){
 			switch(pos){
 				//Resume
 				case 0:
-				global.dialog_active = false;
-				//Resume low health sound if player is still in low health
-				if(oPlayer.lowHealth){
-					if(audio_is_paused(sndLowHealth)){
-						audio_resume_sound(sndLowHealth);
-					}
-				}
-				if(audio_is_paused(sndTrainWarning)){
-					audio_resume_sound(sndTrainWarning);
-				}
-				if(audio_is_paused(sndTrain)){
-					audio_resume_sound(sndTrain);
-				}
-/*
-#region
-				if room == rm_House_Level1{
-					audio_resume_sound(sndHouseTheme1);
-				}
-				if room == rm_Facility_Level{
-					audio_resume_sound(sndFacilityTheme1);
-				}
-				if room == rm_Temple_Level1{
-					audio_resume_sound(sndTempleTheme1);
-				}
-				if room == rm_Overlook_Level4{
-					audio_resume_sound(sndOverlookTheme1);
-				}
-				if room == rm_Labyrinth_Level{
-					audio_resume_sound(sndLabyrinthTheme);
-				}
-				if room == rm_Casino_Level1{
-					audio_resume_sound(sndCasinoTheme);
-				}
-				if room == rm_Graveyard_Level{
-					audio_resume_sound(sndGraveyardTheme);
-				}
-				if room == rm_Island_Level1{
-					audio_resume_sound(sndIslandTheme);
-				}
-				if room == rm_WaterStation_Level1{
-					audio_resume_sound(sndWaterStationTheme1);
-				}
-				if room == rm_CityBlock_Level1{
-					audio_resume_sound(sndCityBlockTheme);
-				}
-				if room == rm_Yard_Level1{
-					audio_resume_sound(sndYardTheme);
-				}
-				if room == rm_Museum_Level1{
-					audio_resume_sound(sndMuseumTheme);
-				}else{
-					audio_resume_sound(sndTestLevelTheme);
-				}
-#endregion
-*/
-				//First, stop all level music so that no duplicate instances remain.
-				/*audio_stop_sound(sndTutorialTheme);
-				audio_stop_sound(sndTestLevelTheme);
-				audio_stop_sound(sndHouseTheme1);
-				audio_stop_sound(sndFacilityTheme1);
-				audio_stop_sound(sndTempleTheme1);
-				audio_stop_sound(sndOverlookTheme1);
-				audio_stop_sound(sndIslandTheme);
-				audio_stop_sound(sndCasinoTheme);
-				audio_stop_sound(sndLabyrinthTheme);
-				audio_stop_sound(sndGraveyardTheme);
-				audio_stop_sound(sndMuseumTheme);
-				audio_stop_sound(sndWaterStationTheme1);
-				audio_stop_sound(sndCityBlockTheme);
-				audio_stop_sound(sndYardTheme);
-				audio_stop_sound(sndSupermarketTheme);
-				audio_stop_sound(sndSubwayStationTheme);
-				audio_stop_sound(sndGasStationTheme);
-				audio_stop_sound(sndCathedralTheme);
-				audio_stop_sound(sndVoidTheme);
-				audio_stop_sound(sndCloudwalkTheme);
-				audio_stop_sound(sndInfernoTheme);*/
-
-				//Now, start the appropriate music based on the current room.
-				/*if(room == rm_Tutorial_Level) {
-				    audio_play_sound(sndTutorialTheme, 8, true);
-				}else if(room == rm_Level1) {
-				    audio_play_sound(sndTestLevelTheme, 8, true);
-				}else if(room == rm_House_Level1) {
-				    audio_play_sound(sndHouseTheme1, 8, true);
-				}else if(room == rm_Facility_Level) {
-				    audio_play_sound(sndFacilityTheme1, 8, true);
-				}else if(room == rm_Temple_Level1) {
-				    audio_play_sound(sndTempleTheme1, 8, true);
-				}else if(room == rm_Overlook_Level4) {
-				    audio_play_sound(sndOverlookTheme1, 8, true);
-				}else if(room == rm_Island_Level1) {
-				    audio_play_sound(sndIslandTheme, 8, true);
-				}else if(room == rm_Casino_Level1) {
-				    audio_play_sound(sndCasinoTheme, 8, true);
-				}else if(room == rm_Labyrinth_Level2) {
-				    audio_play_sound(sndLabyrinthTheme, 8, true);
-				}else if(room == rm_Graveyard_Level) {
-				    audio_play_sound(sndGraveyardTheme, 8, true);
-				}else if(room == rm_Museum_Level1) {
-				    audio_play_sound(sndMuseumTheme, 8, true);
-				}else if(room == rm_WaterStation_Level1) {
-				    audio_play_sound(sndWaterStationTheme1, 8, true);
-				}else if(room == rm_CityBlock_Level1) {
-				    audio_play_sound(sndCityBlockTheme, 8, true);
-				}else if(room == rm_Yard_Level1) {
-				    audio_play_sound(sndYardTheme, 8, true);
-				}else if(room == rm_Supermarket_Level) {
-				    audio_play_sound(sndSupermarketTheme, 8, true);
-				}else if(room == rm_Subway_Station_Level) {
-				    audio_play_sound(sndSubwayStationTheme, 8, true);
-				}else if(room == rm_Gas_Station_Level) {
-				    audio_play_sound(sndGasStationTheme, 8, true);
-				}else if(room == rm_Cathedral_Level) {
-				    audio_play_sound(sndCathedralTheme, 8, true);
-				}else if(room == rm_Void_Level) {
-				    audio_play_sound(sndVoidTheme, 8, true);
-				}else if(room == rm_Cloudwalk_Level) {
-				    audio_play_sound(sndCloudwalkTheme, 8, true);
-				}else if(room == rm_Inferno_Level) {
-				    audio_play_sound(sndInfernoTheme, 8, true);
-				}else {
-				    audio_play_sound(sndTestLevelTheme, 8, true);
-				}*/
+					global.dialog_active = false;
 					oSFX.beepSnd = true;
-					instance_destroy(oPauseMenu);
+					instance_destroy();
 					break;
 				//Settings
 				case 1:
@@ -364,54 +218,38 @@ if(accept_key){
 					break;
 				//Quit Game
 				case 2:
-					//audio_play_sound(sndBeep, 10, false);
 					global.dialog_active = false;
-					if(instance_exists(oHUD)){//Reset HUD safely(only if exists)
-						oHUD.playerScore = 500;
-						oHUD.playerTotalScore = 500;
+					if(instance_exists(oHUD)){//Reset HUD safely (*only if it exists)
+						oHUD.playerTotalScore = 500;//Reset the total score for the next match
 					}
 
 					instance_deactivate_object(oPlayer);
-					//TransitionStart(rm_Title_Screen, sqFadeOut, sqFadeIn);
-					clear_weapons();
-					//array_resize(global.PlayerAmmo, 1);
-					array_resize(global.PlayerMag, 1);
-					array_resize(global.PlayerReserve, 1);
-					array_resize(global.PlayerWeapons, 1);
-					
-					global.PlayerMag[0] = global.WeaponList.pistol.magSize;
-					global.PlayerReserve[0] = -1;
-					
-					//Stop all level music
-					audio_stop_all();
-					//audio_play_sound(sndBeep, 10, false);
+					clear_weapons();//Back to just the pistol (*also resets the score pool)
+
+					audio_stop_all();//Stop all background music
 					oSFX.beepSnd = true;
 					reset_wave_variables();
-					//Transition safely back to the title screen
-					TransitionStart(rm_Main_Menu, sqFadeOut, sqFadeIn);
-
-					//global.PlayerAmmo = [];//Completely reset the ammo array.
+					TransitionStart(rm_Main_Menu, sqFadeOut, sqFadeIn);//Transition safely back to the title screen
 					break;
 			}
 			break;
-		//Settings
+		//Settings (*the volume options are changed with left/right above)
 		case 1:
 			switch(pos){
 				//Music
 				case 0:
 					//option[1, 0] = "Music Volume: " + string_format(global.musicvolume * 100, 2, 0) + "%";
-					option[1, 0] = "Music Volume: " + string_format(global.musicvolume * 100, 2, 0) + "%";
+					//Currently does nothing. Perhaps we can find a use for this later.
 					break;
 				//Sound
 				case 1:
 					//option[1, 1] = "Sfx Volume: " + string_format(global.sfxvolume * 100, 2, 0) + "%";
-					option[1, 1] = "Sfx Volume: " + string_format(global.sfxvolume * 100, 2, 0) + "%";
+					//Currently does nothing. Perhaps we can find a use for this later.
 					break;
-				//Controls
+				//Input mode
 				case 2:
 					//Controller option
-					if(oControllerIndicator.controller_count != 0){//only allow toggle if unlocked
-						//audio_play_sound(sndBeep, 10, false);
+					if(oControllerIndicator.controller_count != 0){//only allow toggle if a controller is connected
 						oSFX.beepSnd = true;
 						if(global.controllerMode == 0){
 							option[1, 2] = "Input: Controller";
@@ -424,32 +262,25 @@ if(accept_key){
 						audio_play_sound(sndCancel, 10, false);
 					}
 					break;
+				//Screen shake
 				case 3:
-					if(global.screenShake == true){
-						//audio_play_sound(sndBeep, 10, false);
-						oSFX.beepSnd = true;
-						option[1, 3] = "Screen Shake: Off";
-						global.screenShake = false;
-					}else{
-						//audio_play_sound(sndBeep, 10, false);
-						oSFX.beepSnd = true;
+					oSFX.beepSnd = true;
+					global.screenShake = !global.screenShake;
+					if(global.screenShake){
 						option[1, 3] = "Screen Shake: On";
-						global.screenShake = true;
+					}else{
+						option[1, 3] = "Screen Shake: Off";
 					}
 					break;
-				case 4://was case 3 before
+				//Back
+				case 4:
 					menu_level = 0;
 					break;
-				//Back
-				/*case 3:
-					menu_level = 0;
-					break;*/
 			}
 			break;
 	}
-	//Set position back
+	//Set position back and play the confirm sound ONLY if the page changed
 	if(_sml != menu_level){
-		//audio_play_sound(sndBeep, 10, false);//play confirm sound ONLY if page changed
 		oSFX.beepSnd = true;
 		pos = 0;
 	}
