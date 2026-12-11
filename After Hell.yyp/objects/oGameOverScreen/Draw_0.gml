@@ -14,217 +14,39 @@ var _cY = camera_get_view_y(view_camera[0]);
 var _wy = camera_get_view_height(view_camera[0]);
 draw_set_font(global.fontHUD);
 
-//Tutorial and sandbox rooms (and a missing selection) use the Arcade icon (frame 19)
-if(!variable_global_exists("selectedMapSprite") || room == rm_Tutorial_Level || room == rm_Mission0){
-	global.selectedMapSprite = 19;
-}
+//Map, preset, modifiers and map features (*also makes sure global.selectedMapSprite is valid)
+var _info = get_match_info();
 
 draw_sprite_ext(sScoreboardScreen, 0, _cX, _cY, 1, 1, 0, c_white, alpha);
 
-//Map name
-var mapText;
-switch(global.selectedMapSprite){
-	case 0: mapText = "House"; break;
-	case 1: mapText = "Facility"; break;
-	case 2: mapText = "Temple"; break;
-	case 3: mapText = "Overlook"; break;
-	case 4: mapText = "Island"; break;
-	case 5: mapText = "Casino"; break;
-	case 6: mapText = "Labyrinth"; break;
-	case 7: mapText = "Graveyard"; break;
-	case 8: mapText = "Museum"; break;
-	case 9: mapText = "Sewers"; break;
-	case 10: mapText = "City Block"; break;
-	case 11: mapText = "The Yard"; break;
-	case 12: mapText = "Supermarket"; break;
-	case 13: mapText = "Subway Station"; break;
-	case 14: mapText = "Gas Station"; break;
-	case 15: mapText = "Cathedral"; break;
-	case 16: mapText = "Void"; break;
-	case 17: mapText = "Cloudwalk"; break;
-	case 18: mapText = "Inferno"; break;
-	case 19: mapText = "Arcade"; break;
-	default: mapText = "???"; break;
-}
-
-//Match preset name (order must match the title menu preset list)
-var matchText;
-switch(global.matchPresetIndex){
-    case 0: matchText = "Standard"; break;
-    case 1: matchText = "Elite Invasion"; break;
-    case 2: matchText = "Deadlier Forces"; break;
-    case 3: matchText = "Final Hour"; break;
-    case 4: matchText = "Hell Unleashed"; break;
-    case 5: matchText = "Wailing Shadows"; break;
-    case 6: matchText = "Bloodthirst"; break;
-    case 7: matchText = "Arcane Onslaught"; break;
-    case 8: matchText = "Masters of the Dead"; break;
-    case 9: matchText = "Hounds of Horror"; break;
-    case 10: matchText = "Rapid Terror"; break;
-    case 11: matchText = "Plague of the Dead"; break;
-    case 12: matchText = "Rattle and Bone"; break;
-    case 13: matchText = "Bare Bones"; break;
-    case 14: matchText = "Dulled Danger"; break;
-    case 15: matchText = "Beginner's Curse"; break;
-    default: matchText = "???"; break;
-}
-
-//Ensure the map text variable exists for tutorial level
-if(room == rm_Tutorial_Level){
-    mapText = "Tutorial Level";
-}
-
-//Ensure the map text variable exists for sandbox level
-if(room == rm_Mission0){
-    mapText = "Test_Level";
-}
-
-draw_text_transformed(_cX + 160, _cY + 90, mapText + " - " + matchText, 1, 1, 0);
-
-//Draw the selected modifier label below the map selection menu
-var modifierText;
-switch(global.perkIndex){
-    case 0: modifierText = "None"; break;
-    case 1: modifierText = "Rapid Fire"; break;
-    case 2: modifierText = "Energy Shield"; break;
-    case 3: modifierText = "Toughness"; break;
-    case 4: modifierText = "Lightweight"; break;
-	case 5: modifierText = "Fast Hands"; break;
-    case 6: modifierText = "Extra Luck"; break;
-	case 7: modifierText = "Magnet"; break;
-    case 8: modifierText = "Flak Jacket"; break;
-    case 9: modifierText = "Wild Card"; break;
-	case 10: modifierText = "Last Stand"; break;
-    case 11: modifierText = "Sudden Death"; break;
-    case 12: modifierText = "Bad Luck"; break;
-	case 13: modifierText = "Slow Hands"; break;
-    case 14: modifierText = "Sluggish"; break;
-    case 15: modifierText = "Weakness"; break;
-    case 16: modifierText = "Deprivation"; break;
-    case 17: modifierText = "Heavy Trigger"; break;
-    default: modifierText = "???"; break;
-}
-
-var modifierText2;
-switch(global.perkIndex2){
-    case 0: modifierText2 = "None"; break;
-    case 1: modifierText2 = "Rapid Fire"; break;
-    case 2: modifierText2 = "Energy Shield"; break;
-    case 3: modifierText2 = "Toughness"; break;
-    case 4: modifierText2 = "Lightweight"; break;
-	case 5: modifierText2 = "Fast Hands"; break;
-    case 6: modifierText2 = "Extra Luck"; break;
-	case 7: modifierText2 = "Magnet"; break;
-    case 8: modifierText2 = "Flak Jacket"; break;
-    case 9: modifierText2 = "Wild Card"; break;
-	case 10: modifierText2 = "Last Stand"; break;
-    case 11: modifierText2 = "Sudden Death"; break;
-    case 12: modifierText2 = "Bad Luck"; break;
-	case 13: modifierText2 = "Slow Hands"; break;
-    case 14: modifierText2 = "Sluggish"; break;
-    case 15: modifierText2 = "Weakness"; break;
-    case 16: modifierText2 = "Deprivation"; break;
-    case 17: modifierText2 = "Heavy Trigger"; break;
-    default: modifierText2 = "???"; break;
-}
-
-draw_text_transformed(_cX + 160, _cY + 90 + 10, "Mod 1: " + modifierText + ", Mod 2: " + modifierText2, 1, 1, 0);
+draw_text_transformed(_cX + 160, _cY + 90, _info.mapText + " - " + _info.matchText, 1, 1, 0);
+draw_text_transformed(_cX + 160, _cY + 90 + 10, "Mod 1: " + _info.modifierText + ", Mod 2: " + _info.modifierText2, 1, 1, 0);
 
 //Draw the selected map icon
 draw_sprite_ext(sCarouselMenu, global.selectedMapSprite, _cX + 160 + 32 + 20, _cY + 90 + 32 + 26, 1, 1, 0, c_white, alpha);
 
-//Draw map features for the selected map
-var featureText;
-if(global.gimmickIndex == 1){
-	featureText = "Disabled";
-}else{
-	switch(global.selectedMapSprite){
-		case 0: featureText = "N/A"; break;//House
-		case 1: featureText = "N/A"; break;//Facility
-		case 2: featureText = "N/A"; break;//Temple
-		case 3: featureText = "N/A"; break;//Overlook
-		case 4: featureText = "Crabs"; break;//Island
-		case 5: featureText = "Slot Machines"; break;//Casino
-		case 6: featureText = "Disc Launcher Turrets"; break;//Labyrinth
-		case 7: featureText = "Cold Fogs"; break;//Graveyard
-		case 8: featureText = "Laser Tripwires"; break;//Museum
-		case 9: featureText = "Bursting Pipes"; break;//Sewers
-		case 10: featureText = "Turrets"; break;//City Block
-		case 11: featureText = "Toxic Gas, Toxic Spills"; break;//The Yard
-		case 12: featureText = "Slippery Floors,\nScratch Cards"; break;//Supermarket
-		case 13: featureText = "Passing Trains"; break;//Subway Station
-		case 14: featureText = "Slippery Floors,\nScratch Cards"; break;//Gas Station
-		case 15: featureText = "Guardian Light"; break;//Cathedral
-		case 16: featureText = "Asteroids"; break;//Void
-		case 17: featureText = "Cold Fogs, Storm"; break;//Cloudwalk
-		case 18: featureText = "Asteroids, Toxic Fogs,\nStorm, Guardian Light"; break;//Inferno
-		case 19: featureText = "N/A"; break;//Arcade
-		default: featureText = "???"; break;
-	}
-}
-
-//Tutorial and sandbox rooms have no features
-if(room == rm_Tutorial_Level || room == rm_Mission0){
-	featureText = "N/A";
-}
-
-//Shrink the scale if the text is too wide for the space
+//Map features (*shrink the text if it is too wide for the space)
 var _featScale = 1;
 var _maxW = 150;//adjust to the width between your divider line and the right frame edge
-if(string_width(featureText) > _maxW){
+if(string_width(_info.featureText) > _maxW){
 	_featScale = 0.67;
 }
 
 draw_set_halign(fa_center);
 draw_set_valign(fa_middle);
-draw_text_transformed(_cX + 373, _cY + 90 + 32 + 26, "Map Features:\n" + featureText, _featScale, _featScale, 0);
+draw_text_transformed(_cX + 373, _cY + 90 + 32 + 26, "Map Features:\n" + _info.featureText, _featScale, _featScale, 0);
 draw_set_halign(fa_left);
 draw_set_valign(fa_top);
 
 //Draw stats for single player
-if(room == rm_Mission0){
+if(room == rm_Mission0){//Waves survived
 	draw_text_transformed(_cX + 160, _cY + _wy/2 + 1, "Waves Survived: 0", 1, 1, 0);
 }else{
 	draw_text_transformed(_cX + 160, _cY + _wy/2 + 1, "Waves Survived: " + string(global.finalWave), 1, 1, 0);
 }
 
-//Time survived display (hh:mm:ss, capped at 99:59:59)
-var _secondsTotal;
-
-if(instance_exists(oPlayer)){
-	_secondsTotal = floor(oPlayer.survivalSteps / room_speed);
-}else{
-	_secondsTotal = global.playerSurvivalTime;//backup if player is gone
-}
-
-//Cap at 99:59:59 (in seconds)
-var _maxSeconds = (99 * 3600) + (59 * 60) + 59;
-var _plus = false;
-if(_secondsTotal > _maxSeconds){
-    _secondsTotal = _maxSeconds;
-    _plus = true;
-}
-
-var _hours = floor(_secondsTotal / 3600);
-var _minutes = floor((_secondsTotal mod 3600) / 60);
-var _seconds = _secondsTotal mod 60;
-
-//Add leading zeros manually
-var _hoursStr = string(_hours);
-if(_hours < 10) _hoursStr = "0" + _hoursStr;
-
-var _minutesStr = string(_minutes);
-if(_minutes < 10) _minutesStr = "0" + _minutesStr;
-
-var _secondsStr = string(_seconds);
-if(_seconds < 10) _secondsStr = "0" + _secondsStr;
-
-var _timeText = _hoursStr + ":" + _minutesStr + ":" + _secondsStr;
-
-//Add plus if over the cap
-if(_plus) _timeText += "+";
-
-draw_text_transformed(_cX + 160, _cY + _wy/2 + 11, "Time Survived: " + _timeText, 1, 1, 0);
+//Time survived
+draw_text_transformed(_cX + 160, _cY + _wy/2 + 11, "Time Survived: " + get_survival_time_text(), 1, 1, 0);
 
 //Scoreboard: column headers, then player rows
 draw_text_transformed(_cX + 260, _cY + _wy/2 + 85/3, "Kills:", 1, 1, 0);
@@ -238,7 +60,7 @@ if(room == rm_Mission0){
 	draw_text_transformed(_cX + 340, _cY + _wy/2 + 140/3, string(oHUD.playerTotalScore), 1, 1, 0);
 }
 
-//Empty rows (placeholders for other players)
+//Empty rows (*placeholders for other players)
 draw_text_transformed(_cX + 160, _cY + _wy/2 + 170/3, "-", 1, 1, 0);
 draw_text_transformed(_cX + 260, _cY + _wy/2 + 170/3, "-", 1, 1, 0);
 draw_text_transformed(_cX + 340, _cY + _wy/2 + 170/3, "-", 1, 1, 0);
@@ -283,9 +105,7 @@ y = _cY + _wy/2 - (height/2) + 130;
 //Draw the menu background
 draw_sprite_ext(sprite_index, image_index, x, y, width/sprite_width, height/sprite_height, 0, c_white, alpha);
 
-draw_set_alpha(1);
-
-//Menu options (the selected one is highlighted)
+//Menu options (*the selected one is highlighted)
 draw_set_font(global.font_main);
 draw_set_valign(fa_top);
 draw_set_halign(fa_left);

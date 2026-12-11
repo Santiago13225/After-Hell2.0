@@ -601,39 +601,31 @@ if(reloadKeyPressed && !isReloading){
 	}
 }
 
-//Check for low health condition (adjust the threshold as needed)
+//Check for low health condition (*adjust the thresholds as needed)
+var lowHealthThreshold = 30;//Default low health threshold
 if(global.juggernaut){
-	var lowHealthThreshold = 60;
+	lowHealthThreshold = 60;
 }else if(global.instakill){
-	var lowHealthThreshold = 0;
+	lowHealthThreshold = 0;
 }else if(global.weakness){
-	var lowHealthThreshold = 15;
-}else{
-	var lowHealthThreshold = 30;//Set the desired low health threshold here
+	lowHealthThreshold = 15;
 }
 
 if(hp <= lowHealthThreshold && !lowHealth){
-    lowHealth = true;
-	//audio_loop_sound
-	audio_play_sound(sndLowHealth, 9, true);
-	//audio_play_music(sndLowHealth);
+	lowHealth = true;
+	audio_play_sound(sndLowHealth, 9, true);//audio_loop_sound
 	instance_create_depth(x, y, -8000, oLowHealthScreen);
-    //audio_loop_sound(sndLowHealth);//Replace sndLowHealth with the sound you want to play
 }
 
 //Check if the player recovered health and stop the effects
 if(hp > lowHealthThreshold && lowHealth){
-    lowHealth = false;
-    audio_stop_sound(sndLowHealth);//Stop the looped sound
-    draw_set_alpha(1);//Reset the screen color when health is not low
+	lowHealth = false;
+	audio_stop_sound(sndLowHealth);//Stop the looped sound
 }
 
 //Call the screen flashing effect when the player's health is low
 if(lowHealth){
-	//scr_flash
 	image_blend = c_red;
-	scr_flash_screen();
-    //scr_flash_screen(5);//Adjust the interval as needed
 }else{
 	image_blend = c_white;
 }

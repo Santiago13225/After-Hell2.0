@@ -1,9 +1,9 @@
 {
   "$GMScript":"v1",
-  "%Name":"scr_flash_screen",
+  "%Name":"match_info_functions",
   "isCompatibility":false,
   "isDnD":false,
-  "name":"scr_flash_screen",
+  "name":"match_info_functions",
   "parent":{
     "name":"Game Control",
     "path":"folders/Game Control.yy",

@@ -17,12 +17,9 @@ if(hp <= 0){//If hp is 0 or less.
 	if(instance_exists(oHUD)){//If HUD exists...
 		//if(!instance_exists(oScoreEffect)){//If score effect not already displayed...
 		var zombieScoreValue = 100;//Set score to 100.
+		//Show the floating "+ 100" text where the enemy died
 		var _scoreInst = instance_create_depth(x, y, -3000, oScoreEffect);//Create a score effect and store it in a variable.
-
-		//if(_scoreInst){//If score instance exists...
-		_scoreInst.scoreValue = zombieScoreValue;//Assign the enemy's score value.
 		_scoreInst.ShowEffect(zombieScoreValue, x, y);//Call the ShowEffect function.
-		//}
 		//}
 		oHUD.playerScore += zombieScoreValue;//Add to player score.
 		oHUD.playerTotalScore += zombieScoreValue;//Add to player's total score.

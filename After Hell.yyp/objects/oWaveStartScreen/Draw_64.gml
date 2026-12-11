@@ -1,9 +1,12 @@
 ///oWaveStartScreen DrawGUI Event
-/*This object represents a wave start screen object.*/
-//This event is responsible for handling the wave start screen object drawing.
+/*This object represents the wave start message shown when a new wave begins.*/
+//This event is responsible for drawing the message over the screen.
 
-//Draw over the camera
-var _camX = camera_get_view_x(view_camera[0]);
-var _camY = camera_get_view_y(view_camera[0]);
+//Hide the message behind the victory screen, pause menu, scoreboard and expanded map, and during room transitions
+var _mapOpen = instance_exists(oMinimap) && oMinimap.show_full_map;
+if(instance_exists(oVictoryScreen) || instance_exists(oPauseMenu) || instance_exists(oScoreboard) || _mapOpen || global.midTransition){
+	exit;
+}
 
+//Draw the message at the top-left of the GUI, scaled 3x to fit the screen
 draw_sprite_ext(sprite_index, 0, 0, 0, 3, 3, 0, c_white, alpha);

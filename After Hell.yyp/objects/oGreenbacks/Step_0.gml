@@ -65,15 +65,11 @@ if(instance_exists(oPlayer)){
 }
 
 //Pickup
-//sprite_index = item.sprite;
 if(place_meeting(x, y, oPlayer)){//If money touches player...
-	//audio_play_sound(sndMoney, 8, false);//Play money sound.
 	oSFX.moneySnd = true;
 	if(instance_exists(oHUD)){//If HUD exists...
 		//if(!instance_exists(oScoreEffect)){//If score effect not shown...
-		//moneyScoreValue = 1;//Money value is 1.//??????????????????????????
 		var _scoreInst = instance_create_depth(x, y, -3000, oScoreEffect);//Create instance of score effect.
-		_scoreInst.scoreValue = moneyScoreValue;//Assign the score value.
 		_scoreInst.ShowEffect(moneyScoreValue, x, y);//Call the ShowEffect function.
 		//}
 		oHUD.playerScore += moneyScoreValue;//Add to the player's score.

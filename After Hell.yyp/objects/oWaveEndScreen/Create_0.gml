@@ -6,4 +6,4 @@ depth = -8000;//Draw over almost everything.
 
 //Fade out control
 alpha = 1;//Starting opacity of the message.
-alphaSpd = alpha/600;//Opacity lost per step (it fades out over 600 steps, 10 seconds).
+alphaSpd = alpha/600;//Opacity lost per step (*it fades out over 600 steps, 10 seconds).

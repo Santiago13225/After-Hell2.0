@@ -1,10 +1,26 @@
+/*Weapon data. Every weapon is a struct built by create_weapon() and stored in global.WeaponList.
+Keys: pistol, raygun, sniper, shotgun, assault, smg, lmg, bazooka (MK.I), the same names with an
+"h" prefix (MK.II) and with a "u" prefix (MK.III).
+The player's weapons are three parallel arrays (the same index is the same weapon):
+PlayerWeapons (the weapon structs), PlayerMag (rounds in the magazine) and
+PlayerReserve (reserve ammo, -1 = unlimited).*/
+
 //constructor template for weapons
-//function create_weapon(_sprite = sPistol, _weaponLength = 0, _bulletObj = oBullet, _cooldown = 9, _bulletNum = 1, _spread = 0, _pickupSprite = sPistolPickup) constructor{
-//function create_weapon(_name = "Unknown", _sprite = sPistol, _weaponLength = 0, _bulletObj = oBullet, _cooldown = 9, _bulletNum = 1, _spread = 0, _pickupSprite = sPistolPickup, _ammo = 0) constructor{//old ammo system
-//function create_weapon(_name = "Unknown", _sprite = sPistol, _weaponLength = 0, _bulletObj = oBullet, _cooldown = 9, _bulletNum = 1, _spread = 0, _pickupSprite = sPistolPickup, _ammo = 0, _magSize = 10, _reloadTime = 180) constructor{
-//function create_weapon(_name = "Unknown", _sprite = sPistol, _weaponLength = 0, _bulletObj = oBullet, _cooldown = 9, _bulletNum = 1, _spread = 0, _pickupSprite = sPistolPickup, _ammo = 0, _magSize = 10, _reloadTime = 180, _reloadSound = sndReload) constructor{
+/// @function create_weapon(_name, _sprite, _weaponLength, _bulletObj, _cooldown, _bulletNum, _spread, _pickupSprite, _magSize, _reloadTime, _reloadSound)
+/// @description Constructor for a weapon's stats.
+/// @param {String} _name Name shown on the HUD
+/// @param {Asset.GMSprite} _sprite Sprite drawn in the player's hands
+/// @param {Real} _weaponLength Length from the sprite origin to the tip of the barrel
+/// @param {Asset.GMObject} _bulletObj Bullet object that is fired
+/// @param {Real} _cooldown Frames between shots
+/// @param {Real} _bulletNum Bullets fired per shot (*shotguns fire several)
+/// @param {Real} _spread Spread angle in degrees
+/// @param {Asset.GMSprite} _pickupSprite Sprite used for the pickup and the HUD icon
+/// @param {Real} _magSize Rounds in a full magazine
+/// @param {Real} _reloadTime Frames to reload
+/// @param {Asset.GMSound} _reloadSound Sound played when reloading
 function create_weapon(_name = "Unknown", _sprite = sPistol, _weaponLength = 0, _bulletObj = oBullet, _cooldown = 9, _bulletNum = 1, _spread = 0, _pickupSprite = sPistolPickup, _magSize = 10, _reloadTime = 180, _reloadSound = sndReload) constructor{	
-	name = _name;//<-- add this
+	name = _name;
 	sprite = _sprite;
 	length = _weaponLength;
 	bulletObj = _bulletObj;
@@ -12,19 +28,17 @@ function create_weapon(_name = "Unknown", _sprite = sPistol, _weaponLength = 0, 
 	bulletNum = _bulletNum;
 	spread = _spread;
 	pickupSprite = _pickupSprite;
-	//ammo = _ammo;//new!
 	magSize = _magSize;
 	reloadTime = _reloadTime;
 	reloadSound = _reloadSound;
 }
 
-//the player's weapon inventory
-global.PlayerWeapons = array_create(0);
-//global.PlayerAmmo = array_create(0);
-global.PlayerMag = array_create(0);
-global.PlayerReserve = array_create(0);
+//The player's weapon inventory
+global.PlayerWeapons = array_create(0);//The weapons the player owns
+global.PlayerMag = array_create(0);//Rounds in each owned weapon's magazine
+global.PlayerReserve = array_create(0);//Reserve ammo for each owned weapon (-1 = unlimited)
 
-//the weapons
+//The weapons
 global.WeaponList = {
 	pistol : new create_weapon(
 		"Pistol - MK.I",//<- name
@@ -32,10 +46,9 @@ global.WeaponList = {
 		sprite_get_bbox_right(sPistol) - sprite_get_xoffset(sPistol),
 		oBullet,
 		9,//weapon shot delay
-		1,//1 shot
+		1,//shots per shot
 		0,//bullet spread angle
 		sPistolPickup,
-		//0,//ammo
 		10,//mag size
 		60//reload time
 	),
@@ -48,7 +61,6 @@ global.WeaponList = {
 		1,//1 shot
 		0,//bullet spread angle
 		sRaygunPickup,
-		//0,//ammo
 		20,//mag size
 		120//reload time
 	),
@@ -61,7 +73,6 @@ global.WeaponList = {
 		1,//1 shot
 		0,//bullet spread angle
 		sSniperPickup,
-		//0,//ammo
 		5,//mag size
 		150//reload time
 	),
@@ -74,7 +85,6 @@ global.WeaponList = {
 		7,//7 shots
 		45,//bullet spread angle
 		sShotgunPickup,
-		//0,//ammo
 		8,//mag size
 		120//reload time
 	),
@@ -87,7 +97,6 @@ global.WeaponList = {
 		1,//1 shot/bullet num
 		0,//bullet spread angle
 		sAssaultPickup,//pickup sprite
-		//0,//ammo
 		30,//mag size
 		120//reload time
 	),
@@ -100,7 +109,6 @@ global.WeaponList = {
 		1,//1 shot
 		0,//bullet spread angle
 		sSMGPickup,
-		//0,//ammo
 		30,//mag size
 		90//reload time
 	),
@@ -113,7 +121,6 @@ global.WeaponList = {
 		1,//1 shot
 		0,//bullet spread angle
 		sLMGPickup,
-		//0,//ammo
 		100,//mag size
 		180//reload time
 	),
@@ -126,7 +133,6 @@ global.WeaponList = {
 		1,//1 shot
 		0,//bullet spread angle
 		sBazookaPickup,
-		//0,//ammo
 		1,//mag size
 		120//reload time
 	),
@@ -139,7 +145,6 @@ global.WeaponList = {
 		1,//1 shot
 		0,//bullet spread angle
 		sHardcorePistolPickup,
-		//0,//ammo
 		20,//mag size
 		51//reload time
 	),
@@ -152,7 +157,6 @@ global.WeaponList = {
 		1,//1 shot
 		0,//bullet spread angle
 		sHardcoreRaygunPickup,
-		//0,//ammo
 		30,//mag size
 		102//reload time
 	),
@@ -165,7 +169,6 @@ global.WeaponList = {
 		1,//1 shot
 		0,//bullet spread angle
 		sHardcoreSniperPickup,
-		//0,//ammo
 		10,//mag size
 		128//reload time
 	),
@@ -178,7 +181,6 @@ global.WeaponList = {
 		14,//14 shots
 		45,//bullet spread angle
 		sHardcoreShotgunPickup,
-		//0,//ammo
 		12,//mag size
 		102//reload time
 	),
@@ -191,7 +193,6 @@ global.WeaponList = {
 		1,//1 shot
 		0,//bullet spread angle
 		sHardcoreAssaultPickup,
-		//0,//ammo
 		45,//mag size
 		102//reload time
 	),
@@ -204,7 +205,6 @@ global.WeaponList = {
 		1,//1 shot
 		0,//bullet spread angle
 		sHardcoreSMGPickup,
-		//0,//ammo
 		45,//mag size
 		77//reload time
 	),
@@ -217,7 +217,6 @@ global.WeaponList = {
 		1,//1 shot
 		0,//bullet spread angle
 		sHardcoreLMGPickup,
-		//0,//ammo
 		125,//mag size
 		153//reload time
 	),
@@ -230,7 +229,6 @@ global.WeaponList = {
 		1,//1 shot
 		0,//bullet spread angle
 		sHardcoreBazookaPickup,
-		//0,//ammo
 		2,//mag size
 		102//reload time
 	),
@@ -243,7 +241,6 @@ global.WeaponList = {
 		1,//1 shot
 		0,//bullet spread angle
 		sUltraPistolPickup,
-		//0,//ammo
 		30,//mag size
 		43//reload time
 	),
@@ -256,7 +253,6 @@ global.WeaponList = {
 		1,//1 shot
 		0,//bullet spread angle
 		sUltraRaygunPickup,
-		//0,//ammo
 		40,//mag size
 		87//reload time
 	),
@@ -269,7 +265,6 @@ global.WeaponList = {
 		1,//1 shot
 		0,//bullet spread angle
 		sUltraSniperPickup,
-		//0,//ammo
 		15,//mag size
 		109//reload time
 	),
@@ -282,7 +277,6 @@ global.WeaponList = {
 		21,//21 shots
 		45,//bullet spread angle
 		sUltraShotgunPickup,
-		//0,//ammo
 		16,//mag size
 		87//reload time
 	),
@@ -295,7 +289,6 @@ global.WeaponList = {
 		1,//1 shot
 		0,//bullet spread angle
 		sUltraAssaultPickup,
-		//0,//ammo
 		60,//mag size
 		87//reload time
 	),
@@ -308,7 +301,6 @@ global.WeaponList = {
 		1,//1 shot
 		0,//bullet spread angle
 		sUltraSMGPickup,
-		//0,//ammo
 		60,//mag size
 		65//reload time
 	),
@@ -321,7 +313,6 @@ global.WeaponList = {
 		1,//1 shot
 		0,//bullet spread angle
 		sUltraLMGPickup,
-		//0,//ammo
 		150,//mag size
 		130//reload time
 	),
@@ -334,8 +325,7 @@ global.WeaponList = {
 		1,//1 shot
 		0,//bullet spread angle
 		sUltraBazookaPickup,
-		//0,//ammo
 		3,//mag size
 		87//reload time
-	),
-}
+	)
+};

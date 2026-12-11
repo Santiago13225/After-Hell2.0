@@ -1,29 +1,14 @@
 ///oScoreboard Step Event
-//This object represents a scoreboard screen.
-//This event is responsible for setting some variables for the scoreboard screen.
+/*This object represents the in-game scoreboard.*/
+//This event is responsible for closing the scoreboard when the player is gone and clearing textboxes.
 
-//If the player is gone, kill ourselves
+//If the player is gone, destroy the scoreboard
 if(!instance_exists(oPlayer)){
-    instance_destroy();//no player → no need for scoreboard overlay
-    exit;
+	instance_destroy();//no player means no need for scoreboard overlay
+	exit;
 }
 
+//Close any open textbox so it can't sit over the scoreboard
 if(instance_exists(oTextbox)){
 	instance_destroy(oTextbox);
 }
-
-//Screen Pause
-if(screen_pause()){
-	exit;
-}
-//Fade out
-//alpha -= alphaSpd;
-//if alpha <= 0{
-//	instance_destroy();
-//}
-
-//Advance our timer
-//time += pulseSpd;
-
-//Compute alpha = (sin wave + 1)/2 scaled by pulseAmt
-//alpha = ((sin(time) + 1) / 2) * pulseAmt;

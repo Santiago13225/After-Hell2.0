@@ -1,9 +1,9 @@
-///oScoreEffect Step Event
-/*This object represents a screen pause timed object.*/
-//This event is responsible for handling the screen pause timed behavior.
-
-if timer <= 0{
-	instance_destroy();//Destroy self.
-}
+///oScreenPauseTimed Step Event
+/*This object represents a short timed pause of the game.*/
+//This event is responsible for counting down the pause and destroying itself when it ends.
 
 timer--;
+
+if(timer <= 0){
+	instance_destroy();//Destroy self.
+}
