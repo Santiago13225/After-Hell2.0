@@ -1,3 +1,7 @@
+///oGameVersionInfo Draw Event
+/*This object shows the game's stage and version in the corner of the title screen.*/
+//This event is responsible for drawing the version text.
+
 draw_set_font(global.font_main);
 
 //reset draw settings

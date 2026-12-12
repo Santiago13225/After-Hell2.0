@@ -1,234 +1,85 @@
-var _camX = camera_get_view_x(view_camera[0]);
-var _camW = camera_get_view_width(view_camera[0]);
-var _camY = camera_get_view_y(view_camera[0]);
-var _camH = camera_get_view_height(view_camera[0]);
+///oCarouselMenu Draw Event
+/*This object represents the map selection carousel.*/
+//This event is responsible for drawing the carousel, the selected map's info and the arrows.
 
-//set some vars
-var pr, i;
-i = 0;
+//Use the font for the current input mode for everything on this screen
+if(global.controllerMode == 0){
+	draw_set_font(global.font_main);
+}else{
+	draw_set_font(global.fontController);
+}
 
-pr = ds_priority_create();
+//Sort the carousel items by depth so the ones at the back are drawn first
+var pr = ds_priority_create();
 
-//add menu items to the priority queue
-repeat(image_number){
+for(var i = 0; i < image_number; i++){
 	ds_priority_add(pr, i, lengthdir_y(1, (rot - 90) + i * (360 / image_number)));
-	i += 1;
 }
 
-//draw the menu
-/*
+//Draw the carousel (*the selected item is white, the others are slightly darkened)
 repeat(image_number){
-	i = ds_priority_delete_min(pr);
-	draw_sprite_ext(sprite_index, i, menu_x + lengthdir_x(menu_width / 2,
-	(rot - 90) + i * (360 / image_number)), menu_y + lengthdir_y(menu_height / 2,
-	(rot - 90) + i * (360 / image_number)), 1 + lengthdir_y(menu_height / 2,
-	(rot - 90) + i * (360 / image_number)) / (menu_height * 2), 1 + lengthdir_y(menu_height / 2,
-	(rot - 90) + i * (360 / image_number)) / (menu_height * 2), 0, c_white, 1);
-}*/
-
-//Normalize the selection index to a positive value between 0 and (image_number - 1)
-var normSelected = -selected mod image_number;
-if (normSelected < 0) {
-    normSelected += image_number;
-}
-
-repeat(image_number){
-	i = ds_priority_delete_min(pr);
-	draw_sprite_ext(sprite_index, i, menu_x + lengthdir_x(menu_width / 2,
-	(rot - 90) + i * (360 / image_number)), menu_y + lengthdir_y(menu_height / 2,
-	(rot - 90) + i * (360 / image_number)), 1 + lengthdir_y(menu_height / 2,
-	(rot - 90) + i * (360 / image_number)) / (menu_height * 2), 1 + lengthdir_y(menu_height / 2,
-	(rot - 90) + i * (360 / image_number)) / (menu_height * 2), 0, 
-	(i == normSelected) ? c_white : merge_color(c_black, c_white, 0.05),
-	1);
+	var _i = ds_priority_delete_min(pr);
+	var _angle = (rot - 90) + _i * (360 / image_number);
+	var _scale = 1 + lengthdir_y(menu_height / 2, _angle) / (menu_height * 2);
+	var _color = (_i == item) ? c_white : merge_color(c_black, c_white, 0.05);
+	
+	draw_sprite_ext(sprite_index, _i,
+		menu_x + lengthdir_x(menu_width / 2, _angle),
+		menu_y + lengthdir_y(menu_height / 2, _angle),
+		_scale, _scale, 0, _color, 1);
 }
 
 //remove ds_priority
 ds_priority_destroy(pr);
 
-//draw text based on what item you have selected
-var text;
-
-switch(item){
-	case 0: text = "House" break;
-	case 1: text = "Facility" break;
-	case 2: text = "Temple" break;
-	case 3: text = "Overlook" break;
-	case 4: text = "Island" break;
-	case 5: text = "Casino" break;
-	case 6: text = "Labyrinth" break;
-	case 7: text = "Graveyard" break;
-	case 8: text = "Museum" break;
-	case 9: text = "Sewers" break;
-	case 10: text = "City Block" break;
-	case 11: text = "The Yard" break;
-	case 12: text = "Supermarket" break;
-	case 13: text = "Subway Station" break;
-	case 14: text = "Gas Station" break;
-	case 15: text = "Cathedral" break;
-	case 16: text = "Void" break;
-	case 17: text = "Cloudwalk" break;
-	case 18: text = "Inferno" break;
-	case 19: text = "Arcade" break;
-	default: text = "???" break;
-}
-
 draw_set_valign(fa_middle);
 draw_set_halign(fa_center);
 
-draw_text_transformed(menu_x, menu_y + menu_height/2 + 45, text, 1, 1, 0);
+//Name of the selected map
+draw_text_transformed(menu_x, menu_y + menu_height/2 + 45, lookup_name(global.MapNames, item), 1, 1, 0);
 
+//Instructions for the current input mode
 if(global.controllerMode == 0){
-	draw_set_font(global.font_main);
 	draw_text_transformed(menu_x, menu_y + menu_height/2 + 60, "Press [Space] to Select", 1, 1, 0);
 	draw_text_transformed(menu_x, menu_y + menu_height/2 + 75, "Press [Backspace] to Go Back", 1, 1, 0);
-}else {
-	draw_set_font(global.fontController);//Controller
+}else{
 	draw_text_transformed(menu_x, menu_y + menu_height/2 + 60, "Press [@] to Select", 1, 1, 0);
 	draw_text_transformed(menu_x, menu_y + menu_height/2 + 75, "Press [#] to Go Back", 1, 1, 0);
 }
 
-//draw_text(menu_x, menu_y + menu_height/2 + 30, text);
+//Selected modifiers and game mode
+var _modifierText = lookup_name(global.PerkNames, global.perkIndex);
+var _modifierText2 = lookup_name(global.PerkNames, global.perkIndex2);
+draw_text_transformed(menu_x, menu_y + menu_height / 2 + 90, "Modifier 1: " + _modifierText + " | Modifier 2: " + _modifierText2, 1, 1, 0);
+draw_text_transformed(menu_x, menu_y + menu_height / 2 + 105, "Game Mode: " + lookup_name(global.PresetNames, global.matchPresetIndex), 1, 1, 0);
 
-//Draw the selected modifier label below the map selection menu
-var modifierText;
-switch(global.perkIndex){
-    case 0: modifierText = "None"; break;
-    case 1: modifierText = "Rapid Fire"; break;
-    case 2: modifierText = "Energy Shield"; break;
-    case 3: modifierText = "Toughness"; break;
-    case 4: modifierText = "Lightweight"; break;
-	case 5: modifierText = "Fast Hands"; break;
-    case 6: modifierText = "Extra Luck"; break;
-	case 7: modifierText = "Magnet"; break;
-    case 8: modifierText = "Flak Jacket"; break;
-    case 9: modifierText = "Wild Card"; break;
-	case 10: modifierText = "Last Stand"; break;
-    case 11: modifierText = "Sudden Death"; break;
-    case 12: modifierText = "Bad Luck"; break;
-	case 13: modifierText = "Slow Hands"; break;
-    case 14: modifierText = "Sluggish"; break;
-    case 15: modifierText = "Weakness"; break;
-    case 16: modifierText = "Deprivation"; break;
-    case 17: modifierText = "Heavy Trigger"; break;
-    default: modifierText = "???"; break;
-}
-
-var modifierText2;
-switch(global.perkIndex2){
-    case 0: modifierText2 = "None"; break;
-    case 1: modifierText2 = "Rapid Fire"; break;
-    case 2: modifierText2 = "Energy Shield"; break;
-    case 3: modifierText2 = "Toughness"; break;
-    case 4: modifierText2 = "Lightweight"; break;
-	case 5: modifierText2 = "Fast Hands"; break;
-    case 6: modifierText2 = "Extra Luck"; break;
-	case 7: modifierText2 = "Magnet"; break;
-    case 8: modifierText2 = "Flak Jacket"; break;
-    case 9: modifierText2 = "Wild Card"; break;
-	case 10: modifierText2 = "Last Stand"; break;
-    case 11: modifierText2 = "Sudden Death"; break;
-    case 12: modifierText2 = "Bad Luck"; break;
-	case 13: modifierText2 = "Slow Hands"; break;
-    case 14: modifierText2 = "Sluggish"; break;
-    case 15: modifierText2 = "Weakness"; break;
-    case 16: modifierText2 = "Deprivation"; break;
-    case 17: modifierText2 = "Heavy Trigger"; break;
-    default: modifierText2 = "???"; break;
-}
-
-draw_text_transformed(menu_x, menu_y + menu_height / 2 + 90, "Modifier 1: " + modifierText + " | Modifier 2: " + modifierText2, 1, 1, 0);
-
-//Draw the selected modifier labels below the map menu
-//draw_text_transformed(menu_x, menu_y + menu_height / 2 + 90, "Modifier 1: " + modifierText, 1, 1, 0);
-//draw_text_transformed(menu_x, menu_y + menu_height / 2 + 105, "Modifier 2: " + modifierText2, 1, 1, 0);
-
-//Draw match setting label below the modifiers menu
-var matchText;
-switch(global.matchPresetIndex){
-    case 0: matchText = "Standard"; break;
-    case 1: matchText = "Elite Invasion"; break;
-    case 2: matchText = "Deadlier Forces"; break;
-    case 3: matchText = "Final Hour"; break;
-    case 4: matchText = "Hell Unleashed"; break;
-    case 5: matchText = "Wailing Shadows"; break;
-    case 6: matchText = "Bloodthirst"; break;
-    case 7: matchText = "Arcane Onslaught"; break;
-    case 8: matchText = "Masters of the Dead"; break;
-    case 9: matchText = "Hounds of Horror"; break;
-    case 10: matchText = "Rapid Terror"; break;
-    case 11: matchText = "Plague of the Dead"; break;
-    case 12: matchText = "Rattle and Bone"; break;
-    case 13: matchText = "Bare Bones"; break;
-    case 14: matchText = "Dulled Danger"; break;
-    case 15: matchText = "Beginner's Curse"; break;
-    default: matchText = "???"; break;
-}
-
-//Draw Match Setting Name Below the Menu
-draw_text_transformed(menu_x, menu_y + menu_height / 2 + 105, "Game Mode: " + matchText, 1, 1, 0);
-
-//Draw map features label below the game mode
-var featureText;
+//Map features of the highlighted map (*the list has line breaks for the match screens; here it's one line)
+var _featureText;
 if(global.gimmickIndex == 1){
-	featureText = "Disabled";
+	_featureText = "Disabled";
 }else{
-	switch(item){
-		case 0: featureText = "N/A"; break;
-		case 1: featureText = "N/A"; break;
-		case 2: featureText = "N/A"; break;
-		case 3: featureText = "N/A"; break;//House, Facility, Temple, Overlook
-		case 4: featureText = "Crabs"; break;//Island
-		case 5: featureText = "Slot Machines"; break;//Casino
-		case 6: featureText = "Disc Launcher Turrets"; break;//Labyrinth
-		case 7: featureText = "Cold Fogs"; break;//Graveyard
-		case 8: featureText = "Laser Tripwires"; break;//Museum
-		case 9: featureText = "Bursting Pipes"; break;//Sewers
-		case 10: featureText = "Turrets"; break;//City Block
-		case 11: featureText = "Toxic Gas, Toxic Spills"; break;//The Yard
-		case 12: featureText = "Slippery Floors, Scratch Cards"; break;//Supermarket
-		case 13: featureText = "Passing Trains"; break;//Subway Station
-		case 14: featureText = "Slippery Floors, Scratch Cards"; break;//Gas Station
-		case 15: featureText = "Guardian Light"; break;//Cathedral
-		case 16: featureText = "Asteroids"; break;//Void
-		case 17: featureText = "Cold Fogs, Storm"; break;//Cloudwalk
-		case 18: featureText = "Asteroids, Toxic Fogs, Storm, Guardian Light"; break;//Inferno
-		case 19: featureText = "N/A"; break;//Arcade
-		default: featureText = "???"; break;
-	}
+	_featureText = string_replace_all(lookup_name(global.MapFeatureNames, item), "\n", " ");
 }
-
-//Draw Features text below the Menu
-//draw_text_transformed(menu_x, menu_y + menu_height / 2 + 120, "Map Features: " + featureText, 1, 1, 0);
-draw_text_transformed(menu_x, menu_y + menu_height / 2 - 50, "Map Features: " + featureText, 1, 1, 0);
+draw_text_transformed(menu_x, menu_y + menu_height / 2 - 50, "Map Features: " + _featureText, 1, 1, 0);
 
 draw_set_valign(fa_top);
 draw_set_halign(fa_left);
 
-//Choose positions for the arrows relative to your menu
-//Adjust these values to match your carousel layout.
-/*
-var leftX = menu_x - 50;//50 pixels to the left of the menu
-var leftY = menu_y + (menu_height / 2);
-var rightX = menu_x + 50;//50 pixels to the right of the menu
-var rightY = menu_y + (menu_height / 2);*/
-
-var leftX = menu_x - 110;//50 pixels to the left of the menu
+//Arrows (*110 pixels to the left and right of the menu); they grow and turn yellow when pressed
+var leftX = menu_x - 110;//110 pixels to the left of the menu
 var leftY = menu_y + (menu_height / 2) + 60;
-var rightX = menu_x + 110;//50 pixels to the right of the menu
+var rightX = menu_x + 110;//110 pixels to the right of the menu
 var rightY = menu_y + (menu_height / 2) + 60;
 
 //Option 1: Animate using scale
 var leftScale = 1 + arrowLeftAnim * 0.3;//30% scale bump at full animation
 var rightScale = 1 + arrowRightAnim * 0.3;//30% scale bump at full animation
 
-//draw_sprite_ext(sLeftArrow, 0, leftX, leftY, leftScale, leftScale, 0, c_white, 1);
-//draw_sprite_ext(sRightArrow, 0, rightX, rightY, rightScale, rightScale, 0, c_white, 1);
 draw_sprite_ext(sLeftArrow, 0, leftX, leftY, leftScale, leftScale, 0, merge_color(c_white, c_yellow, arrowLeftAnim), 1);
 draw_sprite_ext(sRightArrow, 0, rightX, rightY, rightScale, rightScale, 0, merge_color(c_white, c_yellow, arrowRightAnim), 1);
 
 //Option 2: Animate using transparency (if you prefer)
-//var leftAlpha = 0.5 + arrowLeftAnim * 0.5;   // from 0.5 to 1.0
-//var rightAlpha = 0.5 + arrowRightAnim * 0.5;   // from 0.5 to 1.0
+//var leftAlpha = 0.5 + arrowLeftAnim * 0.5;//from 0.5 to 1.0
+//var rightAlpha = 0.5 + arrowRightAnim * 0.5;//from 0.5 to 1.0
 //draw_sprite_ext(sLeftArrow, 0, leftX, leftY, 1, 1, 0, c_white, leftAlpha);
 //draw_sprite_ext(sRightArrow, 0, rightX, rightY, 1, 1, 0, c_white, rightAlpha);

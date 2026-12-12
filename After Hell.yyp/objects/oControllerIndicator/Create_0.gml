@@ -1,3 +1,6 @@
-controller_count = 0;
+///oControllerIndicator Create Event
+/*This object keeps track of connected controllers.*/
+//This event is responsible for setting the controller counts.
 
-prev_controller_count = 0;//track previous state
+controller_count = 0;//Controllers connected right now
+prev_controller_count = 0;//Controllers connected last step (*used to detect plugging in or disconnecting controller)

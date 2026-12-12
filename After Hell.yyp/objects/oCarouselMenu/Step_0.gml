@@ -1,4 +1,8 @@
-//Get inputs
+///oCarouselMenu Step Event
+/*This object represents the map selection carousel.*/
+//This event is responsible for handling the input, turning the carousel and starting the selected map.
+
+//Keyboard input
 back_key = keyboard_check_pressed(vk_backspace);
 accept_key = keyboard_check_pressed(vk_space) || keyboard_check_pressed(vk_enter);
 left_key = keyboard_check_pressed(vk_left) || keyboard_check_pressed(ord("A"));
@@ -27,23 +31,15 @@ if(kb_delay <= 0){
 	}
 }
 
-// --- Update input device status ---
-/*if(gamepad_is_connected(0)){
-	global.controllerMode = 1;//Controller detected
-}else{
-	global.controllerMode = 0;//No controller, use keyboard/mouse
-}*/
-
-// --- Fall back to keyboard/mouse only if the controller is gone ---
+//Fall back to keyboard and mouse only if the controller is gone
 if(oControllerIndicator.controller_count == 0){
 	global.controllerMode = 0;
 }
 
-//Controller inputs
+//Controller input
 var _gamePad = 0;
-var is_controller_connected = gamepad_is_connected(_gamePad);
 
-if(is_controller_connected){
+if(gamepad_is_connected(_gamePad)){
 	left_key |= gamepad_button_check_pressed(_gamePad, gp_padl);
 	right_key |= gamepad_button_check_pressed(_gamePad, gp_padr);
 	accept_key |= gamepad_button_check_pressed(_gamePad, gp_face1);
@@ -72,17 +68,13 @@ if(is_controller_connected){
 		}
 	}
 
-	//Stick settings
+	//Left stick settings (left/right) with hold to scroll
 	var deadzone = 0.5;//threshold
 	var delay_initial = 15;//delay before repeat starts
 	var delay_repeat  = 6;//faster repeat after holding
 
-	if(!variable_instance_exists(id, "stick_delay")) stick_delay = 0;
-	if(!variable_instance_exists(id, "stick_held")) stick_held = false;
-
 	//Stick input
 	var lx = gamepad_axis_value(0, gp_axislh);
-	var ly = gamepad_axis_value(0, gp_axislv);
 	var moved = false;
 
 	//Countdown
@@ -92,15 +84,11 @@ if(is_controller_connected){
 	if(stick_delay <= 0){
 		if(lx > deadzone){
 			right_key = true;
-			//audio_play_sound(sndClick, 10, false);
 			moved = true;
 		}else if(lx < -deadzone){
 			left_key = true;
-			//audio_play_sound(sndClick, 10, false);
 			moved = true;
 		}
-		//else if(ly > deadzone) { down_key = true; audio_play_sound(sndClick, 10, false); moved = true; }
-		//else if(ly < -deadzone) { up_key = true; audio_play_sound(sndClick, 10, false); moved = true; }
 
 		if(moved){
 			if(!stick_held){
@@ -125,143 +113,35 @@ if(right_key){
 }
 
 if(right_key || left_key){
-	//audio_play_sound(sndClick, 10, false);
 	oSFX.clickSnd = true;
 }
 
-//Decay the animation variables over time (adjust the decay rate as needed)
+//Decay the arrow animations over time (*adjust the decay rate as needed)
 arrowLeftAnim = max(arrowLeftAnim - 0.05, 0);
 arrowRightAnim = max(arrowRightAnim - 0.05, 0);
 
-//rotate towards the selection
-//rot -= angle_difference(rot, selected * (360/image_number))/(0.2 * room_speed);
+//Rotate towards the selection
 rot -= angle_difference(rot, selected * (360/image_number))/13;
 
-//setting the item variable to image index
-item = -selected mod image_number;
+//The highlighted map: the selection wrapped into 0 to image_number - 1
+item = -selected mod image_number;//setting the item variable to image index
 if(item < 0){
 	item += image_number;
 }
 
+//Start the selected map
 if(accept_key){
-	//audio_play_sound(sndBeep, 10, false);
 	oSFX.beepSnd = true;
-	//Store the selected map sprite in a global variable for the HUD/scoreboard
-	global.selectedMapSprite = item;//Use the sprite you are displaying in the carousel
-	//global.selectedMapName = text;//Store the map name for text display if needed
-
-	switch(global.selectedMapSprite){
-		case 0:
-			//global.screenShake = true;
-			oHUD.playerTotalScore = 500;//Sets player score in scoreboard, not their money. May not be needed as it is already set in the oHUD object.
-			TransitionStart(rm_TM1, sqFadeOut, sqFadeIn);
-			break;
-		case 1:
-			//global.screenShake = true;
-			oHUD.playerTotalScore = 500;
-			TransitionStart(rm_TM2, sqFadeOut, sqFadeIn);
-			break;
-		case 2:
-			//global.screenShake = true;
-			oHUD.playerTotalScore = 500;
-			TransitionStart(rm_TM3, sqFadeOut, sqFadeIn);
-			break;
-		case 3:
-			//global.screenShake = true;
-			oHUD.playerTotalScore = 500;
-			TransitionStart(rm_TM4, sqFadeOut, sqFadeIn);
-			break;
-		case 4:
-			//global.screenShake = true;
-			oHUD.playerTotalScore = 500;
-			TransitionStart(rm_TM5, sqFadeOut, sqFadeIn);
-			break;
-		case 5:
-			//global.screenShake = true;
-			oHUD.playerTotalScore = 500;
-			TransitionStart(rm_TM6, sqFadeOut, sqFadeIn);
-			break;
-		case 6://Labyrinth
-			//global.screenShake = true;
-			oHUD.playerTotalScore = 500;
-			TransitionStart(rm_TM7, sqFadeOut, sqFadeIn);
-			break;
-		case 7:
-			//global.screenShake = true;
-			oHUD.playerTotalScore = 500;
-			TransitionStart(rm_TM8, sqFadeOut, sqFadeIn);
-			break;
-		case 8:
-			//global.screenShake = true;
-			oHUD.playerTotalScore = 500;
-			TransitionStart(rm_TM9, sqFadeOut, sqFadeIn);
-			break;
-		case 9:
-			//global.screenShake = true;
-			oHUD.playerTotalScore = 500;
-			TransitionStart(rm_TM10, sqFadeOut, sqFadeIn);
-			break;
-		case 10:
-			//global.screenShake = true;
-			oHUD.playerTotalScore = 500;
-			TransitionStart(rm_TM11, sqFadeOut, sqFadeIn);
-			break;
-		case 11:
-			//global.screenShake = true;
-			oHUD.playerTotalScore = 500;
-			TransitionStart(rm_TM12, sqFadeOut, sqFadeIn);
-			break;
-		case 12:
-			//global.screenShake = true;
-			oHUD.playerTotalScore = 500;
-			TransitionStart(rm_TM13, sqFadeOut, sqFadeIn);
-			break;
-		case 13:
-			//global.screenShake = true;
-			oHUD.playerTotalScore = 500;
-			TransitionStart(rm_TM14, sqFadeOut, sqFadeIn);
-			break;
-		case 14:
-			//global.screenShake = true;
-			oHUD.playerTotalScore = 500;
-			TransitionStart(rm_TM15, sqFadeOut, sqFadeIn);
-			break;
-		case 15:
-			//global.screenShake = true;
-			oHUD.playerTotalScore = 500;
-			TransitionStart(rm_TM16, sqFadeOut, sqFadeIn);
-			break;
-		case 16:
-			//global.screenShake = true;
-			oHUD.playerTotalScore = 500;
-			TransitionStart(rm_TM17, sqFadeOut, sqFadeIn);
-			break;
-		case 17:
-			//global.screenShake = true;
-			oHUD.playerTotalScore = 500;
-			TransitionStart(rm_TM18, sqFadeOut, sqFadeIn);
-			break;
-		case 18:
-			//global.screenShake = true;
-			oHUD.playerTotalScore = 500;
-			TransitionStart(rm_TM19, sqFadeOut, sqFadeIn);
-			break;
-		case 19:
-			//global.screenShake = true;
-			oHUD.playerTotalScore = 500;
-			TransitionStart(rm_TM20, sqFadeOut, sqFadeIn);
-			break;
-	}
+	global.selectedMapSprite = item;//Store the selected map for the HUD and scoreboard screens
+	oHUD.playerTotalScore = 500;//Reset the total score for the new match
+	TransitionStart(mapRooms[item], sqFadeOut, sqFadeIn);
 }
 
+//Go back to the previous menu page
 if(back_key){
-	//audio_play_sound(sndBeep, 10, false);
 	oSFX.beepSnd = true;
-	//instance_destroy();
-	//instance_create_layer(0, 0, "Instances", oPerkCarouselMenu);
-	//Return to perk select menu
 	instance_destroy();
-	var m = instance_create_layer(0, 0, "Instances", oMainMenu);
+	var m = instance_create_layer(0, 0, "Instances", oMainMenu);//Return to perk select menu
 	m.menu_level = 3;
 	m.pos = 0;
 }
