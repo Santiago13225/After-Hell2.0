@@ -28,7 +28,7 @@ var createObj   = argument5;*/
 			var ownsHardcore = false;
 			var ownsUltra    = false;
 			var slot         = -1;
-			var cnt          = array_length(global.PlayerWeapons);//get inventory size :contentReference[oaicite:0]{index=0}
+			var cnt          = array_length(global.PlayerWeapons);//get inventory size
 
 			for(var i = 0; i < cnt; i++){//manual loop to detect each variant 
 				var w = global.PlayerWeapons[i];
