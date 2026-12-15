@@ -24,6 +24,6 @@ sfxReady = false;//True once the sound effects audio group has loaded
 if(!variable_global_exists("matchPresetIndex")){
     global.matchPresetIndex = 0;
 }
-if(!variable_global_exists("matchPresets")){
+/*if(!variable_global_exists("matchPresets")){
     global.matchPresets = get_match_presets();//This must match your script name
-}
+}*/

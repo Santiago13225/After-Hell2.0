@@ -2,6 +2,63 @@
 The lists below are indexed by the values stored in global.selectedMapSprite, global.matchPresetIndex,
 global.perkIndex and global.perkIndex2. Keep them in the same order as the title menu's carousels.*/
 
+//Sets every perk (modifier) flag to false
+function reset_perks(){
+	global.firerate = false;
+	global.energyshield = false;
+	global.juggernaut = false;
+	global.speed = false;
+	global.reload = false;
+	global.luck = false;
+	global.magnet = false;
+	global.flakjacket = false;
+	global.instakill = false;
+	global.badluck = false;
+	global.slowreload = false;
+	global.lowspeed = false;
+	global.weakness = false;
+	global.nomedkit = false;
+	global.slowfirerate = false;
+}
+
+//Turns on the flags for one selected perk (the number is its index in global.PerkNames)
+function apply_perk(_perk){
+	switch(_perk){
+		case 1: global.firerate = true; break;
+		case 2: global.energyshield = true; break;
+		case 3: global.juggernaut = true; break;
+		case 4: global.speed = true; break;
+		case 5: global.reload = true; break;
+		case 6: global.luck = true; break;
+		case 7: global.magnet = true; break;
+		case 8: global.flakjacket = true; break;
+		case 9://Wild Card: all beneficial perks
+			global.firerate = true;
+			global.energyshield = true;
+			global.juggernaut = true;
+			global.speed = true;
+			global.reload = true;
+			global.luck = true;
+			global.magnet = true;
+			global.flakjacket = true;
+			break;
+		case 10://Last Stand: all detrimental perks
+			global.instakill = true;
+			global.badluck = true;
+			global.slowreload = true;
+			global.lowspeed = true;
+			global.slowfirerate = true;
+			break;
+		case 11: global.instakill = true; break;
+		case 12: global.badluck = true; break;
+		case 13: global.slowreload = true; break;
+		case 14: global.lowspeed = true; break;
+		case 15: global.weakness = true; break;
+		case 16: global.nomedkit = true; break;
+		case 17: global.slowfirerate = true; break;
+	}
+}
+
 //Map names (index = map icon frame)
 global.MapNames = [
 	"House", "Facility", "Temple", "Overlook", "Island",

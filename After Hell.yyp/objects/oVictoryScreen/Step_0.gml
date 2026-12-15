@@ -34,21 +34,7 @@ if(_accept_key){
 	clear_weapons();//Back to just the pistol (also resets the score pool)
 
 	//Reset perk globals. *Quitting from the pause menu or the game over screen doesn't reset the perk globals, and both work. Might want to do a leak check.
-	global.firerate = false;
-	global.energyshield = false;
-	global.juggernaut = false;
-	global.speed = false;
-	global.reload = false;
-	global.luck = false;
-	global.magnet = false;
-	global.flakjacket = false;
-	global.instakill = false;
-	global.badluck = false;
-	global.slowreload = false;
-	global.lowspeed = false;
-	global.weakness = false;
-	global.nomedkit = false;
-	global.slowfirerate = false;
+	//reset_perks();
 
 	//Remove the custom cursor sprite and hide the system cursor
 	cursor_sprite = -1;

@@ -25,8 +25,8 @@
   "nineSlice":null,
   "origin":4,
   "parent":{
-    "name":"Other",
-    "path":"folders/Other.yy",
+    "name":"Game Control",
+    "path":"folders/Game Control.yy",
   },
   "preMultiplyAlpha":false,
   "resourceType":"GMSprite",

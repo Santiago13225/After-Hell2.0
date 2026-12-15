@@ -9,8 +9,8 @@
   "name":"oAimCursor",
   "overriddenProperties":[],
   "parent":{
-    "name":"Other",
-    "path":"folders/Other.yy",
+    "name":"Game Control",
+    "path":"folders/Game Control.yy",
   },
   "parentObjectId":null,
   "persistent":false,

@@ -1,25 +1,14 @@
-///oTitleMenu Step Event
-/*This object represents the title menu object.*/
-//This event is responsible for handling title menu object behavior.
+///oMainMenu Step Event
+/*This object represents the main (title) menu.*/
+//This event is responsible for the input, the selectors, the volume controls and starting the game.
 
-//Get inputs
+//Keyboard input
 up_key = keyboard_check_pressed(vk_up) || keyboard_check_pressed(ord("W"));
 down_key = keyboard_check_pressed(vk_down) || keyboard_check_pressed(ord("S"));
-accept_key = keyboard_check_pressed(vk_space) || keyboard_check_pressed(vk_enter);
-back_key = keyboard_check_pressed(vk_backspace);
-
-// --- TRACK PERK 1 CHANGES AND RESET PERK 2 ---
-if(!variable_instance_exists(id, "perk_index_prev")) perk_index_prev = perk_index;
-
-if(perk_index != perk_index_prev){
-	perk_index2 = 0;//always reset Perk 2 to None
-	option[3,1] = "  Mod 2: " + perk_names[perk_index2] + "  ";//update text
-	perk_index_prev = perk_index;//store new Perk 1 value
-}
-
-//Get inputs for volume control
 left_key = keyboard_check_pressed(vk_left) || keyboard_check_pressed(ord("A"));
 right_key = keyboard_check_pressed(vk_right) || keyboard_check_pressed(ord("D"));
+accept_key = keyboard_check_pressed(vk_space) || keyboard_check_pressed(vk_enter);
+back_key = keyboard_check_pressed(vk_backspace);
 
 //Hold to scroll for keyboard
 var _kb_up = keyboard_check(vk_up) || keyboard_check(ord("W"));
@@ -48,11 +37,10 @@ if(kb_stick_delay <= 0){
 	}
 }
 
-//Controller inputs
+//Controller input
 var _gamePad = 0;
-var is_controller_connected = gamepad_is_connected(_gamePad);
 
-if(is_controller_connected){
+if(gamepad_is_connected(_gamePad)){
 	up_key |= gamepad_button_check_pressed(_gamePad, gp_padu);
 	down_key |= gamepad_button_check_pressed(_gamePad, gp_padd);
 	left_key |= gamepad_button_check_pressed(_gamePad, gp_padl);
@@ -86,52 +74,11 @@ if(is_controller_connected){
 			dpad_held = false;
 		}
 	}
-
-	/*// --- Analog stick support ---
-	var deadzone = 0.5;//tweak as needed (0.3–0.5 works well) - how far the stick must be pushed to count
-	var delay = 15;//steps before allowing another input - lower values make it more responsive, higher values slow it down to act like a button
-
-	//Initialize stick_delay if it doesn't exist
-	if(!variable_instance_exists(id, "stick_delay")) {
-		stick_delay = 0;
-	}
-
-	var lx = gamepad_axis_value(_gamePad, gp_axislh);//left stick X
-	var ly = gamepad_axis_value(_gamePad, gp_axislv);//left stick Y
 	
-	//Reduce delay each step
-	if(stick_delay > 0) stick_delay--;
-
-	//treat stick as a "press" when it crosses threshold
-	if(stick_delay <= 0) {
-		if(ly < -deadzone) {
-			up_key = true;
-			audio_play_sound(sndClick, 10, false);
-			stick_delay = delay;
-		}else if(ly > deadzone) {
-			down_key = true;
-			audio_play_sound(sndClick, 10, false);
-			stick_delay = delay;
-		}
-
-		if(lx < -deadzone) {
-			left_key = true;
-			audio_play_sound(sndClick, 10, false);
-			stick_delay = delay;
-		}else if(lx > deadzone) {
-			right_key = true;
-			audio_play_sound(sndClick, 10, false);
-			stick_delay = delay;
-		}
-	}*/
-	
-	//Stick settings
+	//Left stick settings with hold to scroll
 	var deadzone = 0.5;//threshold
 	var delay_initial = 15;//delay before repeat starts
 	var delay_repeat  = 6;//faster repeat after holding
-
-	if(!variable_instance_exists(id, "stick_delay")) stick_delay = 0;
-	if(!variable_instance_exists(id, "stick_held")) stick_held = false;
 
 	//Stick input
 	var lx = gamepad_axis_value(0, gp_axislh);
@@ -145,19 +92,15 @@ if(is_controller_connected){
 	if(stick_delay <= 0){
 		if(lx > deadzone){
 			right_key = true;
-			//audio_play_sound(sndClick, 10, false);
 			moved = true;
 		}else if(lx < -deadzone){
 			left_key = true;
-			//audio_play_sound(sndClick, 10, false);
 			moved = true;
 		}else if(ly > deadzone){
 			down_key = true;
-			//audio_play_sound(sndClick, 10, false);
 			moved = true;
 		}else if(ly < -deadzone){
 			up_key = true;
-			//audio_play_sound(sndClick, 10, false);
 			moved = true;
 		}
 
@@ -174,159 +117,94 @@ if(is_controller_connected){
 	}
 }
 
+//Decay the arrow animations over time
 arrowLeftAnim = max(arrowLeftAnim - 0.05, 0);
 arrowRightAnim = max(arrowRightAnim - 0.05, 0);
-
 arrowLeftAnim2 = max(arrowLeftAnim2 - 0.05, 0);
 arrowRightAnim2 = max(arrowRightAnim2 - 0.05, 0);
 
-//Adjust music volume
-if(menu_level == 6 && pos == 0){//Check if in the Settings menu and the first option (music)
-	var old_volume = global.musicvolume;
-
-    if(left_key){
-        global.musicvolume = max(0, global.musicvolume - 0.1);//Reduce volume by 10%
-		//option[6, 0] = "Music Volume: " + string_format(global.musicvolume * 100, 2, 0) + "%";
-		option[6, 0] = "Music Volume: " + string_format(global.musicvolume * 100, 2, 0) + "%";
-    }else if(right_key){
-        global.musicvolume = min(1, global.musicvolume + 0.1);//Increase volume by 10%
-		//option[6, 0] = "Music Volume: " + string_format(global.musicvolume * 100, 2, 0) + "%";
-		option[6, 0] = "Music Volume: " + string_format(global.musicvolume * 100, 2, 0) + "%";
-    }
-
-	if(global.musicvolume != old_volume){
-		//audio_play_sound(sndClick, 10, false);
-		oSFX.clickSnd = true;
-	}
-}
-//Adjust sound effects volume
-if(menu_level == 6 && pos == 1){//Check if in the Settings menu and the second option (sfx)
-	var old_sfx = global.sfxvolume;
+//Settings page: left and right change the volume of the highlighted row by 10%
+if(menu_level == 6 && pos <= 1){
+	var _old_vol = (pos == 0) ? global.musicvolume : global.sfxvolume;
+	var _new_vol = _old_vol;
 	
 	if(left_key){
-        global.sfxvolume = max(0, global.sfxvolume - 0.1);//Reduce volume by 10%
-		//option[6, 1] = "Sfx Volume: " + string_format(global.sfxvolume * 100, 2, 0) + "%";
-		option[6, 1] = "Sfx Volume: " + string_format(global.sfxvolume * 100, 2, 0) + "%";
-    }else if(right_key){
-        global.sfxvolume = min(1, global.sfxvolume + 0.1);//Increase volume by 10%
-		//option[6, 1] = "Sfx Volume: " + string_format(global.sfxvolume * 100, 2, 0) + "%";
-		option[6, 1] = "Sfx Volume: " + string_format(global.sfxvolume * 100, 2, 0) + "%";
-    }
+		_new_vol = max(0, _old_vol - 0.1);
+	}else if(right_key){
+		_new_vol = min(1, _old_vol + 0.1);
+	}
 	
-	if(global.sfxvolume != old_sfx){
-		//audio_play_sound(sndClick, 10, false);
+	if(_new_vol != _old_vol){
+		if(pos == 0){
+			global.musicvolume = _new_vol;
+		}else{
+			global.sfxvolume = _new_vol;
+		}
 		oSFX.clickSnd = true;
 	}
 }
 
-//Detect entering main menu
-if(!variable_instance_exists(id, "prev_menu_level")){
-    prev_menu_level = menu_level;
-}
-
+//Coming back to the title page puts the selections back to the defaults
 if(menu_level == 0 && prev_menu_level != 0){
-	//We just ENTERED the main menu, so reset everything
-	//Reset preset
-	global.matchPresetIndex = 0;
-	preset_index = 0;
-	option[2,0] = "  Mode: " + preset_names[preset_index] + "  ";
-	//Reset gimmicks
-	global.gimmickIndex = 0;
-	gimmick_index = 0;
-	option[2,1] = "  Map Features: " + gimmick_names[gimmick_index] + "  ";
-	//Reset perk 1
-	global.perkIndex = 0;
-	perk_index = 0;
-	option[3,0] = "  Mod 1: " + perk_names[perk_index] + "  ";
-	//Reset perk 2
-	global.perkIndex2 = 0;
-	perk_index2 = 0;
-	option[3,1] = "  Mod 2: " + perk_names[perk_index2] + "  ";
+	resetSelections();
 }
-
-//Update previous menu level
 prev_menu_level = menu_level;
 
-//Preset selection (Survival Mode preset page)
+//Survival Mode page: mode (first row)
 if(menu_level == 2 && pos == 0){
 	var old_index = preset_index;
 	if(left_key){
 		preset_index--;
 		arrowLeftAnim = 1;
-		if(preset_index < 0){
-			preset_index = array_length(preset_names) - 1;
-		}
 	}
 	if(right_key){
 		preset_index++;
 		arrowRightAnim = 1;
-		if(preset_index >= array_length(preset_names)){
-			preset_index = 0;
-		}
 	}
+	preset_index = (preset_index + array_length(preset_names)) mod array_length(preset_names);
 	if(preset_index != old_index){//ONLY play sound if something actually changed
-		//audio_play_sound(sndClick, 10, false);
 		oSFX.clickSnd = true;
 	}
-	option[2,0] = "  Mode: " + preset_names[preset_index] + "  ";
 }
 
-//Gimmick selection (Survival Mode preset page)
+//Survival Mode page: map features (second row)
 if(menu_level == 2 && pos == 1){
 	var old_index = gimmick_index;
 	if(left_key){
 		gimmick_index--;
 		arrowLeftAnim2 = 1;
-		if(gimmick_index < 0){
-			gimmick_index = array_length(gimmick_names) - 1;
-		}
 	}
 	if(right_key){
 		gimmick_index++;
 		arrowRightAnim2 = 1;
-		if(gimmick_index >= array_length(gimmick_names)){
-			gimmick_index = 0;
-		}
 	}
+	gimmick_index = (gimmick_index + array_length(gimmick_names)) mod array_length(gimmick_names);
+	
 	if(gimmick_index != old_index){//ONLY play sound if something actually changed
-		//audio_play_sound(sndClick, 10, false);
 		oSFX.clickSnd = true;
 	}
-	option[2,1] = "  Map Features: " + gimmick_names[gimmick_index] + "  ";
 }
 
+//Modifier page: Mod 1 (first row)
 if(menu_level == 3 && pos == 0){
 	var old_index = perk_index;
 	if(left_key){
 		perk_index--;
 		arrowLeftAnim = 1;
-		if(perk_index < 0){
-			perk_index = array_length(perk_names) - 1;
-		}
 	}
 	if(right_key){
 		perk_index++;
 		arrowRightAnim = 1;
-		if(perk_index >= array_length(perk_names)){
-			perk_index = 0;
-		}
 	}
+	perk_index = (perk_index + array_length(perk_names)) mod array_length(perk_names);
+	
 	if(perk_index != old_index){//ONLY play sound if something actually changed
-		//audio_play_sound(sndClick, 10, false);
+		perk_index2 = 0;//Mod 2 goes back to None whenever Mod 1 changes
 		oSFX.clickSnd = true;
 	}
-	option[3,0] = "  Mod 1: " + perk_names[perk_index] + "  ";
-	/*// --- Reset Perk 2 whenever Perk 1 changes ---
-	if(perk_index == 0){
-		//Perk 1 is "None" -> force Perk 2 to "None"
-		perk_index2 = 0;
-	}else if(perk_index2 == perk_index){
-		//Perk 2 is same as Perk 1 -> move it to "None"
-		perk_index2 = 0;
-	}
-	option[3,1] = "  Perk 2: " + perk_names[perk_index2] + "  ";*/
 }
 
+//Modifier page: Mod 2 (second row)
 if(menu_level == 3 && pos == 1){
 	var old_index = perk_index2;
 	if(perk_index != 0 && perk_index != 9){//Only allow changing if Perk 1 is NOT "None" or "Wild Card"
@@ -340,123 +218,56 @@ if(menu_level == 3 && pos == 1){
 			arrowRightAnim2 = 1;
 		}
 		if(dir != 0){
-			var start_index = perk_index2;
+			//Step in that direction until a perk that can go with Mod 1 is found (None always works)
 			repeat(array_length(perk_names)){
-				//Move ONE step in chosen direction
-				perk_index2 += dir;
-				//Wrap properly
-				if(perk_index2 < 0){
-					perk_index2 = array_length(perk_names) - 1;
-				}
-				if(perk_index2 >= array_length(perk_names)){
-					perk_index2 = 0;
-				}
-				//Skip duplicate
-				if(perk_index2 == perk_index){
+				perk_index2 = (perk_index2 + dir + array_length(perk_names)) mod array_length(perk_names);
+
+				if(perk_index2 == perk_index){//Skip duplicate
 					continue;
 				}
-				//Skip incompatible
-				if(array_contains(perk_incompatibility[perk_index], perk_index2)){
+				if(array_contains(perk_incompatibility[perk_index], perk_index2)){//Skip incompatible
 					continue;
 				}
-				//VALID perk found → stop
 				break;
 			}
 		}
-
-#region
-		/*if(left_key){
-			perk_index2--;
-			arrowLeftAnim2 = 1;
-			if(perk_index2 < 0){
-				perk_index2 = array_length(perk_names) - 1;
-			}
-			//Skip Perk 1
-			if(perk_index2 == perk_index){
-				perk_index2--;
-				if(perk_index2 < 0) perk_index2 = array_length(perk_names) - 1;
-			}
-		}
-		if(right_key){
-			perk_index2++;
-			arrowRightAnim2 = 1;
-			if(perk_index2 >= array_length(perk_names)){
-				perk_index2 = 0;
-			}
-			//Skip Perk 1
-			if(perk_index2 == perk_index){
-				perk_index2++;
-				if(perk_index2 >= array_length(perk_names)) perk_index2 = 0;
-			}
-		}*/
-#endregion
 	}else{
-		//Perk 1 is "None", Perk 2 must be "None"
-		perk_index2 = 0;
+		perk_index2 = 0;//If Perk 1 is "None", Perk 2 must be "None"
 	}
 
 	if(perk_index2 != old_index){//ONLY play sound if something actually changed
-		//audio_play_sound(sndClick, 10, false);
 		oSFX.clickSnd = true;
 	}
-
-	option[3,1] = "  Mod 2: " + perk_names[perk_index2] + "  ";
 }
 
-//Store number of options in current menu
+//Store the number of options on current page
 op_length = array_length(option[menu_level]);
 
 //Move through the menu
 var old_pos = pos;
-
 pos += down_key - up_key;
 
 if(pos != old_pos){
-    //audio_play_sound(sndClick, 10, false);
 	oSFX.clickSnd = true;
 }
-
 if(pos >= op_length){
 	pos = 0;
 }
 if(pos < 0){
-	pos = op_length-1;
+	pos = op_length - 1;
 }
 
-if(menu_level == 6){
-    if(oControllerIndicator.controller_count == 0){
-        //Lock to Keyboard
-        global.controllerMode = 0;
-        option[6, 2] = "Input: Keyboard and Mouse";
-    }else{
-        //Unlock - keep the toggleable text
-        if(global.controllerMode == 0){
-            option[6, 2] = "Input: Keyboard and Mouse";
-        }else{
-            option[6, 2] = "Input: Controller";
-        }
-    }
+//Settings page: the input option is locked to keyboard and mouse when no controller is connected
+if(menu_level == 6 && oControllerIndicator.controller_count == 0){
+	global.controllerMode = 0;
 }
 
+//Go back one page (Modifiers goes back to Survival Mode, the others to the title page)
 if(back_key && menu_level != 0){
-	var _prev = menu_level;//store previous menu
-
-	switch(menu_level){
-		case 1: menu_level = 0; break;
-		case 2: menu_level = 0; break;
-		case 3: menu_level = 2; break;
-		case 4: menu_level = 0; break;
-		case 5: menu_level = 0; break;
-		case 6: menu_level = 0; break;
-		case 7: menu_level = 0; break;
-	}
-
-	if(menu_level != _prev){//Only run if something actually changed
-		//audio_play_sound(sndBeep, 10, false);
-		oSFX.beepSnd = true;
-	}
-	pos = 0;//reset cursor position
-	op_length = array_length(option[menu_level]);// <-- ADD THIS LINE
+	oSFX.beepSnd = true;
+	menu_level = (menu_level == 3) ? 2 : 0;
+	pos = 0;
+	op_length = array_length(option[menu_level]);
 }
 
 //Using the options
@@ -467,62 +278,22 @@ if(accept_key){
 		//Main Menu
 		case 0:
 			switch(pos){
-				//Story Mode
+				//Tutorial
 				case 0:
-					//audio_play_sound(sndBeep, 10, false);
 					oSFX.beepSnd = true;
-					global.matchPresetIndex = 0;
-					global.gimmickIndex = 0;
-					//preset_index = 0;
-					global.perkIndex = 0;
-					global.perkIndex2 = 0;
-					//perk_index = 0;
-					global.firerate = false;
-					global.energyshield = false;
-					global.juggernaut = false;
-					global.speed = false;
-					global.reload = false;
-					global.luck = false;
-					global.magnet = false;
-					global.flakjacket = false;
-					global.instakill = false;
-					global.badluck = false;
-					global.slowreload = false;
-					global.lowspeed = false;
-					global.weakness = false;
-					global.nomedkit = false;
-					global.slowfirerate = false;
+					resetSelections();
+					reset_perks();
 					oHUD.playerTotalScore = 500;
-					//global.screenShake = true;
 					//TransitionStart(rm_Mission0, sqFadeOut, sqFadeIn);
 					TransitionStart(rm_TM0, sqFadeOut, sqFadeIn);
 					//menu_level = 1;
 					break;
 				//Survival Mode
 				case 1:
-					//Reset preset
-					global.matchPresetIndex = 0;
-					preset_index = 0;
-					option[2,0] = "  Mode: " + preset_names[preset_index] + "  ";
-					//Reset gimmicks
-					global.gimmickIndex = 0;
-					gimmick_index = 0;
-					option[2,1] = "  Map Features: " + gimmick_names[gimmick_index] + "  ";
-					//Reset perk 1
-					global.perkIndex = 0;
-					perk_index = 0;
-					option[3,0] = "  Mod 1: " + perk_names[perk_index] + "  ";
-					//Reset perk 2
-					global.perkIndex2 = 0;
-					perk_index2 = 0;
-					option[3,1] = "  Mod 2: " + perk_names[perk_index2] + "  ";
-					menu_level = 2;
-					//Instead of switching menu pages, destroy the title menu and create the carousel menu object.
-					//instance_destroy();
-					//instance_create_layer(0, 0, "Instances", oSettingsCarouselMenu);
-					//instance_create_layer(0, 0, "Instances", oPerkCarouselMenu);
+					resetSelections();
+					menu_level = 2;			
 					break;
-				//Multiplayer Mode
+				//Extras
 				case 2:
 					menu_level = 7;
 					break;
@@ -532,18 +303,14 @@ if(accept_key){
 					break;
 				//Reset Game	
 				case 4:
-					//audio_play_sound(sndBeep, 10, false);
 					oSFX.beepSnd = true;
-					//game_end();
-					//draw_set_font(global.font);
-					draw_text(16, 16, "Restarting game...");
 					game_restart();
 					break;
 			}
 			break;
 
-		//Story
-		case 1:
+		//Story - Unused
+		/*case 1:
 			switch(pos){
 				//Tutorial
 				case 0:
@@ -562,36 +329,29 @@ if(accept_key){
 					menu_level = 0;
 					break;
 			}
-			break;
+			break;*/
 
 		//Presets
 		case 2:
 			switch(pos){
 				//Preset option
 				case 0:
-					//audio_play_sound(sndBeep, 10, false);
 					oSFX.beepSnd = true;
-					pos = 1;
+					pos = 1;//Space moves down to the next row
 					break;
-					
 				//Gimmick option
 				case 1:
 					oSFX.beepSnd = true;
-					pos = 2;
+					pos = 2;//Space moves down to the next row
 					break;
-					
-				//Next, go to perk carousel menu or perk page
+				//Next page: store the mode and map features and go to perk page
 				case 2:
-					//Store selected preset
-					global.matchPresetIndex = preset_index;
+					global.matchPresetIndex = preset_index;//Store selected preset
 					global.gimmickIndex = gimmick_index;
 					menu_level = 3;
-					//instance_destroy();
-					//instance_create_layer(0, 0, "Instances", oPerkCarouselMenu);
 					break;
 				//Go Back to Main Menu
 				case 3:
-					//global.matchPresetIndex = 0;//reset preset
 					menu_level = 0;
 					break;
 			}
@@ -602,97 +362,22 @@ if(accept_key){
 			switch(pos){
 				//Perk option 1
 				case 0:
-					//audio_play_sound(sndBeep, 10, false);
 					oSFX.beepSnd = true;
 					pos = 1;
 					break;
 				//Perk option 2
 				case 1:
-					//audio_play_sound(sndBeep, 10, false);
 					oSFX.beepSnd = true;
 					pos = 2;
 					break;
-				//Next, go to map carousel menu
+				//Next page: store the modifiers, turn them on and go to the map carousel
 				case 2:
-					//audio_play_sound(sndBeep, 10, false);
 					oSFX.beepSnd = true;
 					//Store selected perks
 					global.perkIndex = perk_index;
 					global.perkIndex2 = perk_index2;
-					
-					//Apply perk effect 1(same as carousel)
-					switch(global.perkIndex){
-						case 0: break;
-						case 1: global.firerate = true; break;
-						case 2: global.energyshield = true; break;
-						case 3: global.juggernaut = true; break;
-						case 4: global.speed = true; break;
-						case 5: global.reload = true; break;
-						case 6: global.luck = true; break;
-						case 7: global.magnet = true; break;
-						case 8: global.flakjacket = true; break;
-						case 9:
-							global.firerate = true;
-							global.energyshield = true;
-							global.juggernaut = true;
-							global.speed = true;
-							global.reload = true;
-							global.luck = true;
-							global.magnet = true;
-							global.flakjacket = true;
-							break;
-						case 10:
-							global.instakill = true;
-							global.badluck = true;
-							global.slowreload = true;
-							global.lowspeed = true;
-							global.slowfirerate = true;
-							break;
-						case 11: global.instakill = true; break;
-						case 12: global.badluck = true; break;
-						case 13: global.slowreload = true; break;
-						case 14: global.lowspeed = true; break;
-						case 15: global.weakness = true; break;
-						case 16: global.nomedkit = true; break;
-						case 17: global.slowfirerate = true; break;
-					}
-					
-					//Apply perk effect 2(same as carousel)
-					switch(global.perkIndex2){
-						case 0: break;
-						case 1: global.firerate = true; break;
-						case 2: global.energyshield = true; break;
-						case 3: global.juggernaut = true; break;
-						case 4: global.speed = true; break;
-						case 5: global.reload = true; break;
-						case 6: global.luck = true; break;
-						case 7: global.magnet = true; break;
-						case 8: global.flakjacket = true; break;
-						case 9:
-							global.firerate = true;
-							global.energyshield = true;
-							global.juggernaut = true;
-							global.speed = true;
-							global.reload = true;
-							global.luck = true;
-							global.magnet = true;
-							global.flakjacket = true;
-							break;
-						case 10:
-							global.instakill = true;
-							global.badluck = true;
-							global.slowreload = true;
-							global.lowspeed = true;
-							global.slowfirerate = true;
-							break;
-						case 11: global.instakill = true; break;
-						case 12: global.badluck = true; break;
-						case 13: global.slowreload = true; break;
-						case 14: global.lowspeed = true; break;
-						case 15: global.weakness = true; break;
-						case 16: global.nomedkit = true; break;
-						case 17: global.slowfirerate = true; break;
-					}
+					apply_perk(global.perkIndex);
+					apply_perk(global.perkIndex2);
 
 					instance_destroy();
 					instance_create_layer(0, 0, "Instances", oCarouselMenu);
@@ -703,28 +388,24 @@ if(accept_key){
 					break;
 			}
 			break;
-	
-		case 4:
+		//Saved for multiplayer - Unused
+		/*case 4:
 			switch(pos){
 				//Museum
 				case 0:
 					TransitionStart(rm_TM9, sqFadeOut, sqFadeIn);
-					//TransitionStart(rm_Museum_Level1, sqFadeOut, sqFadeIn);
 					break;
 				//Water Station
 				case 1:
 					TransitionStart(rm_TM10, sqFadeOut, sqFadeIn);
-					//TransitionStart(rm_WaterStation_Level1, sqFadeOut, sqFadeIn);
 					break;
 				//City Block
 				case 2:
 					TransitionStart(rm_TM11, sqFadeOut, sqFadeIn);
-					//TransitionStart(rm_CityBlock_Level1, sqFadeOut, sqFadeIn);
 					break;
 				//Yard
 				case 3:
 					TransitionStart(rm_TM12, sqFadeOut, sqFadeIn);
-					//TransitionStart(rm_Yard_Level1, sqFadeOut, sqFadeIn);
 					break;
 				//Next Page
 				case 4:
@@ -739,14 +420,13 @@ if(accept_key){
 					menu_level = 0;
 					break;
 			}
-			break;
-			
-		case 5:
+			break;*/
+		//Saved for multiplayer - Unused
+		/*case 5:
 			switch(pos){
 				//Test Level
 				case 0:
 					TransitionStart(rm_TM20, sqFadeOut, sqFadeIn);
-					//TransitionStart(rm_Level1, sqFadeOut, sqFadeIn);
 					break;
 				//Previous Page
 				case 1:
@@ -757,108 +437,61 @@ if(accept_key){
 					menu_level = 0;
 					break;
 			}
-			break;
-	
+			break;*/
 		//Settings
 		case 6:
 			switch(pos){
 				//Music
 				case 0:
 					//Update the displayed volume percentage
-					option[6, 0] = "Music Volume: " + string_format(global.musicvolume * 100, 2, 0) + "%";
+					//option[6, 0] = "Music Volume: " + string_format(global.musicvolume * 100, 2, 0) + "%";
 					break;
 				//Sound Effects
 				case 1:
 					//Update the displayed volume percentage
-					option[6, 1] = "Sfx Volume: " + string_format(global.sfxvolume * 100, 2, 0) + "%";
+					//option[6, 1] = "Sfx Volume: " + string_format(global.sfxvolume * 100, 2, 0) + "%";
 					break;
 				//Controls
 				case 2:
 					//Controller option
-					if(oControllerIndicator.controller_count != 0) {//only allow toggle if unlocked
-						//audio_play_sound(sndBeep, 10, false);
+					if(oControllerIndicator.controller_count != 0){//only allow toggle if unlocked
 						oSFX.beepSnd = true;
-						if global.controllerMode == 0{
-							option[6, 2] = "Input: Controller";
-							global.controllerMode = 1;
-						}else{
-							option[6, 2] = "Input: Keyboard and Mouse";
-							global.controllerMode = 0;
-						}
+						global.controllerMode = (global.controllerMode == 0) ? 1 : 0;
 					}else{
 						audio_play_sound(sndCancel, 10, false);
 					}
 					break;
+				//Screen Shake
 				case 3:
-					if(global.screenShake == true){
-						//audio_play_sound(sndBeep, 10, false);
-						oSFX.beepSnd = true;
-						option[6, 3] = "Screen Shake: Off";
-						global.screenShake = false;
-					}else{
-						//audio_play_sound(sndBeep, 10, false);
-						oSFX.beepSnd = true;
-						option[6, 3] = "Screen Shake: On";
-						global.screenShake = true;
-					}
-					break;
-				case 4://was case 3 before
-					menu_level = 0;
+					oSFX.beepSnd = true;
+					global.screenShake = !global.screenShake;
 					break;
 				//Back
-				/*case 3:
-					menu_level = 0;
-					break;*/
-			}
-			break;
-			
-		//Extras
-		case 7:
-			switch(pos){
-				//YouTube
-				case 0:
-					//audio_play_sound(sndBeep, 10, false);
-					oSFX.beepSnd = true;
-					url_open("https://youtube.com/@centillioneons4223?si=NdM79kEtwOOrm_ma");
-					break;
-				//Discord
-				case 1:
-					//audio_play_sound(sndBeep, 10, false);
-					oSFX.beepSnd = true;
-					url_open("https://discord.gg/M7KNv2xtGq");
-					break;
-				//Peyton Burnham
-				case 2:
-					//audio_play_sound(sndBeep, 10, false);
-					oSFX.beepSnd = true;
-					url_open("https://youtube.com/@peytonburnham4316?si=p9hPxJ4nZXdwINIe");
-					break;
-				//Vorpal Lance Music
-				case 3:
-					//audio_play_sound(sndBeep, 10, false);
-					oSFX.beepSnd = true;
-					url_open("https://youtube.com/@VorpalLanceMusic?si=eE-hTWMeYtK5lDDr");
-					break;
-				//Chris Jay
 				case 4:
-					//audio_play_sound(sndBeep, 10, false);
-					oSFX.beepSnd = true;
-					url_open("https://soundbetter.com/profiles/386761-chris-jay");
-					break;
-				//Main Menu
-				case 5:
 					menu_level = 0;
 					break;
 			}
 			break;
 
+		//Extras
+		case 7:
+			if(pos < array_length(extras)){
+				oSFX.beepSnd = true;
+				url_open(extras[pos][1]);
+			}else{
+				menu_level = 0;//Back
+			}
+			break;
 	}
-	//Set position back
+
+	//A new page was opened: beep and put the cursor back at the top
 	if(_sml != menu_level){
-		//audio_play_sound(sndBeep, 10, false);//play confirm sound ONLY if page changed
 		oSFX.beepSnd = true;
 		pos = 0;
 	}
 	//Correct option length
 	op_length = array_length(option[menu_level]);
 }
+
+//Update the text of the rows that show a value
+refreshText();
