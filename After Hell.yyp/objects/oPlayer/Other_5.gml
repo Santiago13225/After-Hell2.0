@@ -1,5 +1,5 @@
 ///oPlayer Room End Event
-/*This object represens the player object.*/
-//This event is responsible for handling player object room end behavior.
+/*This object represents the player.*/
+//This event is responsible for stopping the audio when the player leaves the room.
 
-audio_pause_all();
+audio_stop_all();

@@ -34,6 +34,7 @@ sfxList = [
 	["wrongSnd", sndWrong, 4],
 	["buySnd", sndBuy, 10],
 	["brokeSnd", sndNoMoney, 10],
+	["cantAffordSnd", sndBroke, 10],
 	["stopSnd", sndSlotStop, 6],
 	["warningSnd", sndWarning, 6],
 	["lightningStrikeSnd", sndLightningStrike, 8],

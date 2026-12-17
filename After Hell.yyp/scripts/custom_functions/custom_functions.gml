@@ -279,8 +279,8 @@ function reset_wave_variables(){
     global.currentWave = 1;
 
     //Enemy limit for the first wave
-    global.activeEnemyMax = 7;      // <-- change if your wave 1 starts at a different number
-    //global.maxActiveEnemyMax = 100; // <-- only if you use this cap
+    global.activeEnemyMax = 7;//<-- change if you want wave 1 to start at a different number
+    //global.maxActiveEnemyMax = 100;//<-- only if you use this cap
 
     //Wave tracking
     global.zombiesKilledThisWave = 0;
@@ -290,4 +290,18 @@ function reset_wave_variables(){
     //Wave state
     global.waveInProgress = false;
     global.timeSinceLastWave = 0;
+}
+
+/// @function spend_points(_cost)
+/// @description Takes _cost points from the player's score and returns true if they can afford it.
+/// If they can't, plays the "broke" sounds and returns false. The caller plays the buy sound and closes the textbox.
+function spend_points(_cost){
+	if(oHUD.playerScore >= _cost){
+		oHUD.playerScore -= _cost;
+		return true;
+	}
+
+	oSFX.brokeSnd = true;
+	oSFX.cantAffordSnd = true;
+	return false;
 }

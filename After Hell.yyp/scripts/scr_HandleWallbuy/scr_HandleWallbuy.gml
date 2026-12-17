@@ -25,8 +25,7 @@ function scr_HandleWallbuy(_cost, _ammoAdd, _baseWeapon,  _hardcoreWeapon, _ultr
 			//A new weapon costs the full price, an ammo refill costs half
 			var _price = (_slot == -1) ? _cost : ceil(_cost * 0.5);
 
-			if(oHUD.playerScore >= _price){
-				oHUD.playerScore -= _price;
+			if(spend_points(_price)){
 				oSFX.buySnd = true;
 				
 				if(_slot == -1){
@@ -34,8 +33,6 @@ function scr_HandleWallbuy(_cost, _ammoAdd, _baseWeapon,  _hardcoreWeapon, _ultr
 				}else{
 					global.PlayerReserve[_slot] += _ammoAdd;//Top up the reserve ammo
 				}
-			}else{
-				oSFX.brokeSnd = true;
 			}
 			//Close the prompt
 			instance_destroy(oTextbox);

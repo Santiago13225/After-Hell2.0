@@ -1,15 +1,14 @@
 ///oPlayer Step Event
-/*This object represents the player object.*/
-//This event is responsible for handling player object behavior.
+/*This object represents the player.*/
+//This event is responsible for the player's input, menus, movement, aiming, weapons, shops and death.
 
 //if(pause_lock_timer > 0) pause_lock_timer--;
 
 //Get inputs
-#region
-rightKey = global.rightKey;
-leftKey = global.leftKey;
-upKey = global.upKey;
-downKey = global.downKey;
+//rightKey = global.rightKey;
+//leftKey = global.leftKey;
+//upKey = global.upKey;
+//downKey = global.downKey;
 shootKey = global.shootKey;
 swapKeyPressed = global.swapKeyPressed;
 upSwapKeyPressed = global.upSwapKeyPressed;
@@ -18,197 +17,81 @@ reloadKeyPressed = global.reloadKeyPressed && !instance_exists(oTextbox);
 startKeyPressed = global.startKeyPressed;
 selectKeyPressed = global.selectKeyPressed;
 
-#endregion
-/*
-if global.rightKeyPressed == true{
-	x += 20;
-}*/
-/*
-hspd = walking_speed*(keys[KEY_RIGHT]-keys[KEY_LEFT]);
-x += hspd;
-*/
-//Pause menu
-if(startKeyPressed){//if the start key is pressed
+//Pause menu (*cannot use while the scoreboard, the victory screen or the full map is open)
+if(startKeyPressed && !instance_exists(oScoreboard) && !instance_exists(oVictoryScreen) && !oMinimap.show_full_map){
 //if(startKeyPressed && pause_lock_timer <= 0){//if the start key is pressed and pause lock timer is less than or equal to 0.
-	if(!instance_exists(oScoreboard) && !oMinimap.show_full_map && !instance_exists(oVictoryScreen)){//if not the case that the scoreboard object exists and not the case that the map has been expanded
-		if(!instance_exists(oPauseMenu)){//if not the case that the pause menu already exists
-			oSFX.beepSnd = true;
-			instance_create_depth(0, 0, 0, oPauseMenu);//create a pause menu
-			global.dialog_active = instance_exists(oPauseMenu) || instance_exists(oScoreboard) || oMinimap.show_full_map;
-		}else{
-			oSFX.beepSnd = true;
-			instance_destroy(oPauseMenu);
-			global.dialog_active = instance_exists(oPauseMenu) || instance_exists(oScoreboard) || oMinimap.show_full_map;
-		}
+	oSFX.beepSnd = true;
+	
+	if(!instance_exists(oPauseMenu)){//if not the case that the pause menu already exists
+		instance_create_depth(0, 0, 0, oPauseMenu);//create a pause menu
+	}else{
+		instance_destroy(oPauseMenu);
 	}
+
+	global.dialog_active = instance_exists(oPauseMenu) || instance_exists(oScoreboard) || oMinimap.show_full_map;
 }/*else if(startKeyPressed && pause_lock_timer > 0){//else if the start key is pressed and pause lock timer is greater than 0.
 	audio_play_sound(sndCancel, 8, false);//play the cancel sound effect
 }*/
 
-if(selectKeyPressed){//if the select key is pressed
-	if(!instance_exists(oPauseMenu) && !oMinimap.show_full_map && !instance_exists(oVictoryScreen)){//if not the case that the pause menu exists and not the case that the map has been expanded
-		if(!instance_exists(oScoreboard)){//if not the case that the scoreboard already exists
-			//global.dialog_active = true;//Disable silhouette drawing.
-			//audio_play_sound(sndBeep, 8, false);//beep
-			oSFX.beepSnd = true;
-			instance_create_depth(0, 0, 0, oScoreboard);//create scoreboard
-			global.dialog_active = instance_exists(oPauseMenu) || instance_exists(oScoreboard) || oMinimap.show_full_map;
-		}else{//else if the scoreboard does exist
-			//global.dialog_active = false;//Enable silhouette drawing.
-			//audio_play_sound(sndBeep, 8, false);//beep
-			oSFX.beepSnd = true;
-			instance_destroy(oScoreboard);//destroy the scoreboard
-			global.dialog_active = instance_exists(oPauseMenu) || instance_exists(oScoreboard) || oMinimap.show_full_map;
-		}
+//Scoreboard (*cannot use while the pause menu, the victory screen or the full map is open)
+if(selectKeyPressed && !instance_exists(oPauseMenu) && !instance_exists(oVictoryScreen) && !oMinimap.show_full_map){
+	oSFX.beepSnd = true;
+	
+	if(!instance_exists(oScoreboard)){//if not the case that the scoreboard already exists
+		instance_create_depth(0, 0, 0, oScoreboard);//create scoreboard
+	}else{//else if the scoreboard does exist
+		instance_destroy(oScoreboard);//destroy the scoreboard
 	}
+	
+	global.dialog_active = instance_exists(oPauseMenu) || instance_exists(oScoreboard) || oMinimap.show_full_map;
 }
 
-/*if(instance_exists(oInvisibleSpawner2)){
-	if(global.enemyKillCount == oInvisibleSpawner2.maxTotalEnemies){
-		//audio_pause_all();
-		//audio_pause_sound(sndTestLevelTheme);
-		//audio_pause_sound(global.MUSIC);
-		if audio_is_playing(sndTutorialTheme){
-			audio_pause_sound(sndTutorialTheme);
-		}
-		if audio_is_playing(sndTestLevelTheme){
-			audio_pause_sound(sndTestLevelTheme);
-		} 
-		if audio_is_playing(sndHouseTheme1){
-			audio_pause_sound(sndHouseTheme1);
-		}
-		if audio_is_playing(sndFacilityTheme1){
-			audio_pause_sound(sndFacilityTheme1);
-		}
-		if audio_is_playing(sndTempleTheme1){
-			audio_pause_sound(sndTempleTheme1);
-		}
-		if audio_is_playing(sndOverlookTheme1){
-			audio_pause_sound(sndOverlookTheme1);
-		}
-		if audio_is_playing(sndIslandTheme){
-			audio_pause_sound(sndIslandTheme);
-		}
-		if audio_is_playing(sndCasinoTheme){
-			audio_pause_sound(sndCasinoTheme);
-		}
-		if audio_is_playing(sndLabyrinthTheme){
-			audio_pause_sound(sndLabyrinthTheme);
-		}
-		if audio_is_playing(sndGraveyardTheme){
-			audio_pause_sound(sndGraveyardTheme);
-		}
-		if audio_is_playing(sndMuseumTheme){
-			audio_pause_sound(sndMuseumTheme);
-		}
-		if audio_is_playing(sndWaterStationTheme1){
-			audio_pause_sound(sndWaterStationTheme1);
-		}
-		if audio_is_playing(sndCityBlockTheme){
-			audio_pause_sound(sndCityBlockTheme);
-		}
-		if audio_is_playing(sndYardTheme){
-			audio_pause_sound(sndYardTheme);
-		}
-		if audio_is_playing(sndSupermarketTheme){
-			audio_pause_sound(sndSupermarketTheme);
-		}
-		if audio_is_playing(sndSubwayStationTheme){
-			audio_pause_sound(sndSubwayStationTheme);
-		}
-		if audio_is_playing(sndGasStationTheme){
-			audio_pause_sound(sndGasStationTheme);
-		}
-		if audio_is_playing(sndCathedralTheme){
-			audio_pause_sound(sndCathedralTheme);
-		}
-		if audio_is_playing(sndVoidTheme){
-			audio_pause_sound(sndVoidTheme);
-		}
-		if audio_is_playing(sndCloudwalkTheme){
-			audio_pause_sound(sndCloudwalkTheme);
-		}
-		if audio_is_playing(sndInfernoTheme){
-			audio_pause_sound(sndInfernoTheme);
-		}
-		//else {
-		//	audio_pause_sound(sndFacilityTheme1);
-		//}
-		//audio_play_sound(sndLaugh, 8, false);
-		//instance_create_depth(0, 0, 0, oVictoryScreen);
-		//audio_play_sound(sndVictory, 8, false);//earrape
-		//oSFX.winSnd = true;
-	}
-}*/
-
-//Update visuals for room warping
-if(instance_exists(oWarp)){
-	//global.dialog_active = true;//Disable silhouette drawing.
-	//image_index = 0;//force image index to be 0 if we wanted to
+if(instance_exists(oWarp)){//While warping to another room, keep facing the same way
 	sprite_index = sprite[face];
 	aimDir = face * 90;
 	centerY = y + centerYOffset;
 }
 
-//Pause self
-if(screen_pause()){
+if(screen_pause()){//Pause self (*also exits while the pause menu is open)
 	exit;
 }
 
 //Player movement
-#region
-//Get the direction
-//var _horizKey = rightKey - leftKey;
-var _horizKey = global.xaxisLeft;
-//var _vertKey = downKey - upKey;
+var _horizKey = global.xaxisLeft;//Get the direction
 var _vertKey = global.yaxisLeft;
 moveDir = point_direction(0, 0, _horizKey, _vertKey);
 
-var _spd = 0;
-var _inputLevel = point_distance(0, 0, _horizKey, _vertKey);
-_inputLevel = clamp(_inputLevel, 0, 1);
+var _inputLevel = clamp(point_distance(0, 0, _horizKey, _vertKey), 0, 1);
 
-//Apply speed perk boost here
+//Modifiers change the movement speed
 var _moveSpd = moveSpd;
 if(global.speed){
-    _moveSpd *= 1.25;//Boost amount (adjust if needed)
+    _moveSpd *= 1.25;//Boost amount (*adjust if needed)
 }else if(global.lowspeed){
 	_moveSpd *= 0.75;
 }
 
-_spd = _moveSpd * _inputLevel;
+var _spd = _moveSpd * _inputLevel;
 
-//Certain objects slow the player
-//if(place_meeting(x, y, oColdFog) || place_meeting(x, y, oToxicGas) || place_meeting(x, y, oCrab)){
+//Cold fog and toxic gas slow the player
 if(place_meeting(x, y, oColdFog) || place_meeting(x, y, oToxicGas)){
 	_spd *= 0.5;//50% movement speed
 }
 
-/*if(keyboard_check_pressed(ord("H"))){
-	if(state == movementState){
-		state = slidingState;
-	}else{
-		state = movementState;
-	}
-}*/
-
-//get info for each state
-//movement state (full player control)
+//Movement state (*full player control)
 if(state == movementState){
-	//set the qualities of the state
 	movementControl = true;
 	//autoSpriteControl = true;
 	animate = true;
-	
-	//state swapping
+
+	//Start sliding when moving on ice
 	if(place_meeting(x, y, oIceGround) && (xspd != 0 || yspd != 0)){
 		state = slidingState;
 	}
 }
 
-//sliding state
+//Sliding state (*no control until stopped or off the ice)
 if(state == slidingState){
-	//set the qualities of the state
 	movementControl = false;
 	//autoSpriteControl = false;
 	animate = false;
@@ -219,13 +102,12 @@ if(state == slidingState){
 	}
 }
 
-//get xspd and yspd based on button inputs
+//Get xspd and yspd from the button inputs
 if(movementControl == true){
 	xspd = lengthdir_x(_spd, moveDir);
 	yspd = lengthdir_y(_spd, moveDir);
 }
 
-//Collision
 //diagonal ice collision
 /*if(xspd != 0 && yspd != 0){//If statement used to check diagonal movement.
 	if(place_meeting(x + xspd, y, oIceGround)){
@@ -236,6 +118,7 @@ if(movementControl == true){
 	}
 }*/
 
+//Wall collision
 if(place_meeting(x + xspd, y, oWall)){
 	var _pixelCheck = sign(xspd);
 	while(!place_meeting(x + _pixelCheck, y, oWall)){
@@ -252,7 +135,7 @@ if(place_meeting(x + xspd, y + yspd, oWall)){
 	yspd = 0;
 }
 
-//Move the player(*before sliding tutorial)
+//Move the player
 x += xspd;
 y += yspd;
 
@@ -266,177 +149,89 @@ if(abs(windForceY) < 0.1) windForceY = 0;*/
 
 //Depth
 depth = -bbox_bottom;
-#endregion
 
 //Get damage
 //get_damage(oDamagePlayer, true);
 
-//or
-
 //Get damage
 if(get_damage(oDamagePlayer, true)){
-	if(place_meeting(x, y, oEnemyParent)){
-		//Play a sound effect
-		//audio_play_sound(sndHit, 8, false);
-		oSFX.playerhitSnd = true;
-	}else if(place_meeting(x, y, oEnemyBullet)){
-		//Play a sound effect
-		oSFX.playerhitSnd = true;
-	}else if(place_meeting(x, y, oCrab)){
-		//Play a sound effect
-		oSFX.playerhitSnd = true;
+	if(place_meeting(x, y, oEnemyParent) || place_meeting(x, y, oEnemyBullet) || place_meeting(x, y, oCrab)){
+		oSFX.playerhitSnd = true;//Play a sound effect
 	}
-	
-	//Hit screen
-	instance_create_depth(0, 0, 0, oHitScreen);
-	
-	//Screen pause
-	//create_screen_pause(25);
-	
-	//Shake the screen
-	if(global.screenShake){
+
+	instance_create_depth(0, 0, 0, oHitScreen);//Hit screen
+
+	//create_screen_pause(25);//Screen pause
+
+	if(global.screenShake){//Shake the screen
 		screen_shake();
 	}
 }
-/*
-//Heal
-if place_meeting(x, y, oMedkit){
-	//Heal the player
-	instance_create_depth(x, y, -10000, oHealEffect);
-	//Play a sound effect
-	//audio_play_sound(sndPickup, 8, false);
-	//oSFX.pickupSnd = true;
-	
-	//Destroy self
-	//instance_destroy();
-}*/
 
-//Sprite control
-#region
-//Player aiming
-centerY = y + centerYOffset;//Set in step event
-//Aim
+//Aiming and sprite control
+centerY = y + centerYOffset;//Player aiming
+
 //Keyboard and Mouse
 if(global.controllerMode == 0){
 	aimDir = point_direction(x, centerY, mouse_x, mouse_y);
 }
 
-//Controller
+//Controller (*keeps the last direction when the stick is released)
 if(global.controllerMode == 1){
 	if(global.xaxisRight != 0 || global.yaxisRight != 0){
 		aimDir = point_direction(0, 0, global.xaxisRight, global.yaxisRight);
 	}
 }
 
-	//Make sure the player is facing the correct direction
-	//if(autoSpriteControl == true){
-		face = round(aimDir/90);
-	//}
-	if(face == 4){
-		face = 0;
-	}
-
-	//Animate
-	if(animate == true){
-		image_speed = 1;
-		if(xspd == 0 && yspd == 0){
-			image_index = 0;
-		}
-	}else{
-		image_speed = 0;
-	}
-
-	//Set the player sprite
-	mask_index = sprite[3];
-	sprite_index = sprite[face];
-#endregion
-
-//Weapon swapping
-#region
-//var _playerWeapons = global.PlayerWeapons;
-
-//Cycle through weapons
-if(swapKeyPressed){//same as upswap key
-	//Change the selection and wrap around
-	if(array_length(_playerWeapons) > 1){
-		audio_stop_sound(weapon.reloadSound);//stop reload sound on switch
-		//audio_play_sound(sndCock, 8, false);//Play a sound effect
-		oSFX.cockSnd = true;
-		//Cancel reload only when actually switching weapons
-		isReloading = false;
-		reloadTimer = 0;
-	}/*else{
-		audio_play_sound(sndBeep, 8, false);//Play a sound effect
-	}*/
-	selectedWeapon++;
-	if(selectedWeapon >= array_length(_playerWeapons)){
-		selectedWeapon = 0;	
-	}
-	//Cancel reload on weapon switch
-	//isReloading = false;
-	//reloadTimer = 0;
-	//Set the new weapon
-	//weapon = _playerWeapons[selectedWeapon];//optimal
+//Make sure the player is facing the correct aiming direction
+//if(autoSpriteControl == true){
+face = round(aimDir / 90);
+//}
+if(face == 4){
+	face = 0;
 }
 
-//Cycle through weapons
-if(upSwapKeyPressed){
-	//Change the selection and wrap around
-	if(array_length(_playerWeapons) > 1){
-		audio_stop_sound(weapon.reloadSound);//stop reload sound on switch
-		//audio_play_sound(sndCock, 8, false);//Play a sound effect
-		oSFX.cockSnd = true;
-		//Cancel reload only when actually switching weapons
-		isReloading = false;
-		reloadTimer = 0;
-	}/*else{
-		audio_play_sound(sndBeep, 8, false);//Play a sound effect
-	}*/
-	selectedWeapon++;
-	if(selectedWeapon >= array_length(_playerWeapons)){
-		selectedWeapon = 0;	
+//Animate
+if(animate == true){
+	image_speed = 1;
+	if(xspd == 0 && yspd == 0){
+		image_index = 0;
 	}
-	//Cancel reload on weapon switch
-	//isReloading = false;
-	//reloadTimer = 0;
-	//Set the new weapon
-	//weapon = _playerWeapons[selectedWeapon];//optimal
+}else{
+	image_speed = 0;
 }
 
-//Cycle through weapons
+//Set the player sprite
+sprite_index = sprite[face];
+
+//Weapon swapping (*the swap and up-swap keys go forward, the down-swap key goes back)
+var _swapDir = 0;
+if(swapKeyPressed || upSwapKeyPressed){
+	_swapDir++;
+}
 if(downSwapKeyPressed){
-	//Change the selection and wrap around
-	if(array_length(_playerWeapons) > 1){
-		audio_stop_sound(weapon.reloadSound);//stop reload sound on switch
-		//audio_play_sound(sndCock, 8, false);//Play a sound effect
-		oSFX.cockSnd = true;
-		//Cancel reload only when actually switching weapons
-		isReloading = false;
-		reloadTimer = 0;
-	}/*else{
-		audio_play_sound(sndBeep, 8, false);//Play a sound effect
-	}*/
-	selectedWeapon--;
-	if(selectedWeapon < 0){
-		selectedWeapon = array_length(_playerWeapons) - 1;	
-	}
-	//Cancel reload on weapon switch
-	//isReloading = false;
-	//reloadTimer = 0;
-	//Set the new weapon
-	//weapon = _playerWeapons[selectedWeapon];//optimal
+	_swapDir--;
 }
 
-//Set the new weapon
-weapon = _playerWeapons[selectedWeapon];//For manual weapon pickup but less optimal as code is being run more often here
-#endregion
+var _weaponCount = array_length(global.PlayerWeapons);
+
+if(_swapDir != 0 && _weaponCount > 1){
+	audio_stop_sound(weapon.reloadSound);//stop reload sound on switch
+	oSFX.cockSnd = true;
+	
+	//Switching weapons cancels the reload
+	isReloading = false;
+	reloadTimer = 0;
+
+	selectedWeapon = (selectedWeapon + _swapDir + _weaponCount) mod _weaponCount;
+}
+
+weapon = global.PlayerWeapons[selectedWeapon];//Set the new weapon
 
 //Reload timer
 if(isReloading){
-	/*if(!audio_is_playing(sndReload)){
-		audio_play_sound(sndReload, 8, false);
-	}*/
 	reloadTimer--;
+
 	if(reloadTimer <= 0){
 		isReloading = false;
 		reloadTimer = 0;
@@ -444,164 +239,104 @@ if(isReloading){
 		//Calculate how many rounds to load
 		var _magSize = weapon.magSize;
 		var _reserve = global.PlayerReserve[selectedWeapon];
-		var _currentMag = global.PlayerMag[selectedWeapon];
-		var _needed = _magSize - _currentMag;//how many rounds needed to fill mag
+		var _needed = _magSize - global.PlayerMag[selectedWeapon];//how many rounds needed to fill mag
 
-		if(_reserve == -1){
-			//Unlimited reserve (pistol) - just fill the mag
-			//audio_play_sound(sndReload, 8, false);
+		if(_reserve == -1){//Unlimited reserve (*pistol) - just fill the mag
 			global.PlayerMag[selectedWeapon] = _magSize;
-		}else{
-			//Limited reserve
-			if(_reserve >= _needed){
-				//Enough in reserve to fill mag
-				//audio_play_sound(sndReload, 8, false);
-				global.PlayerMag[selectedWeapon] = _magSize;
-				global.PlayerReserve[selectedWeapon] -= _needed;
-			}else{
-				//Not enough to fill mag, use whatever is left
-				//audio_play_sound(sndReload, 8, false);
-				global.PlayerMag[selectedWeapon] += _reserve;
-				global.PlayerReserve[selectedWeapon] = 0;
-			}
+		}else if(_reserve >= _needed){//If there is enough in the reserve to fill mag
+			global.PlayerMag[selectedWeapon] = _magSize;
+			global.PlayerReserve[selectedWeapon] -= _needed;
+		}else{//Not enough to fill mag, use whatever is left
+			global.PlayerMag[selectedWeapon] += _reserve;
+			global.PlayerReserve[selectedWeapon] = 0;
 		}
 	}
 }
 
-//Auto reload if mag is empty and reserve has ammo
+//Auto reload if the mag is empty and reserve has ammo
 if(!isReloading && global.PlayerMag[selectedWeapon] <= 0){
-	var _reserve = global.PlayerReserve[selectedWeapon];
-	if(_reserve > 0 || _reserve == -1){
-		isReloading = true;
-		var reloadTime = weapon.reloadTime;
-		if(global.reload){
-			reloadTime = ceil(reloadTime * 0.75);
-		}else if(global.slowreload){
-			reloadTime = ceil(reloadTime * 1.25);
-		}
-		reloadTimer = reloadTime;
-		audio_play_sound(weapon.reloadSound, 8, false);
+	var _autoReserve = global.PlayerReserve[selectedWeapon];
+
+	if(_autoReserve > 0 || _autoReserve == -1){
+		startReload();
 	}
 }
 
-//Shoot the weapon
+//Shooting
 if(shootTimer > 0){
 	shootTimer--;
 }
 
-//if(shootKey && shootTimer <= 0 && (global.PlayerAmmo[selectedWeapon] > 0 || weapon == global.WeaponList.pistol)){//old ammo system
-if(shootKey && shootTimer <= 0 && !isReloading && global.PlayerMag[selectedWeapon] > 0){
-	//Subtract ammo from magazine
-	if(weapon != global.WeaponList.pistol && weapon != global.WeaponList.hpistol && weapon != global.WeaponList.upistol){
+if(shootKey && shootTimer <= 0 && !isReloading){
+	if(global.PlayerMag[selectedWeapon] > 0){
+		//Use a round
 		global.PlayerMag[selectedWeapon]--;
-	}else{
-		//Pistol uses mag but has unlimited reserve
-		global.PlayerMag[selectedWeapon]--;
-	}
-	//Reset the timer
-	//shootTimer = shootCooldown;
-	//shootTimer = weapon.cooldown;//Old code
-	//Modify cooldown if perk is active
-	var modifiedCooldown = weapon.cooldown;
-	if(global.firerate){
-		modifiedCooldown = max(1, round(weapon.cooldown * 0.75));//25% faster shooting
-	}else if(global.slowfirerate){
-		modifiedCooldown = max(1, round(weapon.cooldown * 1.25));//25% slower shooting
-	}
-	//Reset the timer
-	shootTimer = modifiedCooldown;
-	//Shooting
-	//Create the bullet
-	var _xOffset = lengthdir_x(weapon.length + weaponOffsetDist, aimDir);
-	var _yOffset = lengthdir_y(weapon.length + weaponOffsetDist, aimDir);
-	var _spread = weapon.spread;
-	var _spreadDiv = _spread / max(weapon.bulletNum - 1, 1);
-	var _weaponTipX = x + _xOffset;
-	var _weaponTipY = centerY + _yOffset; 
-	//Create weapon flash
-	create_animated_vfx(sShootFlash, _weaponTipX, _weaponTipY, depth - 10, aimDir);
-	//Play a sound effect
-	//audio_play_sound(snd8BitExplosion1, 8, false);
-	if(weapon == global.WeaponList.pistol || weapon == global.WeaponList.hpistol || weapon == global.WeaponList.upistol){
-		//audio_play_sound(sndShot, 6, false);
-		oSFX.pistolSnd = true;
-	}else if(weapon == global.WeaponList.raygun || weapon == global.WeaponList.hraygun || weapon == global.WeaponList.uraygun){
-		//audio_play_sound(sndRGBlast, 6, false);
-		oSFX.raygunSnd = true;
-	}else if(weapon == global.WeaponList.shotgun || weapon == global.WeaponList.hshotgun || weapon == global.WeaponList.ushotgun){
-		//audio_play_sound(sndSGBlast, 6, false);
-		oSFX.shotgunSnd = true;
-	}else if(weapon == global.WeaponList.sniper || weapon == global.WeaponList.hsniper || weapon == global.WeaponList.usniper){
-		//audio_play_sound(sndSniperBlast, 6, false);
-		oSFX.sniperSnd = true;
-	}else if(weapon == global.WeaponList.assault || weapon == global.WeaponList.hassault || weapon == global.WeaponList.uassault){
-		//audio_play_sound(sndAssault, 6, false);
-		oSFX.assaultSnd = true;
-	}else if(weapon == global.WeaponList.smg || weapon == global.WeaponList.hsmg || weapon == global.WeaponList.usmg){
-		//audio_play_sound(sndSMG, 6, false);
-		oSFX.smgSnd = true;
-	}else if(weapon == global.WeaponList.lmg || weapon == global.WeaponList.hlmg || weapon == global.WeaponList.ulmg){
-		//audio_play_sound(sndLMG, 6, false);
-		oSFX.lmgSnd = true;
-	}else if(weapon == global.WeaponList.bazooka || weapon == global.WeaponList.hbazooka || weapon == global.WeaponList.ubazooka){
-		//audio_play_sound(sndRocket, 6, false);
-		oSFX.bazookaSnd = true;
-	}else{
-		//audio_play_sound(sndShot, 6, false);
-		oSFX.pistolSnd = true;
-	}
-	//Create the correct number of bullets
-	for(var i = 0; i < weapon.bulletNum; i++){
-		var _bulletInst = instance_create_depth( _weaponTipX,  _weaponTipY, depth - 100, weapon.bulletObj);
-		//Change the bullet's direction
-		with(_bulletInst){
-			dir = other.aimDir - _spread/2 + _spreadDiv * i;
-			//Turn the bullet to the correct direction at creation if necessary
-			if(dirFix == true){
-				image_angle = dir;
+
+		//Fire rate modifiers change the cooldown
+		var _cooldown = weapon.cooldown;
+		if(global.firerate){
+			_cooldown = max(1, round(weapon.cooldown * 0.75));//25% faster shooting
+		}else if(global.slowfirerate){
+			_cooldown = max(1, round(weapon.cooldown * 1.25));//25% slower shooting
+		}
+		shootTimer = _cooldown;//Reset the timer
+
+		//Where the bullets come from (*the tip of the weapon)
+		var _xOffset = lengthdir_x(weapon.length + weaponOffsetDist, aimDir);
+		var _yOffset = lengthdir_y(weapon.length + weaponOffsetDist, aimDir);
+		var _spread = weapon.spread;
+		var _spreadDiv = _spread / max(weapon.bulletNum - 1, 1);
+		var _weaponTipX = x + _xOffset;
+		var _weaponTipY = centerY + _yOffset;
+
+		//Create muzzle flash
+		create_animated_vfx(sShootFlash, _weaponTipX, _weaponTipY, depth - 10, aimDir);
+
+		//Fire sound: the oSFX flag is the weapon type + "Snd" (*the normal, hardcore and ultra versions share it)
+		var _fireSnd = "pistolSnd";
+		for(var t = 0; t < array_length(weaponTypes); t++){
+			var _type = weaponTypes[t];
+			
+			if(weapon == global.WeaponList[$ _type] || weapon == global.WeaponList[$ "h" + _type] || weapon == global.WeaponList[$ "u" + _type]){
+				_fireSnd = _type + "Snd";
+				break;
 			}
 		}
+		variable_instance_set(oSFX.id, _fireSnd, true);
+
+		//Create the correct number of bullets
+		for(var i = 0; i < weapon.bulletNum; i++){
+			var _bulletInst = instance_create_depth( _weaponTipX,  _weaponTipY, depth - 100, weapon.bulletObj);
+
+			//Change the bullet's direction
+			with(_bulletInst){
+				dir = other.aimDir - _spread/2 + _spreadDiv * i;
+
+				//Turn the bullet to the correct direction at creation if necessary
+				if(dirFix == true){
+					image_angle = dir;
+				}
+			}
+		}
+		//Screen pause
+		//create_screen_pause(2);//use if you want to slow down time when shooting
+	}else{
+		//Empty mag: click, with a fixed cooldown
+		shootTimer = 60;
+		oSFX.emptySnd = true;
 	}
-	//Screen pause
-	//create_screen_pause(2);//use if you want to slow down time when shooting
-}
-//empty mag sound
-//if(shootKey && shootTimer <= 0 && (global.PlayerAmmo[selectedWeapon] == 0)){
-if(shootKey && shootTimer <= 0 && !isReloading && global.PlayerMag[selectedWeapon] <= 0){
-	//shootTimer = weapon.cooldown;//Old code
-	/*var modifiedCooldown = weapon.cooldown;
-	if(global.firerate) {
-		modifiedCooldown = max(1, round(weapon.cooldown * 0.75));
-	}else if(global.slowfirerate){
-		modifiedCooldown = max(1, round(weapon.cooldown * 1.25));
-	}
-	shootTimer = modifiedCooldown;
-	audio_play_sound(sndEmpty, 6, false);*/
-	
-	shootTimer = 60;//fixed cooldown for empty sound, adjust to taste
-	//audio_play_sound(sndEmpty, 6, false);
-	oSFX.emptySnd = true;
 }
 
 //Manual reload with R key
-//if(keyboard_check_pressed(ord("R")) && !isReloading){
 if(reloadKeyPressed && !isReloading){
-	var _reserve = global.PlayerReserve[selectedWeapon];
-	var _currentMag = global.PlayerMag[selectedWeapon];
-	if((_reserve > 0 || _reserve == -1) && _currentMag < weapon.magSize){
-		isReloading = true;
-		var reloadTime = weapon.reloadTime;
-		if(global.reload){
-			reloadTime = ceil(reloadTime * 0.75);
-		}else if(global.slowreload){
-			reloadTime = ceil(reloadTime * 1.25);
-		}
-		reloadTimer = reloadTime;
-		audio_play_sound(weapon.reloadSound, 8, false);
+	var _manualReserve = global.PlayerReserve[selectedWeapon];
+
+	if((_manualReserve > 0 || _manualReserve == -1) && global.PlayerMag[selectedWeapon] < weapon.magSize){
+		startReload();
 	}
 }
 
-//Check for low health condition (*adjust the thresholds as needed)
+//Low health (*some modifiers change the threshold)
 var lowHealthThreshold = 30;//Default low health threshold
 if(global.juggernaut){
 	lowHealthThreshold = 60;
@@ -617,888 +352,173 @@ if(hp <= lowHealthThreshold && !lowHealth){
 	instance_create_depth(x, y, -8000, oLowHealthScreen);
 }
 
-//Check if the player recovered health and stop the effects
+//Check if the player recovered their health and stop the effects
 if(hp > lowHealthThreshold && lowHealth){
 	lowHealth = false;
 	audio_stop_sound(sndLowHealth);//Stop the looped sound
 }
 
-//Call the screen flashing effect when the player's health is low
-if(lowHealth){
-	image_blend = c_red;
-}else{
-	image_blend = c_white;
-}
+//Tint the player red while on low health
+image_blend = lowHealth ? c_red : c_white;
 
-with(oShotgunBuyPad){
-	scr_HandleWallbuy(500, 32, global.WeaponList.shotgun, global.WeaponList.hshotgun, global.WeaponList.ushotgun, oShotgun);
-}
+//Shops and interactions
+//Interact key (*Space, or the controller's face3 button in controller mode)
+var _interactPressed = keyboard_check_pressed(vk_space) xor ((global.controllerMode == 1) && gamepad_button_check_pressed(0, gp_face3));
 
-with(oRaygunBuyPad){
-	scr_HandleWallbuy(
-		5000,										//cost
-		60,											//ammoAdd
-		global.WeaponList.raygun,					//base
-		global.WeaponList.hraygun,					//hardcore
-		global.WeaponList.uraygun,					//ultra
-		oRaygun										//object to create
-	);
-}
+//Weapon wall buys
+for(var i = 0; i < array_length(weaponShop); i++){
+	var _shop = weaponShop[i];
+	var _shopType = _shop.type;
 
-with(oSniperBuyPad){
-	scr_HandleWallbuy(1500, 20, global.WeaponList.sniper, global.WeaponList.hsniper, global.WeaponList.usniper, oSniper);
-}
-
-with(oAssaultBuyPad){
-	scr_HandleWallbuy(1500, 120, global.WeaponList.assault, global.WeaponList.hassault, global.WeaponList.uassault, oAssault);
-}
-
-with(oBazookaBuyPad){
-	scr_HandleWallbuy(6000, 9, global.WeaponList.bazooka, global.WeaponList.hbazooka, global.WeaponList.ubazooka, oBazooka);
-}
-
-with(oSMGBuyPad){
-	scr_HandleWallbuy(1300, 150, global.WeaponList.smg, global.WeaponList.hsmg, global.WeaponList.usmg, oSMG);
-}
-
-with(oLMGBuyPad){
-	scr_HandleWallbuy(2500, 200, global.WeaponList.lmg, global.WeaponList.hlmg, global.WeaponList.ulmg, oLMG);
-}
-
-#region
-/*
-if(instance_exists(oShotgunWallbuy2)){
-	with(oShotgunWallbuy2){
-		if((distance_to_object(oPlayer) < 32) && instance_exists(oTextbox2)) {
-			if(keyboard_check_pressed(ord("G")) xor ((global.controllerMode == 1) && gamepad_button_check_pressed(0, gp_face3))){
-				wallbuyCost = 500;
-				ammoAdd = 120;
-				//Check if the player has enough points to buy the weapon
-			    if((oHUD2.playerScore >= wallbuyCost) && (!array_contains(global.PlayerWeapons, global.WeaponList.shotgun)) && (!array_contains(global.PlayerWeapons, global.WeaponList.hshotgun)) && (!array_contains(global.PlayerWeapons, global.WeaponList.ushotgun))){
-			        //Deduct the cost from the player's score
-			        oHUD2.playerScore -= wallbuyCost;
-					audio_play_sound(sndBuy, 8, false);
-					instance_create_depth(oPlayer.x, oPlayer.y, -y, oShotgun);
-					instance_destroy(oTextbox2);
-			    }else if((oHUD2.playerScore >= wallbuyCost) && (array_contains(global.PlayerWeapons, global.WeaponList.shotgun))){
-					//find shotgun in inventory
-					var hasShotgun = false;
-					var slot = -1;
-					var cnt = array_length(global.PlayerWeapons);//get array length 
-					for(var i = 0; i < cnt; i++){
-						if(global.PlayerWeapons[i] == global.WeaponList.shotgun){
-							hasShotgun = true;
-							slot = i;
-							break;//exit early 
-						}
-					}
-					// ——— already owned: give ammo instead ———
-                    audio_play_sound(sndBuy, 8, false);
-                    global.PlayerAmmo[slot] += ammoAdd;//ammoAdd defined in your weapon object
-                    instance_destroy(oTextbox2);
-				}else if((oHUD2.playerScore >= wallbuyCost) && (array_contains(global.PlayerWeapons, global.WeaponList.hshotgun))){
-					//find shotgun in inventory
-					var hasShotgun = false;
-					var slot = -1;
-					var cnt = array_length(global.PlayerWeapons);//get array length 
-					for(var i = 0; i < cnt; i++){
-						if(global.PlayerWeapons[i] == global.WeaponList.hshotgun){
-							hasShotgun = true;
-							slot = i;
-							break;//exit early 
-						}
-					}
-					// ——— already owned: give ammo instead ———
-                    audio_play_sound(sndBuy, 8, false);
-                    global.PlayerAmmo[slot] += ammoAdd;//ammoAdd defined in your weapon object
-                    instance_destroy(oTextbox2);
-				}else if((oHUD2.playerScore >= wallbuyCost) && (array_contains(global.PlayerWeapons, global.WeaponList.ushotgun))){
-					//find shotgun in inventory
-					var hasShotgun = false;
-					var slot = -1;
-					var cnt = array_length(global.PlayerWeapons);//get array length 
-					for(var i = 0; i < cnt; i++){
-						if(global.PlayerWeapons[i] == global.WeaponList.ushotgun){
-							hasShotgun = true;
-							slot = i;
-							break;//exit early 
-						}
-					}
-					// ——— already owned: give ammo instead ———
-                    audio_play_sound(sndBuy, 8, false);
-                    global.PlayerAmmo[slot] += ammoAdd;//ammoAdd defined in your weapon object
-                    instance_destroy(oTextbox2);
-				}else {
-			        //Play a sound or show a message indicating insufficient points
-			        //Add your insufficient points logic here
-					audio_play_sound(sndNoMoney, 8, false);
-					if(!audio_is_playing(sndBroke)){
-						audio_play_sound(sndBroke, 10, false);
-					}
-			    }
-			}
-		}
+	with(_shop.pad){
+		scr_HandleWallbuy(_shop.cost, _shop.ammo, global.WeaponList[$ _shopType], global.WeaponList[$ "h" + _shopType], global.WeaponList[$ "u" + _shopType], _shop.pickup);
 	}
 }
 
-if(instance_exists(oRaygunWallbuy2)){
-	with(oRaygunWallbuy2){
-		if((distance_to_object(oPlayer) < 32) && instance_exists(oTextbox2)) {
-			if(keyboard_check_pressed(ord("G")) xor ((global.controllerMode == 1) && gamepad_button_check_pressed(0, gp_face3))){
-				wallbuyCost = 15000;
-				//Check if the player has enough points to buy the weapon
-			    if(oHUD2.playerScore >= wallbuyCost) {
-			        //Deduct the cost from the player's score
-			        oHUD2.playerScore -= wallbuyCost;
-					audio_play_sound(sndBuy, 8, false);
-					instance_create_depth(oPlayer.x, oPlayer.y, -y, oRaygun);
-					instance_destroy(oTextbox2);
-			    }else {
-			        //Play a sound or show a message indicating insufficient points
-			        //Add your insufficient points logic here
-					audio_play_sound(sndNoMoney, 8, false);
-					if(!audio_is_playing(sndBroke)){
-						audio_play_sound(sndBroke, 10, false);
-					}
-			    }
-			}
+//Medkit
+with(oMedkitBuyPad){
+	if((distance_to_object(oPlayer) < 32) && instance_exists(oTextbox) && _interactPressed){
+		if(spend_points(500)){
+			oSFX.buySnd = true;
+			instance_create_depth(oPlayer.x, oPlayer.y, -y, oMedkit);
 		}
+		instance_destroy(oTextbox);
 	}
 }
 
-if(instance_exists(oSniperWallbuy2)){
-	with(oSniperWallbuy2){
-		if((distance_to_object(oPlayer) < 32) && instance_exists(oTextbox2)) {
-			if(keyboard_check_pressed(ord("G")) xor ((global.controllerMode == 1) && gamepad_button_check_pressed(0, gp_face3))){
-				wallbuyCost = 1500;
-				//Check if the player has enough points to buy the weapon
-			    if(oHUD2.playerScore >= wallbuyCost) {
-			        //Deduct the cost from the player's score
-			        oHUD2.playerScore -= wallbuyCost;
-					audio_play_sound(sndBuy, 8, false);
-					instance_create_depth(oPlayer.x, oPlayer.y, -y, oSniper);
-					instance_destroy(oTextbox2);
-			    }else {
-			        //Play a sound or show a message indicating insufficient points
-			        //Add your insufficient points logic here
-					audio_play_sound(sndNoMoney, 8, false);
-					if(!audio_is_playing(sndBroke)){
-						audio_play_sound(sndBroke, 10, false);
-					}
-			    }
-			}
-		}
-	}
-}
-
-if(instance_exists(oAssaultWallbuy2)){
-	with(oAssaultWallbuy2){
-		if((distance_to_object(oPlayer) < 32) && instance_exists(oTextbox2)) {
-			if(keyboard_check_pressed(ord("G")) xor ((global.controllerMode == 1) && gamepad_button_check_pressed(0, gp_face3))){
-				wallbuyCost = 1800;
-				//Check if the player has enough points to buy the weapon
-			    if(oHUD2.playerScore >= wallbuyCost) {
-			        //Deduct the cost from the player's score
-			        oHUD2.playerScore -= wallbuyCost;
-					audio_play_sound(sndBuy, 8, false);
-					instance_create_depth(oPlayer.x, oPlayer.y, -y, oAssault);
-					instance_destroy(oTextbox2);
-			    }else {
-			        //Play a sound or show a message indicating insufficient points
-			        //Add your insufficient points logic here
-					audio_play_sound(sndNoMoney, 8, false);
-					if(!audio_is_playing(sndBroke)){
-						audio_play_sound(sndBroke, 10, false);
-					}
-			    }
-			}
-		}
-	}
-}
-
-if(instance_exists(oBazookaWallbuy2)){
-	with(oBazookaWallbuy2){
-		if((distance_to_object(oPlayer) < 32) && instance_exists(oTextbox2)) {
-			if(keyboard_check_pressed(ord("G")) xor ((global.controllerMode == 1) && gamepad_button_check_pressed(0, gp_face3))){
-				wallbuyCost = 18000;
-				//Check if the player has enough points to buy the weapon
-			    if(oHUD2.playerScore >= wallbuyCost) {
-			        //Deduct the cost from the player's score
-			        oHUD2.playerScore -= wallbuyCost;
-					audio_play_sound(sndBuy, 8, false);
-					instance_create_depth(oPlayer.x, oPlayer.y, -y, oBazooka);
-					instance_destroy(oTextbox2);
-			    }else {
-			        //Play a sound or show a message indicating insufficient points
-			        //Add your insufficient points logic here
-					audio_play_sound(sndNoMoney, 8, false);
-					if(!audio_is_playing(sndBroke)){
-						audio_play_sound(sndBroke, 10, false);
-					}
-			    }
-			}
-		}
-	}
-}
-
-if(instance_exists(oSMGWallbuy2)){
-	with(oSMGWallbuy2){
-		if((distance_to_object(oPlayer) < 32) && instance_exists(oTextbox2)) {
-			if(keyboard_check_pressed(ord("G")) xor ((global.controllerMode == 1) && gamepad_button_check_pressed(0, gp_face3))){
-				wallbuyCost = 1500;
-				//Check if the player has enough points to buy the weapon
-			    if(oHUD2.playerScore >= wallbuyCost) {
-			        //Deduct the cost from the player's score
-			        oHUD2.playerScore -= wallbuyCost;
-					audio_play_sound(sndBuy, 8, false);
-					instance_create_depth(oPlayer.x, oPlayer.y, -y, oSMG);
-					instance_destroy(oTextbox2);
-			    }else {
-			        //Play a sound or show a message indicating insufficient points
-			        //Add your insufficient points logic here
-					audio_play_sound(sndNoMoney, 8, false);
-					if(!audio_is_playing(sndBroke)){
-						audio_play_sound(sndBroke, 10, false);
-					}
-			    }
-			}
-		}
-	}
-}
-
-if(instance_exists(oLMGWallbuy2)){
-	with(oLMGWallbuy2){
-		if((distance_to_object(oPlayer) < 32) && instance_exists(oTextbox2)) {
-			if(keyboard_check_pressed(ord("G")) xor ((global.controllerMode == 1) && gamepad_button_check_pressed(0, gp_face3))){
-				wallbuyCost = 2500;
-				//Check if the player has enough points to buy the weapon
-			    if(oHUD2.playerScore >= wallbuyCost) {
-			        //Deduct the cost from the player's score
-			        oHUD2.playerScore -= wallbuyCost;
-					audio_play_sound(sndBuy, 8, false);
-					instance_create_depth(oPlayer.x, oPlayer.y, -y, oLMG);
-					instance_destroy(oTextbox2);
-			    }else {
-			        //Play a sound or show a message indicating insufficient points
-			        //Add your insufficient points logic here
-					audio_play_sound(sndNoMoney, 8, false);
-					if(!audio_is_playing(sndBroke)){
-						audio_play_sound(sndBroke, 10, false);
-					}
-			    }
-			}
-		}
-	}
-}
-*/
-#endregion
-
-if(instance_exists(oMedkitBuyPad)){
-	with(oMedkitBuyPad){
-		if((distance_to_object(oPlayer) < 32) && instance_exists(oTextbox)) {
-			//if(keyboard_check_pressed(ord("G")) xor ((global.controllerMode == 1) && gamepad_button_check_pressed(0, gp_face3))){
-			if(keyboard_check_pressed(vk_space) xor ((global.controllerMode == 1) && gamepad_button_check_pressed(0, gp_face3))){
-				wallbuyCost = 500;
-				//Check if the player has enough points to buy the weapon
-			    if(oHUD.playerScore >= wallbuyCost) {
-			        //Deduct the cost from the player's score
-			        oHUD.playerScore -= wallbuyCost;
-					//audio_play_sound(sndBuy, 8, false);
-					oSFX.buySnd = true;
-					instance_create_depth(oPlayer.x, oPlayer.y, -y, oMedkit);
-					instance_destroy(oTextbox);
-			    }else{
-			        //Play a sound or show a message indicating insufficient points
-			        //Add your insufficient points logic here
-					//audio_play_sound(sndNoMoney, 8, false);
-					oSFX.brokeSnd = true;
-					if(!audio_is_playing(sndBroke)){
-						audio_play_sound(sndBroke, 10, false);
-						instance_destroy(oTextbox);
-					}	
-			    }
-			}
-		}
-	}
-}
-
-if(instance_exists(oSlotBuyPad)){
-	with(oSlotBuyPad){
-		if(distance_to_object(oPlayer) < 32 && instance_exists(oTextbox)){
-			if(keyboard_check_pressed(vk_space) xor ((global.controllerMode == 1) && gamepad_button_check_pressed(0, gp_face3))){
-				wallbuyCost = 50;
-				if(oHUD.playerScore >= wallbuyCost){
-					oHUD.playerScore -= wallbuyCost;
-					//oSFX.buySnd = true;
-					//Create slot machine if it doesn't exist
-					if(!instance_exists(oSlot5)){
-						instance_create_depth(0, 0, -7000, oSlot5);
-						instance_destroy(oTextbox);
-					}
-					if(!oSlot5.spinning && !oSlot5.result_done){
-						oSlot5.spinning = true;
-						for(var i = 0; i < 3; i++){
-							oSlot5.running[i] = true;
-							oSlot5.run_speed[i] = 7 + random(5);
-							oSlot5.stop_timers[i] = oSlot5.stop_delays[i];
-							oSlot5.results[i] = -1;
-						}
-					}
-				}else{
-					oSFX.brokeSnd = true;
-					if(!audio_is_playing(sndBroke)){
-						audio_play_sound(sndBroke, 10, false);
-						instance_destroy(oTextbox);
-					}
-				}
-			}
-		}
-	}
-}
-
-if(instance_exists(oScratchcardBuyPad)){
-	with(oScratchcardBuyPad){
-		if(distance_to_object(oPlayer) < 32 && instance_exists(oTextbox)){
-			if(keyboard_check_pressed(vk_space) xor ((global.controllerMode == 1) && gamepad_button_check_pressed(0, gp_face3))){
-				wallbuyCost = 50;
-				if(!instance_exists(oScratchcard)){
-					if(oHUD.playerScore >= wallbuyCost){
-						oHUD.playerScore -= wallbuyCost;
-						//oSFX.buySnd = true;
-						instance_create_depth(0, 0, -7000, oScratchcard);
-						instance_destroy(oTextbox);
-					}else{
-						//audio_play_sound(sndNoMoney, 8, false);
-						oSFX.brokeSnd = true;
-						if(!audio_is_playing(sndBroke)){
-							audio_play_sound(sndBroke, 10, false);
-							instance_destroy(oTextbox);
-						}
-					}
-				}
-				//instance_destroy(oTextbox2);
-			}
-		}
-	}
-}
-
-if(instance_exists(oDebris)){
-	with(oDebris){
-		if((distance_to_object(oPlayer) < 32) && instance_exists(oTextbox)) {
-			//if(keyboard_check_pressed(ord("G")) xor ((global.controllerMode == 1) && gamepad_button_check_pressed(0, gp_face3))){
-			if(keyboard_check_pressed(vk_space) xor ((global.controllerMode == 1) && gamepad_button_check_pressed(0, gp_face3))){
-				wallbuyCost = 500;
-				//Check if the player has enough points to buy the weapon
-			    if(oHUD.playerScore >= wallbuyCost) {
-			        //Deduct the cost from the player's score
-			        oHUD.playerScore -= wallbuyCost;
-					//audio_play_sound(sndBuy, 8, false);
-					oSFX.buySnd = true;
-					instance_destroy();
-					//instance_create_depth(oPlayer.x, oPlayer.y, -y, oMedkit);
-			    }else{
-			        //Play a sound or show a message indicating insufficient points
-			        //Add your insufficient points logic here
-					//audio_play_sound(sndNoMoney, 8, false);
-					oSFX.brokeSnd = true;
-					if(!audio_is_playing(sndBroke)){
-						audio_play_sound(sndBroke, 10, false);
-						instance_destroy(oTextbox);
-					}
-			    }
-			}
-		}
-	}
-}
-
-if(instance_exists(oMusicBlockHouse)){
-	with(oMusicBlockHouse){
-		if((distance_to_object(oPlayer) < 32) && instance_exists(oTextbox)){
-			if(keyboard_check_pressed(vk_space) xor ((global.controllerMode == 1) && gamepad_button_check_pressed(0, gp_face3))){
-				audio_play_sound(sndRadio, 10, false);
-				if(audio_is_playing(sndHouseTheme1)){
-					set_song_ingame(sndHouseTheme2, 2 * 60, 2 *60, true);
-				}else{
-					set_song_ingame(sndHouseTheme1, 2 * 60, 2 *60, true);
-				}
+//Slot machine
+with(oSlotBuyPad){
+	if(distance_to_object(oPlayer) < 32 && instance_exists(oTextbox) && _interactPressed){
+		if(spend_points(50)){
+			//Create slot machine if it doesn't exist
+			if(!instance_exists(oSlot5)){
+				instance_create_depth(0, 0, -7000, oSlot5);
 				instance_destroy(oTextbox);
 			}
-		}
-	}
-}
-
-if(instance_exists(oMusicBlockFacility)){
-	with(oMusicBlockFacility){
-		if((distance_to_object(oPlayer) < 32) && instance_exists(oTextbox)){
-			if(keyboard_check_pressed(vk_space) xor ((global.controllerMode == 1) && gamepad_button_check_pressed(0, gp_face3))){
-				audio_play_sound(sndRadio, 10, false);
-				if(audio_is_playing(sndFacilityTheme1)){
-					set_song_ingame(sndFacilityTheme2, 2 * 60, 2 *60, true);
-				}else{
-					set_song_ingame(sndFacilityTheme1, 2 * 60, 2 *60, true);
+			//Start the reels
+			if(!oSlot5.spinning && !oSlot5.result_done){
+				oSlot5.spinning = true;
+				for(var i = 0; i < 3; i++){
+					oSlot5.running[i] = true;
+					oSlot5.run_speed[i] = 7 + random(5);
+					oSlot5.stop_timers[i] = oSlot5.stop_delays[i];
+					oSlot5.results[i] = -1;
 				}
-				instance_destroy(oTextbox);
 			}
+		}else{
+			instance_destroy(oTextbox);
 		}
 	}
 }
 
-if(instance_exists(oMusicBlockTemple)){
-	with(oMusicBlockTemple){
-		if((distance_to_object(oPlayer) < 32) && instance_exists(oTextbox)){
-			if(keyboard_check_pressed(vk_space) xor ((global.controllerMode == 1) && gamepad_button_check_pressed(0, gp_face3))){
-				audio_play_sound(sndRadio, 10, false);
-				if(audio_is_playing(sndTempleTheme1)){
-					set_song_ingame(sndTempleTheme2, 2 * 60, 2 *60, true);
-				}else{
-					set_song_ingame(sndTempleTheme1, 2 * 60, 2 *60, true);
+//Scratch card
+with(oScratchcardBuyPad){
+	if(distance_to_object(oPlayer) < 32 && instance_exists(oTextbox) && _interactPressed && !instance_exists(oScratchcard)){
+		if(spend_points(50)){
+			instance_create_depth(0, 0, -7000, oScratchcard);
+		}
+		instance_destroy(oTextbox);
+	}
+}
+
+//Debris (*pay to clear it)
+with(oDebris){
+	if((distance_to_object(oPlayer) < 32) && instance_exists(oTextbox) && _interactPressed){
+		if(spend_points(500)){
+			oSFX.buySnd = true;
+			instance_destroy();
+		}
+		instance_destroy(oTextbox);
+	}
+}
+
+//Radio music blocks (*switch between the map's two songs)
+for(var i = 0; i < array_length(musicBlocks); i++){
+	var _radio = musicBlocks[i];
+
+	with(_radio.block){
+		if(distance_to_object(oPlayer) < 32 && instance_exists(oTextbox) && _interactPressed){
+			audio_play_sound(sndRadio, 10, false);
+			if(audio_is_playing(_radio.songA)){
+				set_song_ingame(_radio.songB, 2 * 60, 2 * 60, true);
+			}else{
+				set_song_ingame(_radio.songA, 2 * 60, 2 * 60, true);
+			}
+			instance_destroy(oTextbox);
+		}
+	}
+}
+
+//Armory augmentor (*upgrades the selected weapon one tier)
+with(oArmoryAugmentor){
+	if((distance_to_object(oPlayer) < 32) && instance_exists(oTextbox) && _interactPressed){
+		if(spend_points(5000)){
+			if(oPlayer.upgradeWeapon()){
+				oSFX.buySnd = true;
+			}else{
+				//Already the top tier: refund the points
+				oHUD.playerScore += 5000;
+				if(!audio_is_playing(sndMax)){
+					audio_play_sound(sndMax, 10, false);
 				}
-				instance_destroy(oTextbox);
 			}
 		}
+		instance_destroy(oTextbox);
 	}
 }
 
-if(instance_exists(oMusicBlockOverlook)){
-	with(oMusicBlockOverlook){
-		if((distance_to_object(oPlayer) < 32) && instance_exists(oTextbox)){
-			if(keyboard_check_pressed(vk_space) xor ((global.controllerMode == 1) && gamepad_button_check_pressed(0, gp_face3))){
-				audio_play_sound(sndRadio, 10, false);
-				if(audio_is_playing(sndOverlookTheme1)){
-					set_song_ingame(sndOverlookTheme2, 2 * 60, 2 *60, true);
-				}else{
-					set_song_ingame(sndOverlookTheme1, 2 * 60, 2 *60, true);
-				}
-				instance_destroy(oTextbox);
-			}
+//Close the prompt when the player isn't near any of them
+if(instance_exists(oTextbox)){
+	var _nearShop = false;
+
+	for(var i = 0; i < array_length(interactObjects); i++){
+		if(collision_circle(x, y, 32, interactObjects[i], false, true)){
+			_nearShop = true;
+			break;
 		}
 	}
-}
 
-if(instance_exists(oMusicBlockTestLevel)){
-	with(oMusicBlockTestLevel){
-		if((distance_to_object(oPlayer) < 32) && instance_exists(oTextbox)){
-			if(keyboard_check_pressed(vk_space) xor ((global.controllerMode == 1) && gamepad_button_check_pressed(0, gp_face3))){
-				audio_play_sound(sndRadio, 10, false);
-				if(audio_is_playing(sndTestLevelTheme1)){
-					set_song_ingame(sndTestLevelTheme2, 2 * 60, 2 *60, true);
-				}else{
-					set_song_ingame(sndTestLevelTheme1, 2 * 60, 2 *60, true);
-				}
-				instance_destroy(oTextbox);
-			}
-		}
-	}
-}
-
-if(instance_exists(oArmoryAugmentor)){
-	with(oArmoryAugmentor){
-		if((distance_to_object(oPlayer) < 32) && instance_exists(oTextbox)){
-			//if(keyboard_check_pressed(ord("G")) xor ((global.controllerMode == 1) && gamepad_button_check_pressed(0, gp_face3))){
-			if(keyboard_check_pressed(vk_space) xor ((global.controllerMode == 1) && gamepad_button_check_pressed(0, gp_face3))){
-				wallbuyCost = 5000;
-				//Check if the player has enough points to buy the weapon
-			    if(oHUD.playerScore >= wallbuyCost){
-			        //Deduct the cost from the player's score
-			        oHUD.playerScore -= wallbuyCost;
-					//audio_play_sound(sndBuy, 8, false);
-					instance_destroy(oTextbox);
-					
-					//var droppedItem = instance_create_depth(oPlayer.x - 1, oPlayer.y + 16, -y, inv[selected_item].droppedItem);
-					//droppedItem.item = oItemManager2.inv[selected_item];
-					//array_delete(inv, selected_item, 1);
-					/*
-					// Iterate through the inv array
-					for (var i = 0; i < array_length(oItemManager2.inv); i++) {
-					    var currentItem = oItemManager2.inv[i];
-					    // Check if the player's equipped weapon matches the current item
-						
-						if (currentItem == oPlayer.weapon) {
-					        // Remove the item from the array
-					        instance_destroy(currentItem);
-							//array_delete(oItemManager2.inv, i, 1);
-					        break; // Exit the loop once the item is removed
-					    }
-					}*/
-					
-					if(oPlayer.weapon == global.WeaponList.pistol){
-						//audio_play_sound(sndBuy, 8, false);
-						oSFX.buySnd = true;
-						array_set(global.PlayerWeapons, 0, global.WeaponList.hpistol);
-						//instance_create_depth(oPlayer.x, oPlayer.y, -y, oHardcorePistol);
-						//Fill mag to new weapon's mag size if not reloading
-						if(!oPlayer.isReloading){
-							global.PlayerMag[0] = global.WeaponList.hpistol.magSize;
-						}
-					}else if(oPlayer.weapon == global.WeaponList.hpistol){
-						//audio_play_sound(sndBuy, 8, false);
-						oSFX.buySnd = true;
-						array_set(global.PlayerWeapons, 0, global.WeaponList.upistol);
-						//instance_create_depth(oPlayer.x, oPlayer.y, -y, oHardcorePistol);
-						//Fill mag to new weapon's mag size if not reloading
-						if(!oPlayer.isReloading){
-							global.PlayerMag[0] = global.WeaponList.upistol.magSize;
-						}
-					}else if(oPlayer.weapon == global.WeaponList.raygun){
-						//audio_play_sound(sndBuy, 8, false);
-						oSFX.buySnd = true;
-						var _array1 = global.PlayerWeapons;
-						var _predicate1 = function(_val, _index){
-						    return _val == global.WeaponList.raygun;
-						}
-						var _ar_id1 = array_find_index(_array1, _predicate1);
-						array_set(global.PlayerWeapons, _ar_id1, global.WeaponList.hraygun);
-						//global.PlayerAmmo[_ar_id1] += 60;//add ammo
-						global.PlayerReserve[_ar_id1] += 60;//add ammo
-
-						//Fill mag to new weapon's mag size if not reloading
-						if(!oPlayer.isReloading){
-							global.PlayerMag[_ar_id1] = global.WeaponList.hraygun.magSize;
-						}
-						//instance_create_depth(oPlayer.x, oPlayer.y, -y, oHardcoreRaygun);
-					}else if(oPlayer.weapon == global.WeaponList.sniper){
-						//audio_play_sound(sndBuy, 8, false);
-						oSFX.buySnd = true;
-						var _array1 = global.PlayerWeapons;
-						var _predicate1 = function(_val, _index){
-						    return _val == global.WeaponList.sniper;
-						}
-						var _ar_id1 = array_find_index(_array1, _predicate1);
-						array_set(global.PlayerWeapons, _ar_id1, global.WeaponList.hsniper);
-						//global.PlayerAmmo[_ar_id1] += 35;//add ammo
-						global.PlayerReserve[_ar_id1] += 20;//add ammo
-						
-						//Fill mag to new weapon's mag size if not reloading
-						if(!oPlayer.isReloading){
-							global.PlayerMag[_ar_id1] = global.WeaponList.hsniper.magSize;
-						}
-						//instance_create_depth(oPlayer.x, oPlayer.y, -y, oHardcoreSniper);
-					}else if(oPlayer.weapon == global.WeaponList.shotgun){
-						//audio_play_sound(sndBuy, 8, false);
-						oSFX.buySnd = true;
-						var _array1 = global.PlayerWeapons;
-						var _predicate1 = function(_val, _index){
-						    return _val == global.WeaponList.shotgun;
-						}
-						var _ar_id1 = array_find_index(_array1, _predicate1);
-						array_set(global.PlayerWeapons, _ar_id1, global.WeaponList.hshotgun);
-						//global.PlayerAmmo[_ar_id1] += 60;//add ammo
-						global.PlayerReserve[_ar_id1] += 32;//add ammo
-						
-						//Fill mag to new weapon's mag size if not reloading
-						if(!oPlayer.isReloading){
-							global.PlayerMag[_ar_id1] = global.WeaponList.hshotgun.magSize;
-						}
-						//instance_create_depth(oPlayer.x, oPlayer.y, -y, oHardcoreShotgun);
-					}else if(oPlayer.weapon == global.WeaponList.assault){
-						//audio_play_sound(sndBuy, 8, false);
-						oSFX.buySnd = true;
-						var _array1 = global.PlayerWeapons;
-						var _predicate1 = function(_val, _index){
-						    return _val == global.WeaponList.assault;
-						}
-						var _ar_id1 = array_find_index(_array1, _predicate1);
-						array_set(global.PlayerWeapons, _ar_id1, global.WeaponList.hassault);
-						//global.PlayerAmmo[_ar_id1] += 150;//add ammo
-						global.PlayerReserve[_ar_id1] += 120;//add ammo
-						
-						//Fill mag to new weapon's mag size if not reloading
-						if(!oPlayer.isReloading){
-							global.PlayerMag[_ar_id1] = global.WeaponList.hassault.magSize;
-						}
-						//instance_create_depth(oPlayer.x, oPlayer.y, -y, oHardcoreAssault);
-					}else if(oPlayer.weapon == global.WeaponList.smg){
-						//audio_play_sound(sndBuy, 8, false);
-						oSFX.buySnd = true;
-						var _array1 = global.PlayerWeapons;
-						var _predicate1 = function(_val, _index){
-						    return _val == global.WeaponList.smg;
-						}
-						var _ar_id1 = array_find_index(_array1, _predicate1);
-						array_set(global.PlayerWeapons, _ar_id1, global.WeaponList.hsmg);
-						//global.PlayerAmmo[_ar_id1] += 180;//add ammo
-						global.PlayerReserve[_ar_id1] += 150;//add ammo
-						
-						//Fill mag to new weapon's mag size if not reloading
-						if(!oPlayer.isReloading){
-							global.PlayerMag[_ar_id1] = global.WeaponList.hsmg.magSize;
-						}
-						//instance_create_depth(oPlayer.x, oPlayer.y, -y, oHardcoreSMG);
-					}else if(oPlayer.weapon == global.WeaponList.lmg){
-						//audio_play_sound(sndBuy, 8, false);
-						oSFX.buySnd = true;
-						var _array1 = global.PlayerWeapons;
-						var _predicate1 = function(_val, _index){
-						    return _val == global.WeaponList.lmg;
-						}
-						var _ar_id1 = array_find_index(_array1, _predicate1);
-						array_set(global.PlayerWeapons, _ar_id1, global.WeaponList.hlmg);
-						//global.PlayerAmmo[_ar_id1] += 300;//add ammo
-						global.PlayerReserve[_ar_id1] += 200;//add ammo
-						
-						//Fill mag to new weapon's mag size if not reloading
-						if(!oPlayer.isReloading){
-							global.PlayerMag[_ar_id1] = global.WeaponList.hlmg.magSize;
-						}
-						//instance_create_depth(oPlayer.x, oPlayer.y, -y, oHardcoreLMG);
-					}else if(oPlayer.weapon == global.WeaponList.bazooka){
-						//audio_play_sound(sndBuy, 8, false);
-						oSFX.buySnd = true;
-						var _array1 = global.PlayerWeapons;
-						var _predicate1 = function(_val, _index){
-						    return _val == global.WeaponList.bazooka;
-						}
-						var _ar_id1 = array_find_index(_array1, _predicate1);
-						array_set(global.PlayerWeapons, _ar_id1, global.WeaponList.hbazooka);
-						//global.PlayerAmmo[_ar_id1] += 20;//add ammo
-						global.PlayerReserve[_ar_id1] += 9;//add ammo
-						
-						//Fill mag to new weapon's mag size if not reloading
-						if(!oPlayer.isReloading){
-							global.PlayerMag[_ar_id1] = global.WeaponList.hbazooka.magSize;
-						}
-						//instance_create_depth(oPlayer.x, oPlayer.y, -y, oHardcoreBazooka);
-					}else if(oPlayer.weapon == global.WeaponList.hraygun){
-						//audio_play_sound(sndBuy, 8, false);
-						oSFX.buySnd = true;
-						var _array1 = global.PlayerWeapons;
-						var _predicate1 = function(_val, _index){
-						    return _val == global.WeaponList.hraygun;
-						}
-						var _ar_id1 = array_find_index(_array1, _predicate1);
-						array_set(global.PlayerWeapons, _ar_id1, global.WeaponList.uraygun);
-						//global.PlayerAmmo[_ar_id1] += 80;//add ammo
-						global.PlayerReserve[_ar_id1] += 60;//add ammo
-						
-						//Fill mag to new weapon's mag size if not reloading
-						if(!oPlayer.isReloading){
-							global.PlayerMag[_ar_id1] = global.WeaponList.uraygun.magSize;
-						}
-						//instance_create_depth(oPlayer.x, oPlayer.y, -y, oHardcoreRaygun);
-					}else if(oPlayer.weapon == global.WeaponList.hsniper){
-						//audio_play_sound(sndBuy, 8, false);
-						oSFX.buySnd = true;
-						var _array1 = global.PlayerWeapons;
-						var _predicate1 = function(_val, _index){
-						    return _val == global.WeaponList.hsniper;
-						}
-						var _ar_id1 = array_find_index(_array1, _predicate1);
-						array_set(global.PlayerWeapons, _ar_id1, global.WeaponList.usniper);
-						//global.PlayerAmmo[_ar_id1] += 45;//add ammo
-						global.PlayerReserve[_ar_id1] += 20;//add ammo
-						
-						//Fill mag to new weapon's mag size if not reloading
-						if(!oPlayer.isReloading){
-							global.PlayerMag[_ar_id1] = global.WeaponList.usniper.magSize;
-						}
-						//instance_create_depth(oPlayer.x, oPlayer.y, -y, oHardcoreSniper);
-					}else if(oPlayer.weapon == global.WeaponList.hshotgun){
-						//audio_play_sound(sndBuy, 8, false);
-						oSFX.buySnd = true;
-						var _array1 = global.PlayerWeapons;
-						var _predicate1 = function(_val, _index){
-						    return _val == global.WeaponList.hshotgun;
-						}
-						var _ar_id1 = array_find_index(_array1, _predicate1);
-						array_set(global.PlayerWeapons, _ar_id1, global.WeaponList.ushotgun);
-						//global.PlayerAmmo[_ar_id1] += 80;//add ammo
-						global.PlayerReserve[_ar_id1] += 32;//add ammo
-						
-						//Fill mag to new weapon's mag size if not reloading
-						if(!oPlayer.isReloading){
-							global.PlayerMag[_ar_id1] = global.WeaponList.ushotgun.magSize;
-						}
-						//instance_create_depth(oPlayer.x, oPlayer.y, -y, oHardcoreShotgun);
-					}else if(oPlayer.weapon == global.WeaponList.hassault){
-						//audio_play_sound(sndBuy, 8, false);
-						oSFX.buySnd = true;
-						var _array1 = global.PlayerWeapons;
-						var _predicate1 = function(_val, _index){
-						    return _val == global.WeaponList.hassault;
-						}
-						var _ar_id1 = array_find_index(_array1, _predicate1);
-						array_set(global.PlayerWeapons, _ar_id1, global.WeaponList.uassault);
-						//global.PlayerAmmo[_ar_id1] += 180;//add ammo
-						global.PlayerReserve[_ar_id1] += 120;//add ammo
-						
-						//Fill mag to new weapon's mag size if not reloading
-						if(!oPlayer.isReloading){
-							global.PlayerMag[_ar_id1] = global.WeaponList.uassault.magSize;
-						}
-						//instance_create_depth(oPlayer.x, oPlayer.y, -y, oHardcoreAssault);
-					}else if(oPlayer.weapon == global.WeaponList.hsmg){
-						//audio_play_sound(sndBuy, 8, false);
-						oSFX.buySnd = true;
-						var _array1 = global.PlayerWeapons;
-						var _predicate1 = function(_val, _index){
-						    return _val == global.WeaponList.hsmg;
-						}
-						var _ar_id1 = array_find_index(_array1, _predicate1);
-						array_set(global.PlayerWeapons, _ar_id1, global.WeaponList.usmg);
-						//global.PlayerAmmo[_ar_id1] += 210;//add ammo
-						global.PlayerReserve[_ar_id1] += 150;//add ammo
-						
-						//Fill mag to new weapon's mag size if not reloading
-						if(!oPlayer.isReloading){
-							global.PlayerMag[_ar_id1] = global.WeaponList.usmg.magSize;
-						}
-						//instance_create_depth(oPlayer.x, oPlayer.y, -y, oHardcoreSMG);
-					}else if(oPlayer.weapon == global.WeaponList.hlmg){
-						//audio_play_sound(sndBuy, 8, false);
-						oSFX.buySnd = true;
-						var _array1 = global.PlayerWeapons;
-						var _predicate1 = function(_val, _index){
-						    return _val == global.WeaponList.hlmg;
-						}
-						var _ar_id1 = array_find_index(_array1, _predicate1);
-						array_set(global.PlayerWeapons, _ar_id1, global.WeaponList.ulmg);
-						//global.PlayerAmmo[_ar_id1] += 400;//add ammo
-						global.PlayerReserve[_ar_id1] += 200;//add ammo
-						
-						//Fill mag to new weapon's mag size if not reloading
-						if(!oPlayer.isReloading){
-							global.PlayerMag[_ar_id1] = global.WeaponList.ulmg.magSize;
-						}
-						//instance_create_depth(oPlayer.x, oPlayer.y, -y, oHardcoreLMG);
-					}else if(oPlayer.weapon == global.WeaponList.hbazooka){
-						//audio_play_sound(sndBuy, 8, false);
-						oSFX.buySnd = true;
-						var _array1 = global.PlayerWeapons;
-						var _predicate1 = function(_val, _index){
-						    return _val == global.WeaponList.hbazooka;
-						}
-						var _ar_id1 = array_find_index(_array1, _predicate1);
-						array_set(global.PlayerWeapons, _ar_id1, global.WeaponList.ubazooka);
-						//global.PlayerAmmo[_ar_id1] += 30;//add ammo
-						global.PlayerReserve[_ar_id1] += 9;//add ammo
-						
-						//Fill mag to new weapon's mag size if not reloading
-						if(!oPlayer.isReloading){
-							global.PlayerMag[_ar_id1] = global.WeaponList.ubazooka.magSize;
-						}
-						//instance_create_depth(oPlayer.x, oPlayer.y, -y, oHardcoreBazooka);
-					}else{
-						oHUD.playerScore += wallbuyCost;
-						if(!audio_is_playing(sndMax)){
-							audio_play_sound(sndMax, 10, false);
-						}
-					}
-			    }else{
-			        //Play a sound or show a message indicating insufficient points
-			        //Add your insufficient points logic here
-					//audio_play_sound(sndNoMoney, 8, false);
-					oSFX.brokeSnd = true;
-					if(!audio_is_playing(sndBroke)){
-						audio_play_sound(sndBroke, 10, false);
-						instance_destroy(oTextbox);
-					}	
-			    }
-			}
-		}
+	if(!_nearShop){
+		instance_destroy(oTextbox);
 	}
 }
 
 //Death / Game Over
 if(hp <= 0){
-	//audio_pause_all();
-	if(audio_is_playing(sndLaugh2)){
-		audio_stop_sound(sndLaugh2);
+	//Stop the sounds that shouldn't carry over to the game over screen
+	var _stopSounds = [sndLaugh2, sndLowHealth, sndTrainWarning, sndTrain, sndRoundEnd1, sndRoundStart1];
+	for(var i = 0; i < array_length(_stopSounds); i++){
+		audio_stop_sound(_stopSounds[i]);
 	}
-	if(audio_is_playing(sndLowHealth)){
-		audio_stop_sound(sndLowHealth);
-	}
-	if(audio_is_playing(sndTrainWarning)){
-		audio_stop_sound(sndTrainWarning);
-	}
-	if(audio_is_playing(sndTrain)){
-		audio_stop_sound(sndTrain);
-	}
-	if(audio_is_playing(sndRoundEnd1)){
-		audio_stop_sound(sndRoundEnd1);
-	}
-	if(audio_is_playing(sndRoundStart1)){
-		audio_stop_sound(sndRoundStart1);
-	}
+
 	if(instance_exists(oWaveEndScreen)){
 		instance_destroy(oWaveEndScreen);
 	}
 	set_song_ingame(noone, 0, 0, false);//Fade out music cleanly
-	//Play a sound effect
 	audio_play_sound(sndGameOver, 8, false);
-	//Create the game over object
+
 	instance_create_depth(0, 0, -10000, oGameOverScreen);
-	
-	//Poof
-	//instance_create_depth(x, y, depth, oAnimatedVFX);
-	create_animated_vfx(sPoof, x, y, depth);
-	oHUD.playerScore = 500;
-	clear_weapons();
-	//array_resize(global.PlayerAmmo, 1);
-	array_resize(global.PlayerMag, 1);
-	array_resize(global.PlayerReserve, 1);
-	array_resize(global.PlayerWeapons, 1);
-	//global.PlayerAmmo = [];//Completely reset the ammo array.
-	//Reset pistol mag and reserve
-	global.PlayerMag[0] = global.WeaponList.pistol.magSize;
-	global.PlayerReserve[0] = -1;//unlimited
-	instance_destroy();//Destroy Ourself.
-}
+	create_animated_vfx(sPoof, x, y, depth);//Poof
 
-var nearWallbuy = false;
-
-//Check collision with every wallbuy object type
-if((collision_circle(x, y, 32, oShotgunBuyPad, false, true) ||
-    collision_circle(x, y, 32, oRaygunBuyPad, false, true) ||
-    collision_circle(x, y, 32, oSniperBuyPad, false, true) ||
-    collision_circle(x, y, 32, oAssaultBuyPad, false, true) ||
-    collision_circle(x, y, 32, oBazookaBuyPad, false, true) ||
-    collision_circle(x, y, 32, oSMGBuyPad, false, true) ||
-    collision_circle(x, y, 32, oLMGBuyPad, false, true) ||
-    collision_circle(x, y, 32, oMedkitBuyPad, false, true) ||
-    collision_circle(x, y, 32, oDebris, false, true) ||
-	collision_circle(x, y, 32, oMusicBlockHouse, false, true) ||
-	collision_circle(x, y, 32, oMusicBlockFacility, false, true) ||
-	collision_circle(x, y, 32, oMusicBlockTemple, false, true) ||
-	collision_circle(x, y, 32, oMusicBlockOverlook, false, true) ||
-	collision_circle(x, y, 32, oMusicBlockTestLevel, false, true) ||
-	collision_circle(x, y, 32, oSlotBuyPad, false, true) ||
-	collision_circle(x, y, 32, oScratchcardBuyPad, false, true) ||
-    collision_circle(x, y, 32, oArmoryAugmentor, false, true))) && instance_exists(oTextbox) {
-    nearWallbuy = true;
-}
-
-if(!nearWallbuy) {//Only destroy the textbox if the player isn't near any wallbuy object.
-    if(instance_exists(oTextbox)) {
-        instance_destroy(oTextbox);
-    }
-	//nearWallbuy = false;
+	clear_weapons();//Back to just the pistol, and set the score back to 500
+	instance_destroy();//Destroy ourself.
 }
 
 //Check which area the player is in
-if(instance_exists(oAreaMarker)){
-	if(place_meeting(x, y, oAreaMarker)) {
-	    var inst = instance_place(x, y, oAreaMarker);
-	    if(instance_exists(inst)) {
-	        global.playerAreaID = inst.areaID;
-	    }
-	}
+var _area = instance_place(x, y, oAreaMarker);
+if(_area != noone){
+	global.playerAreaID = _area.areaID;
 }
 
-if(global.energyshield && shield < maxShield) {
-	if(shieldRegenTimer > 0) {
+//Energy shield regeneration
+if(global.energyshield && shield < maxShield){
+	if(shieldRegenTimer > 0){
 		shieldRegenTimer--;
-	}else {
-		//shield += shieldRegenRate;
+	}else{
 		shield = min(shield + shieldRegenRate, maxShield);
 	}
 }
 
-//global.playerSurvivalTime = current_time - spawnTime;
-
-//Only increment if NOT paused
-if(!instance_exists(oPauseMenu)) {
-	survivalSteps++;
-}
-
-//Convert to seconds
-global.playerSurvivalTime = survivalSteps div room_speed;
+//Survival time (*this code doesn't run while paused)
+survivalSteps++;
+global.playerSurvivalTime = survivalSteps div room_speed;//Convert to seconds

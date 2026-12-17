@@ -1,118 +1,64 @@
-var camX = camera_get_view_x(view_camera[0]);
-var camY = camera_get_view_y(view_camera[0]);
-var camW = camera_get_view_width(view_camera[0]);
-var camH = camera_get_view_height(view_camera[0]);
+///oPlayer Draw GUI Event
+/*This object represents the player.*/
+//This event is responsible for drawing the health bar, shield bar and ammo around the player (at 3x scale).
 
-var camCenterX = camX + (camW * 0.5);
-var camCenterY = camY + (camH * 0.5);
-
-var dx = x - camCenterX;
-var dy = y - camCenterY;
-
-if!(instance_exists(oPauseMenu) || instance_exists(oVictoryScreen) || instance_exists(oGameOverScreen)){
-	draw_set_font(fnt8Bit);//Should be 8-bit, see part 10 on YouTube series.
-	//draw_set_font(global.font2);
-	var _wx = display_get_gui_width();
-	var _wy = display_get_gui_height();
-
-	//Draw HP
-	var _healthPercent = oPlayer.hp / oPlayer.maxHp;
-	var _hpImage = _healthPercent * (sprite_get_number(sPlayerHealth2) - 1);
-	//draw_sprite_ext(sPlayerHealth, _hpImage, x, y - sprite_height - 1, image_xscale, image_yscale, image_angle, image_blend, image_alpha);
-	draw_sprite_ext(sPlayerHealth2, _hpImage, _wx/2 + (dx * 3), _wy/2 + (dy * 3) - (sprite_height * 3) - 3, image_xscale * 3, image_yscale * 3, image_angle, image_blend, image_alpha);
-
-	//draw_sprite_ext(sPlayerHealth, _hpImage, oPlayer.x, _wy/2 - (sprite_height * 3) - 3, image_xscale * 3, image_yscale * 3, image_angle, image_blend, image_alpha);
-	draw_set_halign(fa_center);
-	//draw_text_transformed(x, y - sprite_height - 12, string(hp), .6, .6, 0);
-	draw_text_transformed(_wx/2 + (dx * 3), _wy/2 + (dy * 3) - (sprite_height * 3) - (12 * 3), string(hp), (.6 * 3), (.6 * 3), 0);
-	//draw_set_halign(fa_left);
-
-	//Draw Shield Bar (below HP bar)
-	//if(global.energyshield && maxShield > 0) {
-	if(global.energyshield && variable_instance_exists(id, "shield") && variable_instance_exists(id, "maxShield")) {
-		if(maxShield > 0) {
-			var _shieldRatio = oPlayer.shield / oPlayer.maxShield;
-			//_shieldRatio = clamp(_shieldRatio, 0, 1);
-			var _shImage = _shieldRatio * (sprite_get_number(sPlayerShield2) - 1);
-			draw_sprite_ext(sPlayerShield2, _shImage, _wx/2 + (dx * 3), _wy/2 + (dy * 3) + (sprite_height) - (5 * 3), image_xscale * 3, image_yscale * 3, image_angle, image_blend, image_alpha);//48 = below HP bar
-			draw_text_transformed(_wx/2 + (dx * 3), _wy/2 + (dy * 3) + (sprite_height) - (3 * 3), string(shield), (.6 * 3), (.6 * 3), 0);
-		}
-	}
-
-	//ammo for current weapon
-	draw_set_font(global.fontHUD);
-	var _ammoX = _wx/2 + (dx * 3);
-	var _ammoY= _wy/2 + (dy * 3) + (12 * 3);
-	var _color = c_white;
-	
-	/*
-	if(global.PlayerAmmo[oPlayer.selectedWeapon] == 0){
-		_color = c_red;
-	}else{
-		_color = c_white;
-	}
-	draw_text_transformed_color(_ammoX, _ammoY, "Ammo: " + string(global.PlayerAmmo[oPlayer.selectedWeapon]), 2, 2, 0, _color, _color, _color, _color, 1);
-	*/
-	
-	if(oPlayer.selectedWeapon == 0){
-		if(oPlayer.isReloading){
-			ammoText = "Reloading";
-			_color = c_white;
-			//Draw reload progress bar
-			var _barWidth = 130;
-			var _barHeight = 24;
-			var _progress = 1 - (oPlayer.reloadTimer / oPlayer.weapon.reloadTime);
-			draw_set_color(c_dkgray);
-			//draw_rectangle(_ammoX - _barWidth/2, _ammoY + 3, _ammoX + _barWidth/2, _ammoY + 3 + _barHeight, false);
-			draw_roundrect(_ammoX - _barWidth/2, _ammoY + 3, _ammoX + _barWidth/2, _ammoY + 3 + _barHeight, false);
-			//draw_roundrect_ext(_ammoX - _barWidth/2, _ammoY + 3, _ammoX + _barWidth/2, _ammoY + 3 + _barHeight, 1, 1, false);
-			draw_set_color(c_yellow);
-			//draw_rectangle(_ammoX - _barWidth/2, _ammoY + 3, _ammoX - _barWidth/2 + _barWidth * _progress, _ammoY + 3 + _barHeight, false);
-			draw_roundrect(_ammoX - _barWidth/2, _ammoY + 3, _ammoX - _barWidth/2 + _barWidth * _progress, _ammoY + 3 + _barHeight, false);
-			draw_set_color(c_white);
-		}else{
-			//Any pistol variant will be at index 0 → unlimited ammo
-			//ammoText = "Ammo: Unlimited";
-			//Pistol - show mag/unlimited
-			ammoText = string(global.PlayerMag[oPlayer.selectedWeapon]) + " | Unlimited";
-		}
-	}else{
-	    //Non‐pistol weapons → show actual ammo
-	    /*var ammoCount = global.PlayerAmmo[oPlayer.selectedWeapon];
-	    if(ammoCount == 0) {
-	        _color = c_red;
-	    }
-	    ammoText = "Ammo: " + string(ammoCount);*/
-		// Other weapons - show mag/reserve
-		var _mag = global.PlayerMag[oPlayer.selectedWeapon];
-		var _reserve = global.PlayerReserve[oPlayer.selectedWeapon];
-
-		if(_mag == 0){
-			_color = c_red;
-		}
-
-		if(oPlayer.isReloading){
-			ammoText = "Reloading";
-			_color = c_white;
-			//Draw reload progress bar
-			var _barWidth = 130;
-			var _barHeight = 24;
-			var _progress = 1 - (oPlayer.reloadTimer / oPlayer.weapon.reloadTime);
-			draw_set_color(c_dkgray);
-			//draw_rectangle(_ammoX - _barWidth/2, _ammoY + 3, _ammoX + _barWidth/2, _ammoY + 3 + _barHeight, false);
-			draw_roundrect(_ammoX - _barWidth/2, _ammoY + 3, _ammoX + _barWidth/2, _ammoY + 3 + _barHeight, false);
-			draw_set_color(c_yellow);
-			//draw_rectangle(_ammoX - _barWidth/2, _ammoY + 3, _ammoX - _barWidth/2 + _barWidth * _progress, _ammoY + 3 + _barHeight, false);
-			draw_roundrect(_ammoX - _barWidth/2, _ammoY + 3, _ammoX - _barWidth/2 + _barWidth * _progress, _ammoY + 3 + _barHeight, false);
-			draw_set_color(c_white);
-		}else{
-			ammoText = string(_mag) + " | " + string(_reserve);
-		}
-	}
-
-	draw_text_transformed_color(_ammoX, _ammoY, ammoText, 2, 2, 0, _color, _color, _color, _color, 1);
-	
-	//draw_text_transformed_color(_ammoX, _ammoY, "Ammo: " + string(global.PlayerAmmo[oPlayer.selectedWeapon]), 2, 2, 0, _color, _color, _color, _color, 1);
-	//draw_text_transformed(_ammoX, _ammoY, "Ammo: " + string(global.PlayerAmmo[oPlayer.selectedWeapon]), 2, 2, 0);
-	draw_set_halign(fa_left);
+//Hide it while a menu or end screen is open
+if(instance_exists(oPauseMenu) || instance_exists(oVictoryScreen) || instance_exists(oGameOverScreen)){
+	exit;
 }
+
+//The player's position on the GUI layer (the GUI is 3x the room, centered on the camera)
+var _camCenterX = camera_get_view_x(view_camera[0]) + (camera_get_view_width(view_camera[0]) * 0.5);
+var _camCenterY = camera_get_view_y(view_camera[0]) + (camera_get_view_height(view_camera[0]) * 0.5);
+var _guiX = (display_get_gui_width() / 2) + ((x - _camCenterX) * 3);
+var _guiY = (display_get_gui_height() / 2) + ((y - _camCenterY) * 3);
+
+draw_set_font(fnt8Bit);//Should be 8-bit, see part 10 on YouTube series.
+draw_set_halign(fa_center);
+
+//Health bar and number above the player
+var _hpImage = (hp / maxHp) * (sprite_get_number(sPlayerHealth2) - 1);
+draw_sprite_ext(sPlayerHealth2, _hpImage, _guiX, _guiY - (sprite_height * 3) - 3, image_xscale * 3, image_yscale * 3, image_angle, image_blend, image_alpha);
+draw_text_transformed(_guiX, _guiY - (sprite_height * 3) - (12 * 3), string(hp), (.6 * 3), (.6 * 3), 0);
+
+//Shield bar and number below the player
+if(global.energyshield && maxShield > 0){
+	var _shImage = (shield / maxShield) * (sprite_get_number(sPlayerShield2) - 1);
+	draw_sprite_ext(sPlayerShield2, _shImage, _guiX, _guiY + sprite_height - (5 * 3), image_xscale * 3, image_yscale * 3, image_angle, image_blend, image_alpha);//48 = below HP bar
+	draw_text_transformed(_guiX, _guiY + sprite_height - (3 * 3), string(shield), (.6 * 3), (.6 * 3), 0);
+}
+
+//Ammo for the current weapon
+draw_set_font(global.fontHUD);
+var _ammoX = _guiX;
+var _ammoY = _guiY + (12 * 3);
+var _color = c_white;
+var _ammoText;
+
+if(isReloading){
+	_ammoText = "Reloading";
+
+	//Draw reload progress bar
+	var _barWidth = 130;
+	var _barHeight = 24;
+	var _progress = 1 - (reloadTimer / reloadDuration);
+
+	draw_set_color(c_dkgray);
+	draw_roundrect(_ammoX - _barWidth/2, _ammoY + 3, _ammoX + _barWidth/2, _ammoY + 3 + _barHeight, false);
+	draw_set_color(c_yellow);
+	draw_roundrect(_ammoX - _barWidth/2, _ammoY + 3, _ammoX - _barWidth/2 + _barWidth * _progress, _ammoY + 3 + _barHeight, false);
+	draw_set_color(c_white);
+}else{
+	//Mag | reserve (*-1 reserve means unlimited)
+	var _mag = global.PlayerMag[selectedWeapon];
+	var _reserve = global.PlayerReserve[selectedWeapon];
+	_ammoText = string(_mag) + " | " + ((_reserve == -1) ? "Unlimited" : string(_reserve));
+
+	if(_mag == 0){
+		_color = c_red;
+	}
+}
+
+draw_text_transformed_color(_ammoX, _ammoY, _ammoText, 2, 2, 0, _color, _color, _color, _color, 1);
+
+draw_set_halign(fa_left);
