@@ -8,7 +8,7 @@
 /// @param {Asset.GMObject} _createObj The weapon object created for the player (oShotgun, oRaygun, etc.)
 function scr_HandleWallbuy(_cost, _ammoAdd, _baseWeapon,  _hardcoreWeapon, _ultraWeapon, _createObj){
 	//Only interact when in range and the textbox exists
-	if(distance_to_object(oPlayer) < 32 && instance_exists(oTextbox)){
+	if(player_in_range() && instance_exists(oTextbox)){
 		if(keyboard_check_pressed(vk_space) xor ((global.controllerMode == 1) && gamepad_button_check_pressed(0, gp_face3))){
 			//Find the slot of any variant of this weapon the player already owns (-1 if none)
 			var _slot = -1;

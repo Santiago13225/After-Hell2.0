@@ -26,8 +26,8 @@
   "nineSlice":null,
   "origin":4,
   "parent":{
-    "name":"Wall Objects",
-    "path":"folders/Wall Objects.yy",
+    "name":"Other",
+    "path":"folders/Other.yy",
   },
   "preMultiplyAlpha":false,
   "resourceType":"GMSprite",

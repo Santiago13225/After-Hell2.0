@@ -1,12 +1,10 @@
-#region
-
 //function Transitions(){
 global.midTransition = false;
 global.roomTarget = -1;
 
 //Places the sequences in the room 
 function TransitionPlaceSequence(_type){
-	if (layer_exists("transition")){
+	if(layer_exists("transition")){
 		layer_destroy("transition");
 	}
 	var _lay = layer_create(-9999, "transition");
@@ -45,4 +43,3 @@ function TransitionFinished(){
 	layer_sequence_destroy(self.elementID);
 	global.midTransition = false;
 }
-#endregion

@@ -9,8 +9,8 @@
   "name":"oMusicBlockTemple1",
   "overriddenProperties":[],
   "parent":{
-    "name":"Wall Objects",
-    "path":"folders/Wall Objects.yy",
+    "name":"Other",
+    "path":"folders/Other.yy",
   },
   "parentObjectId":null,
   "persistent":false,

@@ -1,3 +1,14 @@
+//How close (in pixels) the player must be to interact with a shop, pad or other interactable.
+//Used for opening the textbox, pressing the interact key and closing the textbox.
+#macro INTERACT_RANGE 32
+
+/// @function player_in_range()
+/// @description Returns true while the player's collision box touches this interactable's circle (its x, y and radius).
+/// Call it from inside a with() on the interactable, or from the interactable itself.
+function player_in_range(){
+	return collision_circle(x, y, radius, oPlayer, false, true) != noone;
+}
+
 /// @function draw_my_weapon()
 /// @description Draws the player's weapon next to the player, rotated to the aim direction and flipped upright.
 /// Call it from the player's Draw event: it uses the player's variables (weapon, weaponOffsetDist, aimDir, centerY).

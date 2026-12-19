@@ -377,7 +377,7 @@ for(var i = 0; i < array_length(weaponShop); i++){
 
 //Medkit
 with(oMedkitBuyPad){
-	if((distance_to_object(oPlayer) < 32) && instance_exists(oTextbox) && _interactPressed){
+	if(player_in_range() && instance_exists(oTextbox) && _interactPressed){
 		if(spend_points(500)){
 			oSFX.buySnd = true;
 			instance_create_depth(oPlayer.x, oPlayer.y, -y, oMedkit);
@@ -388,7 +388,7 @@ with(oMedkitBuyPad){
 
 //Slot machine
 with(oSlotBuyPad){
-	if(distance_to_object(oPlayer) < 32 && instance_exists(oTextbox) && _interactPressed){
+	if(player_in_range() && instance_exists(oTextbox) && _interactPressed){
 		if(spend_points(50)){
 			//Create slot machine if it doesn't exist
 			if(!instance_exists(oSlot5)){
@@ -413,7 +413,7 @@ with(oSlotBuyPad){
 
 //Scratch card
 with(oScratchcardBuyPad){
-	if(distance_to_object(oPlayer) < 32 && instance_exists(oTextbox) && _interactPressed && !instance_exists(oScratchcard)){
+	if(player_in_range() && instance_exists(oTextbox) && _interactPressed && !instance_exists(oScratchcard)){
 		if(spend_points(50)){
 			instance_create_depth(0, 0, -7000, oScratchcard);
 		}
@@ -423,7 +423,7 @@ with(oScratchcardBuyPad){
 
 //Debris (*pay to clear it)
 with(oDebris){
-	if((distance_to_object(oPlayer) < 32) && instance_exists(oTextbox) && _interactPressed){
+	if(player_in_range() && instance_exists(oTextbox) && _interactPressed){
 		if(spend_points(500)){
 			oSFX.buySnd = true;
 			instance_destroy();
@@ -437,7 +437,7 @@ for(var i = 0; i < array_length(musicBlocks); i++){
 	var _radio = musicBlocks[i];
 
 	with(_radio.block){
-		if(distance_to_object(oPlayer) < 32 && instance_exists(oTextbox) && _interactPressed){
+		if(player_in_range() && instance_exists(oTextbox) && _interactPressed){
 			audio_play_sound(sndRadio, 10, false);
 			if(audio_is_playing(_radio.songA)){
 				set_song_ingame(_radio.songB, 2 * 60, 2 * 60, true);
@@ -451,7 +451,7 @@ for(var i = 0; i < array_length(musicBlocks); i++){
 
 //Armory augmentor (*upgrades the selected weapon one tier)
 with(oArmoryAugmentor){
-	if((distance_to_object(oPlayer) < 32) && instance_exists(oTextbox) && _interactPressed){
+	if(player_in_range() && instance_exists(oTextbox) && _interactPressed){
 		if(spend_points(5000)){
 			if(oPlayer.upgradeWeapon()){
 				oSFX.buySnd = true;
@@ -472,9 +472,10 @@ if(instance_exists(oTextbox)){
 	var _nearShop = false;
 
 	for(var i = 0; i < array_length(interactObjects); i++){
-		if(collision_circle(x, y, 32, interactObjects[i], false, true)){
-			_nearShop = true;
-			break;
+		with(interactObjects[i]){
+			if(player_in_range()){
+				_nearShop = true;
+			}
 		}
 	}
 
