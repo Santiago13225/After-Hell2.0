@@ -1,12 +1,8 @@
 ///oRaygun Create Event
-/*This object represents the raygun object.*/
-//This event is responsible for setting some variables for the raygun object.
-depth = -y;
+/*This object represents the raygun pickup.*/
+//This event is responsible for saying which weapon this pickup gives and how much ammo comes with it.
 
-sprite_index = global.WeaponList.raygun.pickupSprite;
-
-//Floating
-//floatDir = 0;
-//floatSpd = 6;
-
-ammoAdd = 60;
+//weaponData = global.WeaponList.raygun;//Which weapon this pickup gives
+weaponType = "raygun";//Key in global.WeaponList(*the MK.II and MK.III versions are looked up from it)
+ammoAdd = 60;//Reserve ammo it gives
+event_inherited();//The parent sets the depth, sprite and weapon variants from weaponType

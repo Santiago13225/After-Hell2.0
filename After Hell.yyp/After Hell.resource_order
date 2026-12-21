@@ -331,6 +331,7 @@
     {"name":"oWaveEndScreen","order":14,"path":"objects/oWaveEndScreen/oWaveEndScreen.yy",},
     {"name":"oWaveStartScreen","order":16,"path":"objects/oWaveStartScreen/oWaveStartScreen.yy",},
     {"name":"oWeaponPickup","order":14,"path":"objects/oWeaponPickup/oWeaponPickup.yy",},
+    {"name":"oWeaponPickupParent","order":184,"path":"objects/oWeaponPickupParent/oWeaponPickupParent.yy",},
     {"name":"oWindGust","order":7,"path":"objects/oWindGust/oWindGust.yy",},
     {"name":"oWindManager","order":6,"path":"objects/oWindManager/oWindManager.yy",},
     {"name":"oWindSoundBlock","order":83,"path":"objects/oWindSoundBlock/oWindSoundBlock.yy",},

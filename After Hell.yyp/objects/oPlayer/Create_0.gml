@@ -129,36 +129,31 @@ upgradeWeapon = function(){
 	
 	for(var i = 0; i < array_length(weaponTypes); i++){
 		var _t = weaponTypes[i];
-		
 		if(weapon == global.WeaponList[$ _t]){
 			_new = global.WeaponList[$ "h" + _t];
 		}else if(weapon == global.WeaponList[$ "h" + _t]){
 			_new = global.WeaponList[$ "u" + _t];
 		}
-		
 		if(_new != undefined){
 			_type = _t;
 			break;
 		}
 	}
-	
 	if(_new == undefined){
 		return false;
 	}
-	
 	global.PlayerWeapons[selectedWeapon] = _new;
-	
 	//Add the reserve ammo for this weapon type (*the pistol isn't in the shop table: its reserve is unlimited)
 	for(var i = 0; i < array_length(weaponShop); i++){
 		if(weaponShop[i].type == _type){
-			global.PlayerReserve[selectedWeapon] += weaponShop[i].ammo;
+			//global.PlayerReserve[selectedWeapon] += weaponShop[i].ammo;
+			add_reserve(selectedWeapon, weaponShop[i].ammo);//Capped at MAX_RESERVE
+			break;//Found this weapon type's ammo, no need to keep looking
 		}
 	}
-	
 	//Fill the new weapon's mag unless a reload is running
 	if(!isReloading){
 		global.PlayerMag[selectedWeapon] = _new.magSize;
 	}
-	
 	return true;
 };

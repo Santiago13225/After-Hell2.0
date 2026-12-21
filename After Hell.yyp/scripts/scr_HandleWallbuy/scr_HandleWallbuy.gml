@@ -25,17 +25,35 @@ function scr_HandleWallbuy(_cost, _ammoAdd, _baseWeapon,  _hardcoreWeapon, _ultr
 			//A new weapon costs the full price, an ammo refill costs half
 			var _price = (_slot == -1) ? _cost : ceil(_cost * 0.5);
 
-			if(spend_points(_price)){
+			//Is the reserve for an owned weapon already full?
+			var _reserveFull = false;
+			if(_slot != -1){
+				_reserveFull = (global.PlayerReserve[_slot] >= MAX_RESERVE);
+			}
+
+			if(_reserveFull){
+				//Don't charge for ammo the player can't carry
+				//if(!audio_is_playing(sndMax)){
+				//	audio_play_sound(sndMax, 10, false);
+				//}
+				oSFX.wrongSnd = true;
+				instance_destroy(oTextbox);
+			}else if(spend_points(_price)){
 				oSFX.buySnd = true;
-				
+
 				if(_slot == -1){
 					instance_create_depth(oPlayer.x, oPlayer.y, -y, _createObj);//Give the weapon
+					instance_destroy(oTextbox);//Close the prompt after buying a new weapon
 				}else{
-					global.PlayerReserve[_slot] += _ammoAdd;//Top up the reserve ammo
+					add_reserve(_slot, _ammoAdd);//Top up the reserve ammo(*capped at MAX_RESERVE)
+					//global.PlayerReserve[_slot] += _ammoAdd;//Top up the reserve ammo(*the prompt stays open to buy more)
+					if(global.PlayerReserve[_slot] >= MAX_RESERVE){//That purchase filled the reserve: close the prompt without needing another press
+						instance_destroy(oTextbox);
+					}
 				}
+			}else{
+				instance_destroy(oTextbox);//Not enough points: close the prompt(*spend_points plays both "broke" sounds)
 			}
-			//Close the prompt
-			instance_destroy(oTextbox);
 		}
 	}
 }

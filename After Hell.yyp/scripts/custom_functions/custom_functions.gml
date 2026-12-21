@@ -2,6 +2,19 @@
 //Used for opening the textbox, pressing the interact key and closing the textbox.
 #macro INTERACT_RANGE 32
 
+#macro MAX_RESERVE 9999
+
+/// @function add_reserve(_slot, _amount)
+/// @description Adds ammo to a weapon's reserve, up to the cap. Returns true if any ammo was added, false if the reserve is unlimited or already full.
+function add_reserve(_slot, _amount){
+	var _reserve = global.PlayerReserve[_slot];
+	if(_reserve == -1 || _reserve >= MAX_RESERVE){
+		return false;
+	}
+	global.PlayerReserve[_slot] = min(_reserve + _amount, MAX_RESERVE);
+	return true;
+}
+
 /// @function player_in_range()
 /// @description Returns true while the player's collision box touches this interactable's circle (its x, y and radius).
 /// Call it from inside a with() on the interactable, or from the interactable itself.

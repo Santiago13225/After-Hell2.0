@@ -365,6 +365,7 @@
     {"id":{"name":"oWaveEndScreen","path":"objects/oWaveEndScreen/oWaveEndScreen.yy",},},
     {"id":{"name":"oWaveStartScreen","path":"objects/oWaveStartScreen/oWaveStartScreen.yy",},},
     {"id":{"name":"oWeaponPickup","path":"objects/oWeaponPickup/oWeaponPickup.yy",},},
+    {"id":{"name":"oWeaponPickupParent","path":"objects/oWeaponPickupParent/oWeaponPickupParent.yy",},},
     {"id":{"name":"oWindGust","path":"objects/oWindGust/oWindGust.yy",},},
     {"id":{"name":"oWindManager","path":"objects/oWindManager/oWindManager.yy",},},
     {"id":{"name":"oWindSoundBlock","path":"objects/oWindSoundBlock/oWindSoundBlock.yy",},},

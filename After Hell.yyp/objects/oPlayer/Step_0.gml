@@ -176,7 +176,7 @@ if(global.controllerMode == 0){
 	aimDir = point_direction(x, centerY, mouse_x, mouse_y);
 }
 
-//Controller (*keeps the last direction when the stick is released)
+//Controller(*keeps the last direction when the stick is released)
 if(global.controllerMode == 1){
 	if(global.xaxisRight != 0 || global.yaxisRight != 0){
 		aimDir = point_direction(0, 0, global.xaxisRight, global.yaxisRight);
@@ -449,7 +449,7 @@ for(var i = 0; i < array_length(musicBlocks); i++){
 	}
 }
 
-//Armory augmentor (*upgrades the selected weapon one tier)
+//Armory augmentor(*upgrades the selected weapon one tier)
 with(oArmoryAugmentor){
 	if(player_in_range() && instance_exists(oTextbox) && _interactPressed){
 		if(spend_points(5000)){

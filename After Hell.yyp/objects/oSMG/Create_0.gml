@@ -1,12 +1,8 @@
 ///oSMG Create Event
-/*This object represents the smg object.*/
-//This event is responsible for setting some variables for the smg object.
-depth = -y;
+/*This object represents the SMG pickup.*/
+//This event is responsible for saying which weapon this pickup gives and how much ammo comes with it.
 
-sprite_index = global.WeaponList.smg.pickupSprite;
-
-//Floating
-//floatDir = 0;
-//floatSpd = 6;
-
-ammoAdd = 150;
+//weaponData = global.WeaponList.smg;//Which weapon this pickup gives
+weaponType = "smg";//Key in global.WeaponList(*the MK.II and MK.III versions are looked up from it)
+ammoAdd = 150;//Reserve ammo it gives
+event_inherited();//The parent sets the depth, sprite and weapon variants from weaponType

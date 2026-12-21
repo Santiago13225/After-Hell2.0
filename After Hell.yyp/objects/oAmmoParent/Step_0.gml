@@ -51,15 +51,21 @@ for(var i = 0; i < array_length(global.PlayerWeapons); i++){
 		break;//Stop at the first match.
 	}
 }
-var _hasWeapon = (_pos != -1);
 
-//Pull toward the player when close (a much larger radius with the magnet modifier), but only if the player has a matching weapon
+//The pickup can be taken only if the player has a matching weapon and its reserve has room (*-1 is unlimited, so it never takes ammo)
+var _canTake = false;
+if(_pos != -1){
+	var _reserve = global.PlayerReserve[_pos];
+	_canTake = (_reserve != -1 && _reserve < MAX_RESERVE);
+}
+
+//Pull toward the player when close (*a much larger radius with the magnet modifier), but only if the player has a matching weapon
 var _radius = 32;
 if(global.magnet){
 	_radius = 256;
 }
 
-if(instance_exists(oPlayer) && _hasWeapon){
+if(instance_exists(oPlayer) && _canTake){
 	var _dist = point_distance(x, y, oPlayer.x, oPlayer.y);
 
 	if(_dist < _radius){
@@ -71,11 +77,12 @@ if(instance_exists(oPlayer) && _hasWeapon){
 	}
 }
 
-//Pickup: only if the player has a matching weapon (otherwise the ammo is left alone)
-if(place_meeting(x, y, oPlayer) && _hasWeapon){
+//Pickup: only if the player can take the ammo (*otherwise the ammo is left alone)
+if(place_meeting(x, y, oPlayer) && _canTake){
 	//audio_play_sound(sndAmmo, 8, false);//Play sound effect.
 	oSFX.ammoSnd = true;//Tell the sound object to play the ammo sound.
 	//global.PlayerAmmo[_pos] += ammoAdd;
-	global.PlayerReserve[_pos] += ammoAdd;//Add to that weapon's reserve ammo.
+	//global.PlayerReserve[_pos] += ammoAdd;//Add to that weapon's reserve ammo. Old code.
+	add_reserve(_pos, ammoAdd);//Add to that weapon's reserve ammo (*capped at MAX_RESERVE).
 	instance_destroy();
 }
