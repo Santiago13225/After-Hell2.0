@@ -7,7 +7,7 @@ get_damage(oDamageParent);//Set damage behavior.
 var _healthPercent = 1 - (hp / maxHp);
 image_index = _healthPercent * image_number;
 
-if hp <= 0{//If HP is less than or equal to 0...
+if(hp <= 0){//If HP is less than or equal to 0...
 	//Create Explosion
 	//Code to set explosion size within crate
 	var _boomInst = instance_create_depth(x + 8, y + 8, -3000, oExplosion);
@@ -27,7 +27,7 @@ if hp <= 0{//If HP is less than or equal to 0...
 	//Find the setup object safely
 	var _setup = instance_find(oSetupPathway, 0);
 
-	if(_setup != noone) {
+	if(_setup != noone){
 		var _grid = _setup.grid;
 
 		var cx = x div 16;
@@ -35,6 +35,8 @@ if hp <= 0{//If HP is less than or equal to 0...
 
 		mp_grid_clear_cell(_grid, cx, cy);
 	}
+
+	global.radar_dirty = true;//Tell the minimap to rebuild now that the crate is gone
 
 	instance_destroy();//Destroy self.
 }

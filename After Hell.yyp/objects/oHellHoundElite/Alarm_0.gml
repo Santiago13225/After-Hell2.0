@@ -12,11 +12,7 @@ if(path_exists(path)){
 }
 path = path_add();
 
-if(instance_exists(oPauseMenu)){
-	pathspeed = 0;
-}else{
-	pathspeed = 2.0;
-}
+pathspeed = pathSpeedBase;//Normal path speed for this enemy type (*the old pause check that set it to 0 here could never run, since the event exits above while the pause menu is open)
 
 if(instance_exists(oPlayer)){//Check if the player object exists in the game.
 	//Set the target coordinates (x, y) to the player's position.
@@ -24,15 +20,20 @@ if(instance_exists(oPlayer)){//Check if the player object exists in the game.
 	target_y = oPlayer.y;
 	
 	//Attempt to find path using grid
-	if(mp_grid_path(oSetupPathway.grid, path, x, y, target_x, target_y, choose(0, 1))){
+	var _diag = choose(0, 1);//Allow diagonal steps on some attempts for variety
+	var _found = mp_grid_path(oSetupPathway.grid, path, x, y, target_x, target_y, _diag);
+
+	if(!_found && _diag == 0){//Diagonal steps can open routes that straight-only paths can't, so try again with them
+		_found = mp_grid_path(oSetupPathway.grid, path, x, y, target_x, target_y, 1);
+	}
+
+	if(_found){
 		path_start(path, pathspeed, path_action_stop, true);
 		usingPathfinding = true;
-		//alarm_set(0, 120);//Retry later to keep updating the path
 		alarm_set(0, calc_path_delay);
 	}else{
+		path_end();//Stop following the old path before falling back to dumb chase
 		usingPathfinding = false;
 		alarm_set(0, 15);//Retry in 15 steps (~0.25 seconds)
-		//Optional: Log if path fails
-		//show_debug_message("Hellhound failed to find path at: " + string(x) + "," + string(y));
 	}
 }

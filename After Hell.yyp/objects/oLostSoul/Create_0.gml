@@ -26,7 +26,8 @@ dir = 0;//Direction the lost soul is facing.
 xspd = 0;//Horizontal speed.
 yspd = 0;//Vertical speed.
 
-pathspeed = 0.5;
+pathSpeedBase = 0.5;//Speed used when following a path (*each enemy type sets its own)
+pathspeed = pathSpeedBase;
 
 //State Machine
 state = 0;//Lost soul's current state.

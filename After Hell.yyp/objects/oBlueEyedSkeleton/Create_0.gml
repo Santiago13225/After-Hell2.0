@@ -4,7 +4,8 @@
 
 event_inherited();//Inherit the parent event.
 
-pathspeed = 1.0;
+pathSpeedBase = 1.0;//Speed used when following a path
+pathspeed = pathSpeedBase;
 
 //Movement Variables
 chaseSpd = 1.0;//Speed used when chasing a target.

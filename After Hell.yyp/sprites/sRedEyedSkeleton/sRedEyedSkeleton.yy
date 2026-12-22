@@ -24,7 +24,7 @@
   ],
   "name":"sRedEyedSkeleton",
   "nineSlice":null,
-  "origin":7,
+  "origin":9,
   "parent":{
     "name":"Enemies",
     "path":"folders/Enemies.yy",
@@ -80,7 +80,7 @@
     "visibleRange":null,
     "volume":1.0,
     "xorigin":9,
-    "yorigin":27,
+    "yorigin":26,
   },
   "swatchColours":null,
   "swfPrecision":2.525,

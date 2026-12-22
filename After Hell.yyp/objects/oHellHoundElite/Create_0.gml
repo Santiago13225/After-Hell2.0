@@ -13,7 +13,8 @@ dir = 0;//Direction the hellhound is facing.
 xspd = 0;//Horizontal speed.
 yspd = 0;//Vertical speed.
 
-pathspeed = 2.0;
+pathSpeedBase = 2.0;//Speed used when following a path(*each enemy type sets its own)
+pathspeed = pathSpeedBase;
 
 face = 1;//Default facing direction (1 for right).
 

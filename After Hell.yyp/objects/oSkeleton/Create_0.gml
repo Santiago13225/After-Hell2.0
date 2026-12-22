@@ -19,7 +19,9 @@ dir = 0;//Direction the skeleton is facing.
 xspd = 0;//Horizontal speed.
 yspd = 0;//Vertical speed.
 
-pathspeed = 0.5;
+pathSpeedBase = 0.5;//Speed used when following a path (*each enemy type sets its own)
+pathspeed = pathSpeedBase;
+//pathFailLogged = false;//Debug: only log the first failed path of a streak
 
 face = 1;//Default facing direction (1 for right).
 

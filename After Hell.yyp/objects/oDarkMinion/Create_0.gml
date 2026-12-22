@@ -13,7 +13,8 @@ dir = 0;//Direction the dark minion is facing.
 xspd = 0;//Horizontal speed.
 yspd = 0;//Vertical speed.
 
-pathspeed = 0.9;
+pathSpeedBase = 0.9;//Speed used when following a path (*each enemy type sets its own)
+pathspeed = pathSpeedBase;
 
 face = 1;//Default facing direction (1 for right).
 

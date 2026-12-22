@@ -4,7 +4,8 @@
 
 event_inherited();//Inherit the parent event.
 
-pathspeed = 1.8;//Speed used when following a path (*faster than the Blue-Eyed Wraith).
+pathSpeedBase = 1.8;//Speed used when following a path
+pathspeed = pathSpeedBase;
 
 //Movement Variables
 chaseSpd = 1.8;//Speed used when chasing a target without pathfinding.

@@ -12,28 +12,42 @@ if(path_exists(path)){
 }
 path = path_add();
 
-if(instance_exists(oPauseMenu)){//Keep: the fast variants lose their speed after a pause without this (cause not fully understood)
-	pathspeed = 0;
-}else{
-	pathspeed = 0.5;
-}
+pathspeed = pathSpeedBase;//Normal path speed for this enemy type (*the old pause check that set it to 0 here could never run, since the event exits above while the pause menu is open)
 
 if(instance_exists(oPlayer)){
 	target_x = oPlayer.x;//old coordinate target based solely on player
 	target_y = oPlayer.y;//old coordinate target based solely on player
-	//target_x = round(oPlayer.x / 16) * 16;//offsets the target slightly toward the center of the nearest grid cell
-	//target_y = round(oPlayer.y / 16) * 16;//adds padding to the player's target position
 
 	//Attempt to find path using grid
-	if(mp_grid_path(oSetupPathway.grid, path, x, y, target_x, target_y, choose(0, 1))){
+	var _diag = choose(0, 1);//Allow diagonal steps on some attempts for variety
+	var _found = mp_grid_path(oSetupPathway.grid, path, x, y, target_x, target_y, _diag);
+
+	if(!_found && _diag == 0){//Diagonal steps can open routes that straight-only paths can't, so try again with them
+		_found = mp_grid_path(oSetupPathway.grid, path, x, y, target_x, target_y, 1);
+	}
+
+	if(_found){
 		path_start(path, pathspeed, path_action_stop, true);
 		usingPathfinding = true;
-		//alarm_set(0, 120);//Retry later to keep updating the path
+		//pathFailLogged = false;
 		alarm_set(0, calc_path_delay);
-    }else{
-        usingPathfinding = false;
+	}else{
+		path_end();//Stop following the old path before falling back to dumb chase
+		usingPathfinding = false;
 		alarm_set(0, 15);//Retry in 15 steps (~0.25 seconds)
-        //Optional: Log if path fails
-        //show_debug_message("Skeleton failed to find path at: " + string(x) + "," + string(y));
-    }
+		
+		//Debug: report why the path failed, once per failure streak(*remove once the cause is found)
+		/*if(!pathFailLogged){
+			pathFailLogged = true;
+			var _sx = (x div 16) * 16;
+			var _sy = (y div 16) * 16;
+			var _tx = (target_x div 16) * 16;
+			var _ty = (target_y div 16) * 16;
+			var _startBlocked = (collision_rectangle(_sx + 2, _sy + 2, _sx + 13, _sy + 13, oWall, false, true) != noone);
+			var _targetBlocked = (collision_rectangle(_tx + 2, _ty + 2, _tx + 13, _ty + 13, oWall, false, true) != noone);
+			show_debug_message(object_get_name(object_index) + " no path in " + room_get_name(room)
+				+ " | start " + string(x) + "," + string(y) + " blocked=" + string(_startBlocked)
+				+ " | target " + string(target_x) + "," + string(target_y) + " blocked=" + string(_targetBlocked));
+		}*/
+	}
 }

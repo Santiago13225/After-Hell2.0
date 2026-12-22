@@ -489,6 +489,7 @@
     {"id":{"name":"sndLottery","path":"sounds/sndLottery/sndLottery.yy",},},
     {"id":{"name":"sndLowHealth","path":"sounds/sndLowHealth/sndLowHealth.yy",},},
     {"id":{"name":"sndMax","path":"sounds/sndMax/sndMax.yy",},},
+    {"id":{"name":"sndMaxAmmo","path":"sounds/sndMaxAmmo/sndMaxAmmo.yy",},},
     {"id":{"name":"sndMedkit500","path":"sounds/sndMedkit500/sndMedkit500.yy",},},
     {"id":{"name":"sndMenuTheme","path":"sounds/sndMenuTheme/sndMenuTheme.yy",},},
     {"id":{"name":"sndMoney","path":"sounds/sndMoney/sndMoney.yy",},},

@@ -13,7 +13,8 @@ dir = 0;//Direction the zombie is facing.
 xspd = 0;//Horizontal speed.
 yspd = 0;//Vertical speed.
 
-pathspeed = 0.6;
+pathSpeedBase = 0.6;//Speed used when following a path (*each enemy type sets its own)
+pathspeed = pathSpeedBase;
 
 face = 1;//Default facing direction (1 for right).
 

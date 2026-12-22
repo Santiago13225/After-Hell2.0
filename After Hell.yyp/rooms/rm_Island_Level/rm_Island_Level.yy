@@ -920,7 +920,7 @@
   "resourceType":"GMRoom",
   "resourceVersion":"2.0",
   "roomSettings":{
-    "Height":3240,
+    "Height":3248,
     "inheritRoomSettings":false,
     "persistent":false,
     "Width":3840,

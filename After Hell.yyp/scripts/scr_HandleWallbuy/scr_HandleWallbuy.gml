@@ -33,9 +33,9 @@ function scr_HandleWallbuy(_cost, _ammoAdd, _baseWeapon,  _hardcoreWeapon, _ultr
 
 			if(_reserveFull){
 				//Don't charge for ammo the player can't carry
-				//if(!audio_is_playing(sndMax)){
-				//	audio_play_sound(sndMax, 10, false);
-				//}
+				if(!audio_is_playing(sndMaxAmmo)){
+					audio_play_sound(sndMaxAmmo, 10, false);
+				}
 				oSFX.wrongSnd = true;
 				instance_destroy(oTextbox);
 			}else if(spend_points(_price)){

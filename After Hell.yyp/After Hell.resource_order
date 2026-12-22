@@ -452,6 +452,7 @@
     {"name":"sndLottery","order":125,"path":"sounds/sndLottery/sndLottery.yy",},
     {"name":"sndLowHealth","order":35,"path":"sounds/sndLowHealth/sndLowHealth.yy",},
     {"name":"sndMax","order":59,"path":"sounds/sndMax/sndMax.yy",},
+    {"name":"sndMaxAmmo","order":131,"path":"sounds/sndMaxAmmo/sndMaxAmmo.yy",},
     {"name":"sndMedkit500","order":52,"path":"sounds/sndMedkit500/sndMedkit500.yy",},
     {"name":"sndMenuTheme","order":17,"path":"sounds/sndMenuTheme/sndMenuTheme.yy",},
     {"name":"sndMoney","order":47,"path":"sounds/sndMoney/sndMoney.yy",},

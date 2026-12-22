@@ -284,8 +284,8 @@ if(accept_key){
 					resetSelections();
 					reset_perks();
 					oHUD.playerTotalScore = 500;
-					TransitionStart(rm_Mission0, sqFadeOut, sqFadeIn);
-					//TransitionStart(rm_TM0, sqFadeOut, sqFadeIn);
+					//TransitionStart(rm_Mission0, sqFadeOut, sqFadeIn);
+					TransitionStart(rm_TM0, sqFadeOut, sqFadeIn);
 					//menu_level = 1;
 					break;
 				//Survival Mode

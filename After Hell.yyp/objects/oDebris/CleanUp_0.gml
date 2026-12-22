@@ -9,8 +9,10 @@ if(_setup != noone){
 
 	var x1 = bbox_left div cell_size;
 	var y1 = bbox_top div cell_size;
-	var x2 = bbox_right div cell_size;
-	var y2 = bbox_bottom div cell_size;
+	//var x2 = bbox_right div cell_size;//old code
+	//var y2 = bbox_bottom div cell_size;//old code
+	var x2 = (bbox_right - 1) div cell_size;
+	var y2 = (bbox_bottom - 1) div cell_size;
 
 	for(var gx = x1; gx <= x2; gx++){
 		for(var gy = y1; gy <= y2; gy++){

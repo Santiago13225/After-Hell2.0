@@ -26,7 +26,7 @@
   ],
   "name":"sNightmare",
   "nineSlice":null,
-  "origin":7,
+  "origin":9,
   "parent":{
     "name":"Enemies",
     "path":"folders/Enemies.yy",
@@ -88,7 +88,7 @@
     "visibleRange":null,
     "volume":1.0,
     "xorigin":11,
-    "yorigin":31,
+    "yorigin":28,
   },
   "swatchColours":null,
   "swfPrecision":2.525,
