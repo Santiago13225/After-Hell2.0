@@ -4,6 +4,22 @@
 
 #macro MAX_RESERVE 9999
 
+/// @function enemy_warp_to(_dest)
+/// @description Moves this enemy to a warp point in the player's area and clears its warp plan.
+/// Call it from an enemy's event. It ends any current path so the path doesn't pull the enemy back.
+function enemy_warp_to(_dest){
+	path_end();
+	create_animated_vfx(sPoof, x, y, depth - 50);//Departure poof, at the old position
+	x = _dest.x;
+	y = _dest.y;
+	areaID = global.playerAreaID;
+	warpSrc = noone;
+	warpDest = noone;
+	warpNoPathTimer = 0;
+	create_animated_vfx(sPoof, x, y, depth - 50);//Arrival poof
+	alarm_set(0, 1);//Path to the player from the new spot(*does nothing for enemies without an Alarm 0)
+}
+
 /// @function add_reserve(_slot, _amount)
 /// @description Adds ammo to a weapon's reserve, up to the cap. Returns true if any ammo was added, false if the reserve is unlimited or already full.
 function add_reserve(_slot, _amount){

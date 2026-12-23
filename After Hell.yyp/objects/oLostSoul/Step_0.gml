@@ -39,7 +39,9 @@ switch(state){
 	
 	//Chase State
 	case 0:
-		if(instance_exists(oPlayer)){//If the player exists.
+		if(instance_exists(warpSrc)){//Walking to a warp point: head toward it
+			dir = point_direction(x, y, warpSrc.x, warpSrc.y);
+		}else if(instance_exists(oPlayer)){//If the player exists.
 			dir = point_direction(x, y, oPlayer.x, oPlayer.y);//Get the player's direction.
 		}
 		spd = chaseSpd;//Set the chasing speed.
@@ -49,8 +51,8 @@ switch(state){
 				dumbChaseTimer = 0;
 				alarm_set(0, 1);//force immediate pathfinding retry
 			}
-			//Only run teleport behavior outside of tutorial
-			if(room != rm_Tutorial_Level){
+			//Only run teleport behavior outside of tutorial, and not while walking to a warp point
+			if(room != rm_Tutorial_Level && !instance_exists(warpSrc)){
 				if(!teleportTriggered){//Teleport timer
 					teleportTimer++;
 					if(teleportTimer >= teleportThreshold){

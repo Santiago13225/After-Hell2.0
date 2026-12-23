@@ -15,9 +15,13 @@ path = path_add();
 pathspeed = pathSpeedBase;//Normal path speed for this enemy type (*the old pause check that set it to 0 here could never run, since the event exits above while the pause menu is open)
 
 if(instance_exists(oPlayer)){
-	target_x = oPlayer.x;//old coordinate target based solely on player
-	target_y = oPlayer.y;//old coordinate target based solely on player
-
+	if(instance_exists(warpSrc)){//Walk to the warp point if there is one, otherwise to the player
+		target_x = warpSrc.x;
+		target_y = warpSrc.y;
+	}else{
+		target_x = oPlayer.x;//old coordinate target based solely on player
+		target_y = oPlayer.y;//old coordinate target based solely on player
+	}
 	//Attempt to find path using grid
 	var _diag = choose(0, 1);//Allow diagonal steps on some attempts for variety
 	var _found = mp_grid_path(oSetupPathway.grid, path, x, y, target_x, target_y, _diag);

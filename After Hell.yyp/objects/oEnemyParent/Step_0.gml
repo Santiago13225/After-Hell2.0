@@ -202,66 +202,90 @@ if(hp <= 0){//If hp is 0 or less.
 
 //Track enemy's current area
 if(instance_exists(oAreaMarker)){
-	//Which area marker is the enemy standing on? (*noone if it isn't touching one)
+	//Which area marker is the enemy standing on?(*noone if it isn't touching one)
 	var _marker = instance_place(x, y, oAreaMarker);
 	if(_marker != noone){
 		areaID = _marker.areaID;
 	}
 
-	if(areaID != global.playerAreaID){
-		//1+2. Of the warp points that connect to the player's area, find the one closest to me
-		var _enemy = id;
-		var _dest = noone;
-		var _bestDist = 999999;
+	if(areaID == global.playerAreaID){//Same area as the player: forget any walk to a warp point and go back to chasing the player
+		if(warpSrc != noone){
+			warpSrc = noone;
+			warpDest = noone;
+			warpNoPathTimer = 0;
+			alarm_set(0, 1);
+		}
+	}else{//Make a plan if there isn't one, or if the enemy's or the player's area changed since it was made
+		if(!instance_exists(warpSrc) || !instance_exists(warpDest) || warpEnemyArea != areaID || warpPlayerArea != global.playerAreaID){
+			warpSrc = noone;
+			warpDest = noone;
+			warpNoPathTimer = 0;
+			
+			//1+2. Of the warp points that connect to the player's area, find the one closest to me
+			var _enemy = id;
+			var _src = noone;
+			var _dest = noone;
+			var _bestDist = 999999;
 		
-		with(oAreaSpawner){
-			//Candidate destinations: linked warp points in the player's area
-			if(areaID == global.playerAreaID && linkID != -1){
-				var _destInst = id;
-				var _link = linkID;
+			with(oAreaSpawner){
+				//Candidate destinations: linked warp points in the player's area
+				if(areaID == global.playerAreaID && linkID != -1){
+					var _destInst = id;
+					var _link = linkID;
 
-				//Look for this destination's partner in the enemy's area
-				with(oAreaSpawner){
-					if(areaID == _enemy.areaID && linkID == _link){
-						var _d = point_distance(x, y, _enemy.x, _enemy.y);
-						if(_d < _bestDist){
-							_bestDist = _d;
-							_dest = _destInst;
+					//Look for this destination's partner in the enemy's area
+					with(oAreaSpawner){
+						if(areaID == _enemy.areaID && linkID == _link){
+							var _d = point_distance(x, y, _enemy.x, _enemy.y);
+							if(_d < _bestDist){
+								_bestDist = _d;
+								_src = id;
+								_dest = _destInst;
+							}
 						}
 					}
 				}
 			}
-		}
-		
-		//3. No linked route between these areas: use a random unlinked warp point in the player's area
-		if(_dest == noone){
-			var spawnList = [];
-			with(oAreaSpawner){
-				if(areaID == global.playerAreaID && linkID == -1){
-					array_push(spawnList, id);
-				}
-			}
 
-			//If the player's area has no unlinked warp points, use any warp point there (the old behavior)
-			if(array_length(spawnList) == 0){
+			if(_dest != noone){
+				//Linked route: walk to the warp point in this area first
+				warpSrc = _src;
+				warpDest = _dest;
+				warpEnemyArea = areaID;
+				warpPlayerArea = global.playerAreaID;
+				alarm_set(0, 1);//Path to the warp point right away
+			}else{//3. No linked route between these areas: use a random unlinked warp point in the player's area
+				var spawnList = [];
 				with(oAreaSpawner){
-					if(areaID == global.playerAreaID){
+					if(areaID == global.playerAreaID && linkID == -1){
 						array_push(spawnList, id);
 					}
 				}
-			}
-
-			if(array_length(spawnList) > 0){
-				_dest = spawnList[irandom(array_length(spawnList) - 1)];
+				//If the player's area has no unlinked warp points, use any warp point there(*the old behavior)
+				if(array_length(spawnList) == 0){
+					with(oAreaSpawner){
+						if(areaID == global.playerAreaID){
+							array_push(spawnList, id);
+						}
+					}
+				}
+				//4. Warp
+				if(array_length(spawnList) > 0){
+					//_dest = spawnList[irandom(array_length(spawnList) - 1)];
+					enemy_warp_to(spawnList[irandom(array_length(spawnList) - 1)]);
+				}
 			}
 		}
-
-		//4. Warp
-		if(_dest != noone){
-			x = _dest.x;
-			y = _dest.y;
-			areaID = global.playerAreaID;
-			create_animated_vfx(sPoof, x, y, depth - 50);
+		//Walking to the warp point: warp when we get there, or if we can't form a path to it for too long
+		if(instance_exists(warpSrc) && instance_exists(warpDest)){
+			if(usingPathfinding){
+				warpNoPathTimer = 0;
+			}else{
+				warpNoPathTimer++;
+			}
+			if(point_distance(x, y, warpSrc.x, warpSrc.y) < 12 || warpNoPathTimer >= warpGiveUpTime){
+				enemy_warp_to(warpDest);
+			}
 		}
 	}
 }
