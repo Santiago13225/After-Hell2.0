@@ -10,4 +10,4 @@ enemyDestroy = true;
 maxDist = 800;
 spd = 12;
 damage = 50;
-maxPierce = 10;
+maxPierce = 10;//different place

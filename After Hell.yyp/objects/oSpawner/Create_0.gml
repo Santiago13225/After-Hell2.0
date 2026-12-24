@@ -16,7 +16,8 @@ presetData = [
 //Spawner timing
 timer = 0;//Counts up to the next spawn.
 spawnTime = 3 * 60;//Steps between spawns. 60 is equal to 1 second.
-waveDuration = 120;//Steps of intermission between waves.
+//waveDuration = 120;//Steps of intermission between waves.
+waveDuration = 20 * 60;//Steps of intermission between waves (*20 seconds)
 
 //Wave variables are global so every spawner shares them. They are only created once.
 global.zombiesSpawnedThisWave = 0;//Reset whenever a spawner is created (*new room or restart).

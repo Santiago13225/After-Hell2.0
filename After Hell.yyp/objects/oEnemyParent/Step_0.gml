@@ -29,7 +29,7 @@ if(hp <= 0){//If hp is 0 or less.
 	//if(global.zombiesKilledThisWave == global.activeEnemyMax && !waveCompletionMessageShown){//If wave completed...
 	if(global.zombiesKilledThisWave == global.activeEnemyMax){//If wave completed...
         //Display the wave completion message if zombiesKilledThisWave == activeEnemyMax
-		audio_play_sound(sndRoundEnd1, 10, false);//Play round end sound.
+		audio_play_sound(sndRoundEnd2, 10, false);//Play round end sound.
 		instance_create_depth(x, y, -8000, oWaveEndScreen);//Show round end notification.
         //waveCompletionMessageShown = true;//Set the complete message shown flag to true.
 		/*if waveCompletionMessageShown == true{//If the wave complete message has been shown.

@@ -9,4 +9,4 @@ dirFix = true;
 enemyDestroy = true;
 spd = 9;
 damage = 3;
-maxPierce = 2;
+maxPierce = 2;//different place

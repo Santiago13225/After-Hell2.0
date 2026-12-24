@@ -378,11 +378,18 @@ for(var i = 0; i < array_length(weaponShop); i++){
 //Medkit
 with(oMedkitBuyPad){
 	if(player_in_range() && instance_exists(oTextbox) && _interactPressed){
-		if(spend_points(500)){
+		if(oPlayer.hp >= oPlayer.maxHp){
+			//Already at full health: no charge, no medkit
+			if(!audio_is_playing(sndFullHealth)){
+				audio_play_sound(sndFullHealth, 10, false);
+			}
+			oSFX.wrongSnd = true;
+		}else if(spend_points(500)){
 			oSFX.buySnd = true;
-			instance_create_depth(oPlayer.x, oPlayer.y, -y, oMedkit);
+			instance_create_depth(oPlayer.x, oPlayer.y, -y, oMedkitFull);
 		}
 		instance_destroy(oTextbox);
+		
 	}
 }
 
@@ -487,7 +494,7 @@ if(instance_exists(oTextbox)){
 //Death / Game Over
 if(hp <= 0){
 	//Stop the sounds that shouldn't carry over to the game over screen
-	var _stopSounds = [sndLaugh2, sndLowHealth, sndTrainWarning, sndTrain, sndRoundEnd1, sndRoundStart1];
+	var _stopSounds = [sndLaugh2, sndLowHealth, sndTrainWarning, sndTrain, sndRoundEnd2, sndRoundStart2];
 	for(var i = 0; i < array_length(_stopSounds); i++){
 		audio_stop_sound(_stopSounds[i]);
 	}

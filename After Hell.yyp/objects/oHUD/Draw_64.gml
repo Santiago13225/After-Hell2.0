@@ -50,6 +50,32 @@ if(instance_exists(oSpawner)){//If spawner exists...
 	if(instance_exists(oPlayer)){
 		draw_text_transformed((_wx/2) - ((string_width(_waveString)/2) * 3), 8 * 3, _waveString, 3, 3, 0);//Draw string.
 	}*/
+
+	//Intermission countdown, shown between waves
+	/*if(global.waveInProgress){
+		var _secondsLeft = ceil((oSpawner.waveDuration - global.timeSinceLastWave) / 60);//Steps to whole seconds, rounded up
+		var _countdownString = "Next Wave In: " + string(max(_secondsLeft, 0));
+		draw_set_halign(fa_center);
+		draw_text_transformed(_wx / 2, 8 * 3, _countdownString, 3, 3, 0);
+		draw_set_halign(fa_left);
+	}*/
+	
+	//Intermission countdown, shown between waves
+	if(global.waveInProgress){
+		var _secondsLeft = ceil((oSpawner.waveDuration - global.timeSinceLastWave) / 60);//Steps to whole seconds, rounded up
+		var _countdownString = "Next Wave In: " + string(max(_secondsLeft, 0));
+
+		//Flash red for the last 5 seconds: switch colors every 15 steps(*a quarter of a second)
+		if(_secondsLeft <= 5 && (global.timeSinceLastWave div 15) mod 2 == 0){
+			draw_set_color(c_red);
+		}
+
+		draw_set_halign(fa_center);
+		draw_text_transformed(_wx / 2, 8 * 3, _countdownString, 3, 3, 0);
+		draw_set_halign(fa_left);
+		draw_set_color(c_white);//Reset, since the draw color is global state
+	}
+
 	/*var _killString = "Enemies Killed: " + string(global.enemyKillCount);//Set string.
 	draw_text_transformed(8 * 3, (8 * 3) + (48 * 3), _killString, 0.75 * 3, 0.75 * 3, 0);//Draw string.
 	var _timeString = "Enemy Spawn Clock: " + string(oSpawner.timer);//Set string.
