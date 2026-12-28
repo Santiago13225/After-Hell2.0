@@ -1,6 +1,6 @@
-///oUnstableBullet Step Event
-/*This object represents the unstable bullet object.*/
-//This event is responsible for handling the unstable bullet object behavior.
+///oDiscProjectile Step Event
+/*This object represents the disc projectile object.*/
+//This event is responsible for handling the disc projectile object behavior.
 
 //Pause Self
 if(screen_pause()){
@@ -23,22 +23,9 @@ depth = -y;
 	destroy = true;
 }*/
 
-//Hit confirm destroy
-/*if(hitConfirm == true && enemyDestroy == true){
-    pierceCount++;
-    hitConfirm = false;//reset it so it can register the next hit
-    if(pierceCount >= pierce){
-        destroy = true;
-    }
-}*/
-
-if(hitConfirm == true && enemyDestroy == true){
-    maxPierceCount++;
-    hitConfirm = false;
-    pierceCount = 0;//reset same-place counter for the next group of enemies
-    if(maxPierceCount >= maxPierce){
-        destroy = true;
-    }
+//Destroy once it has hit as many enemies as it can pierce
+if(enemyDestroy == true && pierceCount >= pierce){
+	destroy = true;
 }
 
 //Destroy
@@ -65,7 +52,6 @@ if(destroy == true){
 	destroy = true;
 }*/
 
-
 //Horizontal wall bounce
 if(place_meeting(x + lengthdir_x(spd + 1, dir), y, oSolidWall)){
 	dir = 180 - dir;
@@ -86,7 +72,6 @@ if(place_meeting(x, y + lengthdir_y(spd + 1, dir), oSolidWall)){
 		destroy = true;
 	}
 }
-
 
 //Bullets out of range
 if(point_distance(xstart, ystart, x, y) > maxDist){

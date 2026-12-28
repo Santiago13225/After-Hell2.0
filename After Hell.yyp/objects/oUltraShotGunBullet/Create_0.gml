@@ -9,4 +9,4 @@ dirFix = true;
 enemyDestroy = true;
 maxDist = 192;
 spd = 9;
-maxPierce = 2;
+pierce = 2;//total enemies it can hit before it is destroyed

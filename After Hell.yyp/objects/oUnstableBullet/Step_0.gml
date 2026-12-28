@@ -18,28 +18,14 @@ y += yspd;
 depth = -y;
 
 //Cleanup
-
 //Hit confirm destroy
 /*if(hitConfirm == true && enemyDestroy == true){
 	destroy = true;
 }*/
 
-//Hit confirm destroy
-/*if(hitConfirm == true && enemyDestroy == true){
-    pierceCount++;
-    hitConfirm = false;//reset it so it can register the next hit
-    if(pierceCount >= pierce){
-        destroy = true;
-    }
-}*/
-
-if(hitConfirm == true && enemyDestroy == true){
-	maxPierceCount++;
-	hitConfirm = false;
-	pierceCount = 0;//reset same-place counter for the next group of enemies
-	if(maxPierceCount >= maxPierce){
-		destroy = true;
-	}
+//Destroy once it has hit as many enemies as it can pierce
+if(enemyDestroy == true && pierceCount >= pierce){
+	destroy = true;
 }
 
 //Destroy

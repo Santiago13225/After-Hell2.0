@@ -8,4 +8,4 @@ hitVFX = false;
 dirFix = true;
 enemyDestroy = true;
 damage = 3;
-maxPierce = 2;
+pierce = 2;//total enemies it can hit before it is destroyed

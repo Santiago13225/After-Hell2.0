@@ -17,113 +17,20 @@ y += yspd;
 //Depth
 depth = -y;
 
-//Cleanup
-//Hit confirm destroy
+//Hit an enemy
 if(hitConfirm == true && enemyDestroy == true){
-	destroy = true;
+	//create_animated_vfx(sShootBurst, x, y, depth - 50);
+	explode();
 }
 
-//Destroy
-if(destroy == true){
-	if(place_meeting(x, y, oSolidWall)){
-		var _boomInst = instance_create_depth(x + 8, y + 8, -3000, oExplosion);
-		with(_boomInst){
-			image_xscale = 1;
-			image_yscale = 1;
-		}
-	
-		//Play a sound effect
-		//audio_play_sound(sndExplosion, 8, false);
-		oSFX.explosionSnd = true;
-		//Screen pause
-		//create_screen_pause();
-	
-		//Screen shake
-		if(global.screenShake){
-			screen_shake(8);
-		}
-
-		//Destroy self
-		instance_destroy();
-		
-		//Play a sound effect
-		//audio_play_sound(sndExplosion, 8, false);
-	}else if place_meeting(x, y, oEnemyParent){
-		var _boomInst = instance_create_depth(x + 8, y + 8, -3000, oExplosion);
-		with(_boomInst){
-			image_xscale = 1;
-			image_yscale = 1;
-		}
-	
-		//Play a sound effect
-		//audio_play_sound(sndExplosion, 8, false);
-		oSFX.explosionSnd = true;
-		//Screen pause
-		//create_screen_pause();
-	
-		//Screen shake
-		if(global.screenShake){
-			screen_shake(8);
-		}
-		//Destroy self
-		instance_destroy();
-		//Play a sound effect
-		//audio_play_sound(sndExplosion, 8, false);
-	}
-	//Shoot burst
-	create_animated_vfx(sShootBurst, x, y, depth-50);
-	
-	//Destroy
-	instance_destroy();
+//Hit a wall
+if(place_meeting(x, y, oSolidWall)){
+	explode();
 }
 
-//Collision
-if place_meeting(x, y, oSolidWall){
-	//instance_destroy();
-	var _boomInst = instance_create_depth(x + 8, y + 8, -3000, oExplosion);
-		with(_boomInst){
-			image_xscale = 1;
-			image_yscale = 1;
-		}
-	
-		//Play a sound effect
-		//audio_play_sound(sndExplosion, 8, false);
-		oSFX.explosionSnd = true;
-		//Screen pause
-		//create_screen_pause();
-	
-		//screen shake
-		if(global.screenShake){
-			screen_shake(8);
-		}
-		
-		//Destroy self
-		instance_destroy();
-	destroy = true;
-}
-
-//Bullets out of range
-if point_distance(xstart, ystart, x, y) > maxDist{
-	var _boomInst = instance_create_depth(x + 8, y + 8, -3000, oExplosion);
-		with(_boomInst){
-			image_xscale = 1;
-			image_yscale = 1;
-		}
-	
-		//Play a sound effect
-		//audio_play_sound(sndExplosion, 8, false);
-		oSFX.explosionSnd = true;
-		//Screen pause
-		//create_screen_pause();
-	
-		//Screen shake
-		if(global.screenShake){
-			screen_shake(8);
-		}
-		
-		//Destroy self
-		instance_destroy();
-	destroy = true;
+//Out of range
+if(point_distance(xstart, ystart, x, y) > maxDist){
+	explode();
 }
 
 image_angle = dir;

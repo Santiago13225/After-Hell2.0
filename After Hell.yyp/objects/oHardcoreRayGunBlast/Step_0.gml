@@ -6,7 +6,7 @@ event_inherited();//Inherit the parent event.
 spd = 7;
 
 //Collision
-if place_meeting(x, y, oSolidWall){
+if(place_meeting(x, y, oSolidWall)){
 	//instance_destroy();
 	var _boomInst = instance_create_depth(x + 8, y + 8, -3000, oHardcoreRaygunExplosion);
 		with(_boomInst){
@@ -17,7 +17,7 @@ if place_meeting(x, y, oSolidWall){
 		//Destroy self
 		instance_destroy();
 		destroy = true;
-} else if place_meeting(x, y, oEnemyParent){
+}else if(place_meeting(x, y, oEnemyParent)){
 	//instance_destroy();
 	var _boomInst = instance_create_depth(x + 8, y + 8, -3000, oHardcoreRaygunExplosion);
 		with(_boomInst){

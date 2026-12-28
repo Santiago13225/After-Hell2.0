@@ -8,3 +8,5 @@ hitVFX = false;
 dirFix = true;
 enemyDestroy = true;
 spd = 9;
+explosionObj = oUltraExplosion;//The biggest explosion of the three rockets
+explosionScale = 1.5;

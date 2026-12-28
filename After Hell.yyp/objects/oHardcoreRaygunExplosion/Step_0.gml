@@ -3,13 +3,12 @@
 //This event is responsible for handling the hardcore raygun explosion object behavior.
 
 //Pause self
-if screen_pause(){
+if(screen_pause()){
 	exit;
 }
 
 //Create damage objects
-if createdDamageObjects == false{
-
+if(createdDamageObjects == false){
 	if(global.flakjacket){
 		damageInst = instance_create_depth(x, y, 0, oDamageEnemy);//Create an object to damage enemies
 	}else{
@@ -28,9 +27,9 @@ if createdDamageObjects == false{
 }
 
 //Get rid of the damage objects once they are done
-if image_index >= 2{
+if(image_index >= 2){
 	//Destroy
-	if instance_exists(damageInst){
+	if(instance_exists(damageInst)){
 		instance_destroy(damageInst);
 	}
 }

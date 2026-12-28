@@ -8,11 +8,10 @@ if screen_pause(){
 }
 
 //Create damage objects
-if createdDamageObjects == false{
-
+if(createdDamageObjects == false){
 	if(global.flakjacket){
 		damageInst = instance_create_depth(x, y, 0, oDamageEnemy);//Create an object to damage enemies
-	}else {
+	}else{
 		damageInst = instance_create_depth(x, y, 0, oDamageAll);//Create an object to damage enemies
 	}
 	
@@ -28,9 +27,9 @@ if createdDamageObjects == false{
 }
 
 //Get rid of the damage objects once they are done
-if image_index >= 2{
+if(image_index >= 2){
 	//Destroy
-	if instance_exists(damageInst){
+	if(instance_exists(damageInst)){
 		instance_destroy(damageInst);
 	}
 }

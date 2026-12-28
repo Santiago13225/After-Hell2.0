@@ -8,4 +8,4 @@ hitVFX = false;
 dirFix = true;
 enemyDestroy = true;
 damage = 2;
-//maxPierce = 2;//different place
+//pierce = 2;//Adjust if you want more pierce

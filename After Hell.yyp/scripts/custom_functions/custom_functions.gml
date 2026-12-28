@@ -230,7 +230,7 @@ function get_damage(_damageObj, _iframes = false){
 					ds_list_add(damageList, _inst);//Add the new damage instance to the damage list.
 				}
 
-				//Increment same-place pierce count
+				//Increment pierce count. Count this enemy toward the bullet's pierce.
 				if(variable_instance_exists(_inst, "pierce")){
 					_inst.pierceCount++;
 				}

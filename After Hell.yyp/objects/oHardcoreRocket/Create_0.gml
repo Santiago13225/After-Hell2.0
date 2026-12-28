@@ -8,3 +8,5 @@ hitVFX = false;
 dirFix = true;
 enemyDestroy = true;
 spd = 7;
+explosionObj = oHardcoreExplosion;//Bigger, harder-hitting explosion than the normal rocket's
+explosionScale = 1.25;

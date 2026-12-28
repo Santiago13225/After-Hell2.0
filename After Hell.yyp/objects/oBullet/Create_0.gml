@@ -7,5 +7,4 @@ event_inherited();//Inherit the parent event.
 hitVFX = false;
 dirFix = true;
 enemyDestroy = true;
-//pierce = 1;//same place
-//maxPierce = 2;//different place
+//pierce = 1;//Adjust if you want more pierce

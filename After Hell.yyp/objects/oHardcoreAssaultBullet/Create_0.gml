@@ -9,4 +9,4 @@ dirFix = true;
 enemyDestroy = true;
 spd = 7;
 damage = 4;
-//maxPierce = 2;
+//pierce = 2;//Adjust if you want more pierce

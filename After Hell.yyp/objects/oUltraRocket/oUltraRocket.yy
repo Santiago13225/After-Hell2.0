@@ -3,8 +3,6 @@
   "%Name":"oUltraRocket",
   "eventList":[
     {"$GMEvent":"v1","%Name":"","collisionObjectId":null,"eventNum":0,"eventType":0,"isDnD":false,"name":"","resourceType":"GMEvent","resourceVersion":"2.0",},
-    {"$GMEvent":"v1","%Name":"","collisionObjectId":null,"eventNum":0,"eventType":3,"isDnD":false,"name":"","resourceType":"GMEvent","resourceVersion":"2.0",},
-    {"$GMEvent":"v1","%Name":"","collisionObjectId":null,"eventNum":0,"eventType":8,"isDnD":false,"name":"","resourceType":"GMEvent","resourceVersion":"2.0",},
   ],
   "managed":true,
   "name":"oUltraRocket",
@@ -14,8 +12,8 @@
     "path":"folders/Weapons.yy",
   },
   "parentObjectId":{
-    "name":"oUnstableBullet",
-    "path":"objects/oUnstableBullet/oUnstableBullet.yy",
+    "name":"oRocket",
+    "path":"objects/oRocket/oRocket.yy",
   },
   "persistent":false,
   "physicsAngularDamping":0.1,

@@ -1,3 +1,3 @@
-if hitConfirm == true {
+if(hitConfirm == true){
 	instance_destroy();	
 }
