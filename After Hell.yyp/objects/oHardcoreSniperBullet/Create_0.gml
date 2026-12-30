@@ -10,4 +10,4 @@ enemyDestroy = true;
 maxDist = 800;
 spd = 12;
 damage = 50;
-pierce = 10;//total enemies it can hit before it is destroyed
+pierce = 7;//total enemies it can hit before it is destroyed

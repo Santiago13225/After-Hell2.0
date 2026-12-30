@@ -4,5 +4,5 @@
 
 event_inherited();//Inherit the parent event.
 
-damage = 16;//Damage dealt.
+damage = 0;//Damage dealt.
 spd = 8;//Speed.

@@ -155,6 +155,9 @@ depth = -bbox_bottom;
 
 //Get damage
 if(get_damage(oDamagePlayer, true)){
+	hpRegenTimer = hpRegenDelay;//Taking damage restarts the wait
+	hpRegenTick = 0;
+	hitFlashTimer = 8;//Flash for a moment (*8 steps)
 	if(place_meeting(x, y, oEnemyParent) || place_meeting(x, y, oEnemyBullet) || place_meeting(x, y, oCrab)){
 		oSFX.playerhitSnd = true;//Play a sound effect
 	}
@@ -336,6 +339,17 @@ if(reloadKeyPressed && !isReloading){
 	}
 }
 
+//Health regeneration: after a few seconds without damage, regain health up to half of the maximum
+if(hpRegenTimer > 0){
+	hpRegenTimer--;
+}else if(hp < hpRegenLimit){
+	hpRegenTick++;
+	if(hpRegenTick >= hpRegenInterval){
+		hpRegenTick = 0;
+		hp = min(hp + 1, hpRegenLimit);
+	}
+}
+
 //Low health (*some modifiers change the threshold)
 var lowHealthThreshold = 30;//Default low health threshold
 if(global.juggernaut){
@@ -359,7 +373,16 @@ if(hp > lowHealthThreshold && lowHealth){
 }
 
 //Tint the player red while on low health
-image_blend = lowHealth ? c_red : c_white;
+//image_blend = lowHealth ? c_red : c_white;
+
+//Tint the player red while on low health. A hit flashes black for a moment
+var _hitFlash = hitFlashTimer > 0;
+if(_hitFlash){
+	hitFlashTimer--;
+	image_blend = c_dkgray;//Change this to try another color
+}else{
+	image_blend = lowHealth ? c_red : c_white;
+}
 
 //Shops and interactions
 //Interact key (*Space, or the controller's face3 button in controller mode)
@@ -498,9 +521,11 @@ if(hp <= 0){
 	for(var i = 0; i < array_length(_stopSounds); i++){
 		audio_stop_sound(_stopSounds[i]);
 	}
-
 	if(instance_exists(oWaveEndScreen)){
 		instance_destroy(oWaveEndScreen);
+	}
+	if(instance_exists(oWaveStartScreen)){
+		instance_destroy(oWaveStartScreen);
 	}
 	set_song_ingame(noone, 0, 0, false);//Fade out music cleanly
 	audio_play_sound(sndGameOver, 8, false);

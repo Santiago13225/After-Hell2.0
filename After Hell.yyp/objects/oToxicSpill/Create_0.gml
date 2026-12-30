@@ -5,5 +5,5 @@ if(global.gimmickIndex == 1){
 	exit;
 }
 
-damage = 5;//damage per hit; i-frames limit how fast it repeats
+damage = 5;
 depth = -bbox_top;

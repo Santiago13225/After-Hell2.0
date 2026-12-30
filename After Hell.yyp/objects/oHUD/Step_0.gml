@@ -34,14 +34,13 @@ if(instance_exists(oSpawner)){//If spawner exists...
 			oMinimap.show_full_map = false;
 		}
 
-		//Create the victory screen
-	    if(!instance_exists(oVictoryScreen)){//If victory screen does not already exist...
+		//Create the victory screen and play the victory sound (*once, when the screen is created)
+		if(!instance_exists(oVictoryScreen)){//If victory screen does not already exist...
 			instance_create_depth(0, 0, 0, oVictoryScreen);//Create a victory screen.
-	    }
-
-		//Play the victory sound
-	    if(!audio_is_playing(sndVictory)){//If audio is not playing...
-	        audio_play_sound(sndVictory, 8, false);//Play audio.
-	    }
+			
+			//stop sound fixes audio issue with multiple match completions
+			audio_stop_sound(sndVictory);//Remove a leftover copy from an earlier win (*a paused copy would still count as playing)
+			audio_play_sound(sndVictory, 8, false);//Play the victory sound.
+		}
 	}
 }

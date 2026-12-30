@@ -4,6 +4,9 @@
 
 #macro MAX_RESERVE 9999
 
+//Steps before a damage source that keeps touching the player can hurt them again (*90 steps = 1.5 seconds)
+#macro DAMAGE_REPEAT_DELAY 90
+
 /// @function enemy_warp_to(_dest)
 /// @description Moves this enemy to a warp point in the player's area and clears its warp plan.
 /// Call it from an enemy's event. It ends any current path so the path doesn't pull the enemy back.
@@ -132,90 +135,67 @@ function create_animated_vfx(_sprite, _x, _y, _depth, _rot = 0){
 		image_angle = _rot;
 	}
 }
-	
-//Damage Calculation
-/// @function get_damage_create(_hp, _iframes)
-/// @description Call from the Create event of anything that can take damage. Sets maxHp and hp.
-/// _iframes = true (the player): gets brief invincibility after each hit (iframeTimer, 90 steps) and no damageList.
-/// _iframes = false (enemies): gets a damageList so each damage object only hurts it once while touching.
-/// Anything created with _iframes = false must call get_damage_cleanup() in its Clean Up event.
-function get_damage_create(_hp = 10, _iframes = false){
+
+/// @function get_damage_create(_hp, _repeatHits)
+/// @description Call from the Create event of anything that can take damage. Sets maxHp and hp and creates the damage list.
+/// _repeatHits = true (the player): a damage source that keeps touching it hurts it again every DAMAGE_REPEAT_DELAY steps.
+/// _repeatHits = false (enemies): a damage source hurts it once while touching, and again only after it stops touching and touches again.
+/// Anything created with this must call get_damage_cleanup() in its Clean Up event.
+function get_damage_create(_hp = 10, _repeatHits = false){
 	maxHp = _hp;
 	hp = _hp;
 
-	//Get the iframes
-	if(_iframes == true){
-		iframeTimer = 0;
-		iframeNumber = 90;
+	//The damage objects we are touching
+	damageList = ds_list_create();
+
+	//Repeat hits: damageTimers is parallel to damageList. damageTimers[| i] is how many steps are left
+	//before damageList[| i] can hurt us again.
+	if(_repeatHits == true){
+		damageTimers = ds_list_create();
 	}
 
-	//Create the Damage List
-	if(_iframes == false){
-		damageList = ds_list_create();
-	}
-	
 	//Energy shield (*player only)
 	if(object_index == oPlayer && global.energyshield){
 		shield = 50;
 		maxShield = 50;
 		shieldRegenRate = 1;
-		shieldRegenDelay = 60 * 10;//10 seconds!
+		shieldRegenDelay = 60 * 5;//5 seconds!
 		shieldRegenTimer = 0;
 	}
 }
 
 /// @function get_damage_cleanup()
-/// @description Call from the Clean Up event of anything created with get_damage_create(_hp, false).
-/// Frees the damageList. Objects using iframes (the player) have no damageList and do not need it.
-function get_damage_cleanup(){//Do not need if we're using iframes!
-	ds_list_destroy(damageList);//Delete our damage list data structure to free memory!
+/// @description Call from the Clean Up event of anything created with get_damage_create().
+/// Frees the damage list (and the repeat timers if it has them).
+function get_damage_cleanup(){
+	ds_list_destroy(damageList);
+	if(variable_instance_exists(id, "damageTimers")){
+		ds_list_destroy(damageTimers);
+	}
 }
-	
 
-//Returns true if this instance took damage from a damage object this step.
-/// @function get_damage(_damageObj, _iframes)
+/// @function get_damage(_damageObj, _repeatHits)
 /// @description Call every step from the Step event of anything that can take damage.
 /// Applies damage from every _damageObj (and oDamageAll) instance this one is touching, sets hitConfirm on
 /// the damage instance, and returns true if this instance took damage this step.
-/// _iframes must match what was passed to get_damage_create.
-function get_damage(_damageObj, _iframes = false){
-	//Special exit for iframe timer
-	if(_iframes == true && iframeTimer > 0){
-		iframeTimer--;
-
-		if(iframeTimer mod 5 == 0){
-			if(image_alpha == 1){
-				image_alpha = 0;
-			}else{
-				image_alpha = 1;
-			}
-		}
-		hp = clamp(hp, 0, maxHp);//Clamp HP.
-		return false;//Exit by returning the function as false.
-	}
-	
-	//Make sure the iframe blinking stops
-	if(_iframes == true){		
-		image_alpha = 1;
-	}
-	
+/// _repeatHits must match what was passed to get_damage_create.
+/// Every damage instance has its own delay: it hurts us the moment it touches us, and if it keeps touching us
+/// it hurts us again every DAMAGE_REPEAT_DELAY steps (*only when _repeatHits is true).
+function get_damage(_damageObj, _repeatHits = false){
 	//Receive Damage
 	var _hitConfirm = false;
 	if(place_meeting(x, y, _damageObj) || (_damageObj != oDamageParent && place_meeting(x, y, oDamageAll))){
 		//Getting a list of the damage instances we are touching.
-		//Create ds list and copy instances to it.
 		var _instList = ds_list_create();
 		instance_place_list(x, y, _damageObj, _instList, false);
 		if(_damageObj != oDamageParent){
 			instance_place_list(x, y, oDamageAll, _instList, false);
 		}
 
-		var _listSize = ds_list_size(_instList);//Get the size of our list.
-	
-		//Loop through the list.
-		//var _hitConfirm = false;
+		var _listSize = ds_list_size(_instList);
+
 		for(var i = 0; i < _listSize; i++){
-			var _inst = ds_list_find_value(_instList, i);//Get a damage object instance from the list.
+			var _inst = ds_list_find_value(_instList, i);
 
 			//Pierce check - skip if bullet has used all its pierce
 			if(variable_instance_exists(_inst, "pierce")){
@@ -224,13 +204,23 @@ function get_damage(_damageObj, _iframes = false){
 				}
 			}
 
-			//Check if this instance is already in the damage list.
-			if(_iframes == true || ds_list_find_index(damageList, _inst) == -1){
-				if(_iframes == false){
-					ds_list_add(damageList, _inst);//Add the new damage instance to the damage list.
-				}
+			//Can this damage instance hurt us right now?
+			var _index = ds_list_find_index(damageList, _inst);
+			var _canHit = false;
 
-				//Increment pierce count. Count this enemy toward the bullet's pierce.
+			if(_index == -1){//It wasn't touching us before: it hurts us right away
+				_canHit = true;
+				ds_list_add(damageList, _inst);
+				if(_repeatHits){
+					ds_list_add(damageTimers, DAMAGE_REPEAT_DELAY);
+				}
+			}else if(_repeatHits && damageTimers[| _index] <= 0){//It has kept touching us for the whole delay: it hurts us again
+				_canHit = true;
+				damageTimers[| _index] = DAMAGE_REPEAT_DELAY;
+			}
+
+			if(_canHit){
+				//Count this enemy toward the bullet's pierce
 				if(variable_instance_exists(_inst, "pierce")){
 					_inst.pierceCount++;
 				}
@@ -245,8 +235,6 @@ function get_damage(_damageObj, _iframes = false){
 							shield = 0;
 							hp -= dmgLeft;
 						}
-						//Reset regen timer on hit
-						//shieldRegenTimer = shieldRegenDelay;
 					}else{
 						hp -= _inst.damage;
 					}
@@ -259,33 +247,29 @@ function get_damage(_damageObj, _iframes = false){
 
 				_hitConfirm = true;
 				_inst.hitConfirm = true;//Tell the damage instance it has impacted.
-				//_inst.destroy = true;
 				//Create an impact visual
-				if(_inst.hitVFX == true){	
+				if(_inst.hitVFX == true){
 					create_animated_vfx(sShootBurst, _inst.x, _inst.y, _inst.depth-50);
 				}
 			}
 		}
-
-		//Set iframes if we were hit
-		if(_iframes == true && _hitConfirm){
-			iframeTimer = iframeNumber;
-		}
-
 		ds_list_destroy(_instList);//Free memory by destroying the ds list.
 	}
-	
-	//Clear the damage list of objects that don't exist anymore or aren't touching anymore
-	if(_iframes == false){
-		var _damageListSize = ds_list_size(damageList);
-		for(var i = 0; i < _damageListSize; i++){
-			//If not touching the damage instance anymore, remove it from the list and set the loop back one position
-			var _inst = ds_list_find_value(damageList, i);
-			if(!instance_exists(_inst) || !place_meeting(x,y, _inst)){
-				ds_list_delete(damageList, i);
-				i--;
-				_damageListSize--;
+
+	//Forget damage instances that don't exist anymore or aren't touching us anymore (*they can hurt us right
+	//away next time), and count down the delay of the ones that are still touching us
+	var _damageListSize = ds_list_size(damageList);
+	for(var i = 0; i < _damageListSize; i++){
+		var _inst = ds_list_find_value(damageList, i);
+		if(!instance_exists(_inst) || !place_meeting(x, y, _inst)){
+			ds_list_delete(damageList, i);
+			if(_repeatHits){
+				ds_list_delete(damageTimers, i);
 			}
+			i--;
+			_damageListSize--;
+		}else if(_repeatHits){
+			damageTimers[| i] -= 1;
 		}
 	}
 
@@ -294,7 +278,7 @@ function get_damage(_damageObj, _iframes = false){
 	if(object_index == oPlayer && global.energyshield){
 		shield = clamp(shield, 0, maxShield);
 	}
-	
+
 	return _hitConfirm;//Return hit control variable value.
 }
 

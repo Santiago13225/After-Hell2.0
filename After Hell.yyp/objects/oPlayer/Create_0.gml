@@ -25,6 +25,14 @@ if(global.juggernaut){
 	get_damage_create(100, true);//Sets player to 100 hp.
 }
 
+//Health regeneration(*only up to half of the base maximum health)
+hpRegenDelay = 3 * 60;//Steps without taking damage before health starts coming back (*3 seconds)
+hpRegenTimer = 0;//Counts down after every hit
+hpRegenInterval = 1;//Steps between each point of health regained (*1 per step, the same rate as the energy shield)
+hpRegenTick = 0;//Counts up to hpRegenInterval
+hpRegenLimit = maxHp / 2;//Regeneration stops here. Medkits are needed to go higher.
+
+hitFlashTimer = 0;//Steps left of the brief flash after taking damage
 lowHealth = false;
 
 //Movement
