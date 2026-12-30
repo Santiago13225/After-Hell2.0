@@ -158,7 +158,7 @@ if(get_damage(oDamagePlayer, true)){
 	hpRegenTimer = hpRegenDelay;//Taking damage restarts the wait
 	hpRegenTick = 0;
 	hitFlashTimer = 8;//Flash for a moment (*8 steps)
-	if(place_meeting(x, y, oEnemyParent) || place_meeting(x, y, oEnemyBullet) || place_meeting(x, y, oCrab)){
+	if(place_meeting(x, y, oEnemyParent) || place_meeting(x, y, oEnemyBullet) || place_meeting(x, y, oCrab) || place_meeting(x, y, oFire) || place_meeting(x, y, oToxicSpill) || place_meeting(x, y, oToxicGas) || place_meeting(x, y, oToxicGas2) || place_meeting(x, y, oAsteroid) || place_meeting(x, y, oSpike) || place_meeting(x, y, oLightningStrike)){
 		oSFX.playerhitSnd = true;//Play a sound effect
 	}
 

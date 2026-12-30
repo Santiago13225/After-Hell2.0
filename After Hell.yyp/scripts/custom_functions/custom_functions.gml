@@ -152,6 +152,7 @@ function get_damage_create(_hp = 10, _repeatHits = false){
 	//before damageList[| i] can hurt us again.
 	if(_repeatHits == true){
 		damageTimers = ds_list_create();
+		damageGroups = {};//One entry per damage group we are touching: {timer, touched}
 	}
 
 	//Energy shield (*player only)
@@ -181,6 +182,8 @@ function get_damage_cleanup(){
 /// _repeatHits must match what was passed to get_damage_create.
 /// Every damage instance has its own delay: it hurts us the moment it touches us, and if it keeps touching us
 /// it hurts us again every DAMAGE_REPEAT_DELAY steps (*only when _repeatHits is true).
+/// Damage instances that have a damageGroup variable act as one source: all instances with the same group name
+/// share a single delay (*only when _repeatHits is true), so standing on several of them hurts once, not once each.
 function get_damage(_damageObj, _repeatHits = false){
 	//Receive Damage
 	var _hitConfirm = false;
@@ -205,18 +208,36 @@ function get_damage(_damageObj, _repeatHits = false){
 			}
 
 			//Can this damage instance hurt us right now?
-			var _index = ds_list_find_index(damageList, _inst);
 			var _canHit = false;
 
-			if(_index == -1){//It wasn't touching us before: it hurts us right away
-				_canHit = true;
-				ds_list_add(damageList, _inst);
-				if(_repeatHits){
-					ds_list_add(damageTimers, DAMAGE_REPEAT_DELAY);
+			if(_repeatHits && variable_instance_exists(_inst, "damageGroup")){
+				//A damage group acts as one source: all its instances share a single entry and timer
+				var _group = _inst.damageGroup;
+
+				if(!variable_struct_exists(damageGroups, _group)){//First touch of this group: it hurts us right away
+					damageGroups[$ _group] = {timer: DAMAGE_REPEAT_DELAY, touched: true};
+					_canHit = true;
+				}else{
+					var _entry = damageGroups[$ _group];
+					_entry.touched = true;//Still touching the group this step
+					if(_entry.timer <= 0){//Touched it for the whole delay: it hurts us again
+						_entry.timer = DAMAGE_REPEAT_DELAY;
+						_canHit = true;
+					}
 				}
-			}else if(_repeatHits && damageTimers[| _index] <= 0){//It has kept touching us for the whole delay: it hurts us again
-				_canHit = true;
-				damageTimers[| _index] = DAMAGE_REPEAT_DELAY;
+			}else{
+				var _index = ds_list_find_index(damageList, _inst);
+
+				if(_index == -1){//It wasn't touching us before: it hurts us right away
+					_canHit = true;
+					ds_list_add(damageList, _inst);
+					if(_repeatHits){
+						ds_list_add(damageTimers, DAMAGE_REPEAT_DELAY);
+					}
+				}else if(_repeatHits && damageTimers[| _index] <= 0){//It has kept touching us for the whole delay: it hurts us again
+					_canHit = true;
+					damageTimers[| _index] = DAMAGE_REPEAT_DELAY;
+				}
 			}
 
 			if(_canHit){
@@ -249,14 +270,14 @@ function get_damage(_damageObj, _repeatHits = false){
 				_inst.hitConfirm = true;//Tell the damage instance it has impacted.
 				//Create an impact visual
 				if(_inst.hitVFX == true){
-					create_animated_vfx(sShootBurst, _inst.x, _inst.y, _inst.depth-50);
+					create_animated_vfx(sShootBurst, _inst.x, _inst.y, _inst.depth - 50);
 				}
 			}
 		}
 		ds_list_destroy(_instList);//Free memory by destroying the ds list.
 	}
 
-	//Forget damage instances that don't exist anymore or aren't touching us anymore (*they can hurt us right
+	//Forget damage instances that don't exist anymore or aren't touching us anymore(*they can hurt us right
 	//away next time), and count down the delay of the ones that are still touching us
 	var _damageListSize = ds_list_size(damageList);
 	for(var i = 0; i < _damageListSize; i++){
@@ -270,6 +291,21 @@ function get_damage(_damageObj, _repeatHits = false){
 			_damageListSize--;
 		}else if(_repeatHits){
 			damageTimers[| i] -= 1;
+		}
+	}
+
+	//Damage groups: forget the ones we aren't touching anymore (*they hurt us right away next time),
+	//and count down the delay of the ones we still are
+	if(_repeatHits){
+		var _groupNames = variable_struct_get_names(damageGroups);
+		for(var i = 0; i < array_length(_groupNames); i++){
+			var _groupEntry = damageGroups[$ _groupNames[i]];
+			if(!_groupEntry.touched){
+				variable_struct_remove(damageGroups, _groupNames[i]);
+			}else{
+				_groupEntry.touched = false;//Set again next step if we are still touching it
+				_groupEntry.timer -= 1;
+			}
 		}
 	}
 
