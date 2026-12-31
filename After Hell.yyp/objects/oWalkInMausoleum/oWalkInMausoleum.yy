@@ -1,9 +1,7 @@
 {
   "$GMObject":"",
   "%Name":"oWalkInMausoleum",
-  "eventList":[
-    {"$GMEvent":"v1","%Name":"","collisionObjectId":null,"eventNum":0,"eventType":0,"isDnD":false,"name":"","resourceType":"GMEvent","resourceVersion":"2.0",},
-  ],
+  "eventList":[],
   "managed":true,
   "name":"oWalkInMausoleum",
   "overriddenProperties":[],
@@ -12,8 +10,8 @@
     "path":"folders/Wall Objects.yy",
   },
   "parentObjectId":{
-    "name":"oSolidWall",
-    "path":"objects/oSolidWall/oSolidWall.yy",
+    "name":"oIndestructibleCrate",
+    "path":"objects/oIndestructibleCrate/oIndestructibleCrate.yy",
   },
   "persistent":false,
   "physicsAngularDamping":0.1,

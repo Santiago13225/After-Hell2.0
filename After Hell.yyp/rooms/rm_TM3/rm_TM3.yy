@@ -43,7 +43,7 @@
     {"name":"inst_3CDB7365_2","path":"rooms/rm_TM3/rm_TM3.yy",},
     {"name":"inst_6EA3E7DC1","path":"rooms/rm_TM3/rm_TM3.yy",},
     {"name":"inst_6DDCE509_1","path":"rooms/rm_TM3/rm_TM3.yy",},
-    {"name":"inst_20A487EC","path":"rooms/rm_TM3/rm_TM3.yy",},
+    {"name":"inst_5ABA0F52","path":"rooms/rm_TM3/rm_TM3.yy",},
   ],
   "isDnd":false,
   "layers":[
@@ -158,7 +158,7 @@
         {"$GMRInstance":"v4","%Name":"inst_3CDB7365_2","colour":4294967295,"frozen":false,"hasCreationCode":false,"ignore":false,"imageIndex":0,"imageSpeed":1.0,"inheritCode":false,"inheritedItemId":null,"inheritItemSettings":false,"isDnd":false,"name":"inst_3CDB7365_2","objectId":{"name":"oBazookaBuyPad","path":"objects/oBazookaBuyPad/oBazookaBuyPad.yy",},"properties":[],"resourceType":"GMRInstance","resourceVersion":"2.0","rotation":0.0,"scaleX":1.0,"scaleY":1.0,"x":1136.0,"y":1792.0,},
         {"$GMRInstance":"v4","%Name":"inst_6EA3E7DC1","colour":4294967295,"frozen":false,"hasCreationCode":false,"ignore":false,"imageIndex":0,"imageSpeed":1.0,"inheritCode":false,"inheritedItemId":null,"inheritItemSettings":false,"isDnd":false,"name":"inst_6EA3E7DC1","objectId":{"name":"oTempleRubble","path":"objects/oTempleRubble/oTempleRubble.yy",},"properties":[],"resourceType":"GMRInstance","resourceVersion":"2.0","rotation":0.0,"scaleX":1.0,"scaleY":1.0,"x":808.0,"y":360.0,},
         {"$GMRInstance":"v4","%Name":"inst_6DDCE509_1","colour":4294967295,"frozen":false,"hasCreationCode":false,"ignore":false,"imageIndex":2,"imageSpeed":1.0,"inheritCode":false,"inheritedItemId":null,"inheritItemSettings":false,"isDnd":false,"name":"inst_6DDCE509_1","objectId":{"name":"oMusicBlockTemple","path":"objects/oMusicBlockTemple/oMusicBlockTemple.yy",},"properties":[],"resourceType":"GMRInstance","resourceVersion":"2.0","rotation":0.0,"scaleX":1.0,"scaleY":1.0,"x":960.0,"y":1792.0,},
-        {"$GMRInstance":"v4","%Name":"inst_20A487EC","colour":4294967295,"frozen":false,"hasCreationCode":false,"ignore":false,"imageIndex":0,"imageSpeed":1.0,"inheritCode":false,"inheritedItemId":null,"inheritItemSettings":false,"isDnd":false,"name":"inst_20A487EC","objectId":{"name":"oIntroTM3","path":"objects/oIntroTM3/oIntroTM3.yy",},"properties":[],"resourceType":"GMRInstance","resourceVersion":"2.0","rotation":0.0,"scaleX":1.0,"scaleY":1.0,"x":1312.0,"y":544.0,},
+        {"$GMRInstance":"v4","%Name":"inst_5ABA0F52","colour":4294967295,"frozen":false,"hasCreationCode":false,"ignore":false,"imageIndex":0,"imageSpeed":1.0,"inheritCode":false,"inheritedItemId":null,"inheritItemSettings":false,"isDnd":false,"name":"inst_5ABA0F52","objectId":{"name":"oIntroTM","path":"objects/oIntroTM/oIntroTM.yy",},"properties":[],"resourceType":"GMRInstance","resourceVersion":"2.0","rotation":0.0,"scaleX":1.0,"scaleY":1.0,"x":1312.0,"y":544.0,},
       ],"layers":[],"name":"Instances","properties":[],"resourceType":"GMRInstanceLayer","resourceVersion":"2.0","userdefinedDepth":true,"visible":true,},
     {"$GMRTileLayer":"","%Name":"background_tiles","depth":400,"effectEnabled":true,"effectType":null,"gridX":32,"gridY":32,"hierarchyFrozen":false,"inheritLayerDepth":false,"inheritLayerSettings":false,"inheritSubLayers":true,"inheritVisibility":true,"layers":[],"name":"background_tiles","properties":[],"resourceType":"GMRTileLayer","resourceVersion":"2.0","tiles":{"SerialiseHeight":139,"SerialiseWidth":120,"TileCompressedData":[
           -1113,91,1,107,-48,56,1,94,-70,91,1,93,-48,0,1,90,-70,91,1,93,-48,0,1,90,-70,91,1,93,-48,0,1,90,-70,

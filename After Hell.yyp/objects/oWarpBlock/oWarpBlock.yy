@@ -33,8 +33,8 @@
   "resourceVersion":"2.0",
   "solid":false,
   "spriteId":{
-    "name":"sWarpBlock",
-    "path":"sprites/sWarpBlock/sWarpBlock.yy",
+    "name":"sWarpBlock2",
+    "path":"sprites/sWarpBlock2/sWarpBlock2.yy",
   },
   "spriteMaskId":null,
   "visible":true,

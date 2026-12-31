@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"intro_settings",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"intro_settings",
+  "parent":{
+    "name":"Sequences",
+    "path":"folders/Sequences.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}
